@@ -1,0 +1,111 @@
+# Roadmap: gape
+
+## Overview
+
+gape already has a working core on `main`: a fixed iso camera, a shader-cutout hole steered by keyboard or tap, and a swallow-and-grow loop over six primitive prop types. This roadmap takes that core to a polished, single-player phone demo. It first wraps the core in a complete, restartable round on a phone (title, timed round with chained benchmarks, results, play again). It then makes swallowing physical and gated by size stages, fills the world with a dense city, adds rival holes, and finishes by swapping in Joshua's real 3D assets and hardening phone performance.
+
+**Sequencing logic:**
+- Phase 1 comes first because restart, stages and rivals all need two things that don't exist yet: a way to reset game state, and a single source of truth for the hole's size.
+- Physics comes before size-gated rim behaviour, so Phase 2 builds rigid-body props first and then layers stage gating (rim catching, resisting) on top.
+- Phases 1 to 4 run on primitive placeholder shapes, so gameplay never waits on Joshua's asset packs (not yet in the repo). Real models land in Phase 5, after the manifest, size classes and placement rules they plug into are settled. If the packs arrive early, Phase 5's asset work depends only on Phase 3 and can be pulled forward ahead of Phase 4.
+- Rivals come after stages and the city, because they need size stages to grow through and city props to compete for.
+- Every phase leaves the game playable on a phone and is checked on a real phone before it closes. Phase 5 is the formal full-round performance gate (MOB-03).
+
+## Already Shipped (outside this roadmap)
+
+Two earlier pieces of work were merged to `main` (PRs #1 and #2) before this roadmap existed. Git history, `docs/plans/phase-0.md` and PROJECT.md call them "Phase 0" (iso camera, shader-cutout hole, tested movement and containment math in `@gape/shared`) and "Phase 1" (manifest-driven instanced props, swallow loop, growth). They are done and are not re-planned here. Phase numbers in this roadmap restart at 1 for the current milestone, the single-player phone demo, and are unrelated to those earlier labels. The unmerged `phase-2` git branch (Colyseus server and netcode) is likewise unrelated to Phase 2 below. It is parked until multiplayer (v2).
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Playable Round Loop** - Title, timed round with chained benchmarks, results and play-again on a phone, with reset, one hole-size source and CI
+- [ ] **Phase 2: Physical Swallowing & Size Stages** - Rigid-body props that tip and fall in, and size stages that decide what the hole can swallow
+- [ ] **Phase 3: Dense City** - Roads, sidewalks, parks and buildings with wide prop variety placed where it belongs, running smoothly with physics
+- [ ] **Phase 4: Rival Holes** - Rival AI holes that roam, compete for props, grow and can be eaten by bigger holes
+- [ ] **Phase 5: Real Assets & Phone Hardening** - Joshua's 3D models replace primitives, a documented asset pipeline, fast first load and a smooth full round on a phone
+
+## Phase Details
+
+### Phase 1: Playable Round Loop
+**Goal**: A player can open gape on a phone, tap Play, steer by touch through a timed round whose points benchmarks extend the clock, see a results screen, and play again without reloading the page.
+**Mode:** mvp
+**Depends on**: Nothing (first phase)
+**Requirements**: FND-01, FND-02, FND-03, RND-01, RND-02, RND-03, RND-04, RND-05, UI-01, UI-02, UI-03, UI-04, MOB-01, MOB-02
+**Success Criteria** (what must be TRUE):
+  1. From a title screen with a clear Play button, tapping Play starts a round showing a live countdown timer, the current points benchmark, benchmark progress, score and stage, all readable on a phone.
+  2. The player steers the hole by touch (drag or virtual stick) with immediate response, the game fits the screen in portrait and landscape without content hidden under notches or safe areas, and the hole's drawn size always matches what actually falls in and scores.
+  3. Reaching the benchmark extends the timer and shows a higher next benchmark; letting the timer hit zero ends the round and shows a results screen with final score, stage reached and time survived.
+  4. The player can pause and resume mid-round with the timer frozen while paused, and Play Again on the results screen starts a clean round (hole size, score, timer, benchmark and all props back to their start state) with no page reload, repeatedly.
+  5. Opening a pull request automatically runs lint, typecheck, unit tests and build, and the round rules (timer lengths, benchmark curve, extensions) are covered by unit tests in `@gape/shared`.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 2: Physical Swallowing & Size Stages
+**Goal**: Props behave like real objects that tip, tumble and fall into the hole, and the hole grows through distinct size stages that decide what it can swallow, so bigger things visibly resist until the hole is ready.
+**Mode:** mvp
+**Depends on**: Phase 1
+**Requirements**: PHY-01, PHY-02, GRW-01, GRW-02, GRW-03, GRW-04
+**Success Criteria** (what must be TRUE):
+  1. On a phone, props rest on the ground as rigid bodies and, when clipped or bumped by the hole, tip and tumble believably instead of playing a scripted animation.
+  2. A prop that fits and sits over the hole's opening falls in under physics and scores, while a prop larger than the opening catches on the rim instead of dropping in.
+  3. The hole advances through distinct size stages as it scores, each prop belongs to a size class, and the hole only swallows classes its current stage allows.
+  4. A prop that is too big for the current stage visibly resists (wobbles or blocks) instead of falling in, and the same prop can be swallowed after the hole reaches the right stage.
+  5. Reaching a new stage gives clear, noticeable feedback (a visual cue plus the stage change in the HUD).
+**Plans**: TBD
+
+### Phase 3: Dense City
+**Goal**: The play area is a believable, dense city of roads, sidewalks, blocks, parks and buildings, filled with a wide range of props that sit where they belong (built from primitive placeholder shapes until real assets arrive), and it plays smoothly with physics on a phone.
+**Mode:** mvp
+**Depends on**: Phase 2
+**Requirements**: CITY-01, CITY-02, CITY-03, PHY-03
+**Success Criteria** (what must be TRUE):
+  1. The player sees a city made of roads, sidewalks, blocks, parks and building lots instead of an open ground plane.
+  2. Props appear where they belong: lamps and benches on sidewalks, cars on roads, trees in parks, buildings on lots, with nothing floating, buried or overlapping a building.
+  3. The city has wide prop variety across every size class, from litter up to buildings, so every hole stage always has something it can swallow and something bigger to aim for.
+  4. With the full city loaded, physics and frame rate stay smooth on a mid-range phone, with distant props asleep or culled.
+**Plans**: TBD
+
+### Phase 4: Rival Holes
+**Goal**: Rival AI holes roam the city competing with the player for the same props and growing on their own, a larger hole can swallow a smaller one, and rival count, aggression and speed are tunable and cheap enough for a phone.
+**Mode:** mvp
+**Depends on**: Phase 3
+**Requirements**: AI-01, AI-02, AI-03, AI-04
+**Success Criteria** (what must be TRUE):
+  1. Several rival holes visibly roam the city, head toward props they can swallow, and grow through size stages as they eat.
+  2. Rivals compete for the same props as the player: a prop a rival has swallowed is gone for the player, and the reverse.
+  3. A hole that fully fits inside a larger hole is swallowed by it, whether the smaller hole is a rival or the player.
+  4. Rival count, aggression and speed can be changed from one tuning config, and the next round reflects the new values.
+  5. A round with several rivals running holds a smooth frame rate on a mid-range phone.
+**Plans**: TBD
+
+### Phase 5: Real Assets & Phone Hardening
+**Goal**: The city is built from Joshua's real 3D models instead of primitives, new generated assets can be added through a documented pipeline, and a complete round with rivals and physics loads quickly and plays smoothly on a mid-range phone.
+**Mode:** mvp
+**Depends on**: Phase 4
+**Requirements**: CITY-04, CITY-05, MOB-03, MOB-04, UI-05
+**Success Criteria** (what must be TRUE):
+  1. Props in every size class render as real 3D models from Joshua's generated asset packs, converted to web-ready, phone-sized assets, and no primitive placeholder shapes remain in the city.
+  2. Following the written pipeline, a newly generated asset can be converted, added to the manifest and seen in the city.
+  3. On a throttled mobile connection (for example the DevTools Fast 4G profile) the title screen becomes interactive quickly while compressed city assets load progressively instead of blocking first load.
+  4. A full round with real assets, physics and rivals holds a smooth frame rate on a mid-range phone from start to results (target 60 fps, no sustained dips below about 30).
+  5. Moving between title, round, pause, results and Play Again shows no frame hitches, even with the full assets and physics loaded.
+**Plans**: TBD
+**UI hint**: yes
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions such as 2.1 run between their surrounding integers)
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Playable Round Loop | 0/0 | Not started | - |
+| 2. Physical Swallowing & Size Stages | 0/0 | Not started | - |
+| 3. Dense City | 0/0 | Not started | - |
+| 4. Rival Holes | 0/0 | Not started | - |
+| 5. Real Assets & Phone Hardening | 0/0 | Not started | - |

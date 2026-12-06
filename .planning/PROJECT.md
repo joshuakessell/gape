@@ -62,6 +62,7 @@ On a phone, a round of gape feels great: you swallow your way through a believab
 | Phones only for the demo | That's where the game will be played | — Pending |
 | AI = rival holes, not edible city life | Rivals create competition and pressure in single-player | — Pending |
 | Round = chained countdown timers extended by points benchmarks | Gives a clear goal and escalating pressure | — Pending |
+| Stay on the web stack (R3F), not a Godot rebuild | Phases 0–1 and tested shared rules already exist here; the Godot `assets/` get converted for the web | — Pending |
 | Park `phase-2`; build the demo client-side on main | A phone-only single-player demo needs no server; rules stay in `@gape/shared` so `phase-2` can be revived for multiplayer | — Pending |
 
 ## Evolution
