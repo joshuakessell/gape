@@ -547,18 +547,27 @@ Read this session; quoted verbatim (these are the values the examples and number
 | A10 | Adding `vitest` to `apps/client` works with `@gape/shared` resolved from `dist` (Turbo `test` already depends on `^build`) | Standard Stack | Small config friction; fallback is manual verification of reset |
 | A11 | `backdrop-filter` and heavy shadows over the canvas are costly on phones | Anti-Patterns | Low; avoiding them costs nothing |
 
-## Open Questions
+## Open Questions (RESOLVED)
+
+Each question has a recorded disposition in the plans. Items 1, 2, 4, 5 and 6 are working assumptions taken while the user was away (orchestrator answers 1 to 5); they stay assumptions pending the user's confirmation and are each isolated so a change touches one place. The A-numbers below are the plans' labels (A1 to A5 = orchestrator answers 1 to 5), not the numbers in the Assumptions Log above.
 
 1. **Cumulative or per-segment benchmark?**
    - What we know: D-02 says "first benchmark about 30 points, each subsequent benchmark 1.3x the previous"; RND-02/03 say "points benchmark ... reach ... sets a higher next benchmark".
    - What's unclear: whether "30" is total score or points earned within the segment.
    - Recommendation: cumulative total score (matches a HUD that shows score and a target, and the supply maths above). Confirm with the user in discuss/UI review if cheap; otherwise treat as A1.
+   - RESOLVED: cumulative total-score targets (`score >= benchmarkAt(index)`), working assumption A1 in plan 01-03 (`benchmarkAt` / `applyScore`).
 2. **Pause menu contents.** D-08 only requires Resume. Recommendation: Resume plus Quit to Title (goes through `toTitle()`/full reset), since a player otherwise has no exit except finishing the round.
+   - RESOLVED: Resume plus Quit to Title (two-tap arm, full reset), working assumption A3 in plan 01-05 (`PauseMenu.tsx`).
 3. **Prop mid-sink at the buzzer.** Score fires after the 0.5 s sink. Options: accept (simple), or delay `timeout` while any prop is `sinking`. Recommendation: accept for Phase 1; revisit with Phase 2 physics.
+   - RESOLVED: accepted; a prop still sinking at timeout does not score (plan 01-03 assumptions; Phase 2 physics revisits it).
 4. **Analog vs digital stick speed.** Digital (full speed in stick direction) satisfies D-06 and needs no shared change beyond `stickDir`. Analog magnitude scaling gives finer control near props; optional.
+   - RESOLVED: digital, working assumption A2 in plan 01-04 (`stickDirection` returns a unit vector).
 5. **Re-seed props each round?** Recommendation: no (same seed, identical start state, simpler reset, easier to tune). A new seed per round would be a Phase 3 variety decision.
+   - RESOLVED: same seed (1337) every round, working assumption A4 in plan 01-02 (`resetProps` resets motions in place).
 6. **Client test infrastructure.** Recommended (small): add `vitest` to `@gape/client` with a node-environment `resetGame` test (reset three times, assert start state). Alternative: rely on manual UAT for FND-01; weaker given "repeatedly".
+   - RESOLVED: Vitest added to `@gape/client` (node environment), working assumption A5 in plan 01-01; plan 01-02 adds the three-cycle reset test.
 7. **Pacing needs a human.** No phone or playtester was available; extension seconds and prop counts are the main levers to adjust after the first on-device session (all in one config, per D-03).
+   - RESOLVED: values live in `DEFAULT_ROUND_CONFIG` (plan 01-01) and `manifest.ts` / `PLAY_BOUNDS` (plan 01-03); the on-phone pacing check is the human-check in plan 01-03 Task 2.
 
 ## Environment Availability
 
