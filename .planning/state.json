@@ -1,0 +1,38 @@
+{
+  "contract": "1.0.0",
+  "flavor": "core",
+  "milestone": null,
+  "phases": [
+    {
+      "number": "1",
+      "name": "Playable Round Loop",
+      "status": "pending"
+    },
+    {
+      "number": "2",
+      "name": "Physical Swallowing & Size Stages",
+      "status": "pending"
+    },
+    {
+      "number": "3",
+      "name": "Dense City",
+      "status": "pending"
+    },
+    {
+      "number": "4",
+      "name": "Rival Holes",
+      "status": "pending"
+    },
+    {
+      "number": "5",
+      "name": "Real Assets & Phone Hardening",
+      "status": "pending"
+    }
+  ],
+  "next": {
+    "command": "/gsd-progress --next",
+    "label": "Advance to the next step",
+    "reason": "Phase 1 of 5 · 0% · executing"
+  },
+  "updated_at": "2026-12-06T12:42:45.617Z"
+}

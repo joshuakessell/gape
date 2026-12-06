@@ -1,0 +1,135 @@
+# Requirements: gape
+
+**Defined:** 2026-12-06
+**Core Value:** On a phone, a round of gape feels great: you swallow your way through a believable city, the hole grows through clear size stages, and the countdown pressure of hitting the next points benchmark keeps you playing.
+
+## v1 Requirements
+
+Requirements for the single-player phone demo. Each maps to roadmap phases.
+
+### Foundation
+
+- [ ] **FND-01**: Game state (hole, props, score, timers) can be fully reset so a new round starts clean without reloading the page
+- [ ] **FND-02**: The hole's size has a single source of truth shared by rendering, swallowing and scoring
+- [ ] **FND-03**: CI runs lint, typecheck, unit tests and build on every pull request
+
+### Round
+
+- [ ] **RND-01**: Player starts a round with a visible countdown timer
+- [ ] **RND-02**: Player sees the current points benchmark they must reach before the timer ends
+- [ ] **RND-03**: Reaching the benchmark extends the timer and sets a higher next benchmark
+- [ ] **RND-04**: When the timer reaches zero without hitting the benchmark, the round ends
+- [ ] **RND-05**: Round rules (timer lengths, benchmark curve, extensions) are pure, unit-tested logic in `@gape/shared`
+
+### Growth & Swallowing
+
+- [ ] **GRW-01**: The hole advances through distinct size stages as it scores
+- [ ] **GRW-02**: Each prop belongs to a size class, and the hole can only swallow classes its current stage allows
+- [ ] **GRW-03**: Player gets clear feedback when the hole reaches a new stage
+- [ ] **GRW-04**: Props too big for the current stage visibly resist (wobble or block) instead of falling in
+
+### Physics
+
+- [ ] **PHY-01**: Props are rigid bodies that rest, tip and tumble realistically
+- [ ] **PHY-02**: Props over the hole's opening fall into it under physics; props larger than the opening catch on the rim
+- [ ] **PHY-03**: Physics stays smooth on a mid-range phone with the full city loaded (sleeping/culling for distant bodies)
+
+### City & Content
+
+- [ ] **CITY-01**: The play area is a city layout of roads, sidewalks, blocks, parks and buildings
+- [ ] **CITY-02**: Props are placed where they belong (lamps and benches on sidewalks, cars on roads, trees in parks, buildings on lots)
+- [ ] **CITY-03**: The city has wide prop variety across every size class, from litter up to buildings
+- [ ] **CITY-04**: Props use real 3D models from Joshua's generated asset packs, converted to web-ready, phone-sized assets
+- [ ] **CITY-05**: A documented pipeline adds new generated assets to the manifest
+
+### Rival AI
+
+- [ ] **AI-01**: Several rival holes roam the city, seek props they can swallow and grow through stages
+- [ ] **AI-02**: Rival holes compete for the same props as the player
+- [ ] **AI-03**: A larger hole can swallow a smaller hole that fits inside it (player or rival)
+- [ ] **AI-04**: Rival behaviour is tunable (count, aggression, speed) and runs cheaply on a phone
+
+### Menus & Flow
+
+- [ ] **UI-01**: Title screen with a clear Play button
+- [ ] **UI-02**: Player can pause and resume a round
+- [ ] **UI-03**: Results screen shows final score, stage reached and time survived, with Play Again
+- [ ] **UI-04**: In-round HUD shows timer, benchmark progress, score and stage, readable on a phone
+- [ ] **UI-05**: Screen transitions are smooth, with no frame hitches
+
+### Mobile
+
+- [ ] **MOB-01**: Touch steering (drag or virtual stick) is the primary control and feels responsive
+- [ ] **MOB-02**: The game fits phone screens and handles orientation and safe areas
+- [ ] **MOB-03**: A full round holds a smooth frame rate on a mid-range phone
+- [ ] **MOB-04**: First load is fast on mobile data (compressed assets, progressive loading)
+
+## v2 Requirements
+
+Deferred. Tracked but not in the current roadmap.
+
+### Multiplayer
+
+- **MP-01**: Authoritative server tick and state sync (revive the parked `phase-2` branch)
+- **MP-02**: Lobby and matchmaking
+- **MP-03**: PvP between human players
+
+### Polish
+
+- **POL-01**: Sound effects and music
+- **POL-02**: Powerups
+- **POL-03**: Multiple city maps
+
+## Out of Scope
+
+| Feature | Reason |
+|---------|--------|
+| Godot rebuild | Decided to stay on the web stack (2026-12-06) |
+| Desktop as a tuned target | Phones only for the demo |
+| Edible city life (pedestrians, moving traffic) | AI in this demo means rival holes |
+| Accounts, leaderboards, monetization | Not needed for a demo |
+
+## Traceability
+
+Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the already-shipped Phase 0 and Phase 1 are outside this table.
+
+| Requirement | Phase | Status |
+|-------------|-------|--------|
+| FND-01 | Phase 1 | Pending |
+| FND-02 | Phase 1 | Pending |
+| FND-03 | Phase 1 | Pending |
+| RND-01 | Phase 1 | Pending |
+| RND-02 | Phase 1 | Pending |
+| RND-03 | Phase 1 | Pending |
+| RND-04 | Phase 1 | Pending |
+| RND-05 | Phase 1 | Pending |
+| UI-01 | Phase 1 | Pending |
+| UI-02 | Phase 1 | Pending |
+| UI-03 | Phase 1 | Pending |
+| UI-04 | Phase 1 | Pending |
+| MOB-01 | Phase 1 | Pending |
+| MOB-02 | Phase 1 | Pending |
+| PHY-01 | Phase 2 | Pending |
+| PHY-02 | Phase 2 | Pending |
+| GRW-01 | Phase 2 | Pending |
+| GRW-02 | Phase 2 | Pending |
+| GRW-03 | Phase 2 | Pending |
+| GRW-04 | Phase 2 | Pending |
+| CITY-01 | Phase 3 | Pending |
+| CITY-02 | Phase 3 | Pending |
+| CITY-03 | Phase 3 | Pending |
+| PHY-03 | Phase 3 | Pending |
+| AI-01 | Phase 4 | Pending |
+| AI-02 | Phase 4 | Pending |
+| AI-03 | Phase 4 | Pending |
+| AI-04 | Phase 4 | Pending |
+| CITY-04 | Phase 5 | Pending |
+| CITY-05 | Phase 5 | Pending |
+| MOB-03 | Phase 5 | Pending |
+| MOB-04 | Phase 5 | Pending |
+| UI-05 | Phase 5 | Pending |
+
+**Coverage:** 33 v1 requirements, 33 mapped, 0 unmapped, 0 duplicated.
+
+---
+*Requirements defined: 2026-12-06*
