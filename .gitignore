@@ -25,3 +25,6 @@ coverage/
 *.log
 npm-debug.log*
 pnpm-debug.log*
+
+# Claude Code per-user settings (GSD registers its hooks here on local install)
+.claude/settings.local.json
