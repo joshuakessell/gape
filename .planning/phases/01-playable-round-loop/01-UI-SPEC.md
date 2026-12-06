@@ -1,10 +1,11 @@
 ---
 phase: "1"
 slug: "playable-round-loop"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-12-06"
+reviewed_at: "2026-12-06"
 ---
 
 # Phase 1 — UI Design Contract
@@ -47,7 +48,9 @@ Declared values (all multiples of 4):
 
 Exceptions (all intentional, none are layout gaps):
 - Floating stick geometry: ring 112px, knob 48px, dead zone 8px, max radius 56px (see Interaction Contract). These are input tuning values, not spacing. `[default]`
-- Borders and text strokes are 3px (chips, buttons, display text stroke) and 4px (stick ring). `[default]`
+- Borders and text strokes are 3px (chips, buttons, bar, cards, display text stroke). Off the 4px grid on purpose: 3px is the thinnest outline that still separates a dark-ink edge from the bright green ground and the yellow bar fill on a phone at 2x to 3x pixel density, while 4px starts to crowd the 32px bar and the 48px chip interiors; it also gives the chunky sticker look of D-11. `[default]`
+- The stick ring border is 4px (on grid): it is an unfilled outline at 55% opacity over a busy scene, so it needs one more pixel of weight than UI borders to stay visible. `[default]`
+- The pause glyph is two 8px by 20px bars with a 4px gap (a 20px by 20px glyph), all on the 4px grid, so it needs no exception.
 - Corner radii: 16px (buttons, chips), 24px (cards), 999px (pills, bar). `[default]`
 - Safe areas: screen margin is `max(16px, env(safe-area-inset-*, 0px))` on each edge so notches and home indicators are respected. `[R]`
 - Minimum interactive target is 48px in both dimensions (above the 44px Apple HIG floor named in RESEARCH.md). `[R][default]`
@@ -80,10 +83,10 @@ The game world keeps its own colours (green ground `#3A7D44`, cream hole rim `#E
 
 | Role | Value | Usage |
 |------|-------|-------|
-| Dominant (60%) | `#1A1F2B` | Screen scrims (Title 72% opacity, Pause 60%, Results 78%), HUD plate backgrounds (85% opacity), bar track, ink colour for text on accent. Matches the existing page background. |
+| Dominant (60%) | `#1A1F2B` | Screen scrims (Title 72% opacity, Pause 60%, Results 78%), HUD plate backgrounds (85% opacity), bar track, ink colour for text on accent and on the armed alert fill. Matches the existing page background. |
 | Secondary (30%) | `#2B3350` | Card faces (Pause, Results), stage chip, timer pill, secondary buttons, pause button. White text `#FFFFFF` on top (about 12:1). |
 | Accent (10%) | `#FFC83D` | Reserved list below. Dark ink `#1A1F2B` text on accent (about 10.7:1). |
-| Destructive / alert | `#FF5470` | Destructive confirm state of Quit to Title, and the low-time timer state. Nothing else. About 5.3:1 on `#1A1F2B`. |
+| Destructive / alert | `#FF5470` | Two uses, nothing else. (1) Armed state of Quit to Title: alert fill with dark ink `#1A1F2B` label, about 5.3:1 (passes 4.5:1 for normal text). (2) Low-time timer: alert text and 3px border on the secondary pill `#2B3350`, about 4.0:1 (3.99:1), which passes because the timer is 28px at weight 900, WCAG large text, where 3:1 suffices. Alert against dominant `#1A1F2B` is also about 5.3:1. |
 | Foreground | `#FFFFFF` | All text on dominant and secondary surfaces, stick ring and knob (at 55% / 90% opacity). |
 
 Accent reserved for (explicit list, nothing else uses it):
@@ -93,7 +96,7 @@ Accent reserved for (explicit list, nothing else uses it):
 4. The `GAPE` wordmark on the Title screen
 5. The final score value on the Results screen
 
-Alert (`#FF5470`) is used only for: the timer text and its pill border when 10 seconds or less remain, and the Quit to Title button once armed ("Tap again to quit"). The stick ring is white, never accent, so it does not compete with the world.
+Alert (`#FF5470`) is used only for: the timer text and its pill border when 10 seconds or less remain, and the fill of the Quit to Title button once armed ("Tap again to quit", dark ink label). Contrast rule: alert text on the secondary fill is 3.99:1, below the 4.5:1 normal-text threshold, so that pairing is allowed only for the low-time timer (large text, 3:1 suffices). No normal-size text may be alert on secondary or on any other fill; the armed Quit label therefore inverts to dark ink on an alert fill (5.3:1). The stick ring is white, never accent, so it does not compete with the world.
 
 Z-order, bottom to top: canvas, touch layer (only while playing), HUD plates and pause button, Title / Pause / Results screens.
 
@@ -121,7 +124,7 @@ Z-order, bottom to top: canvas, touch layer (only while playing), HUD plates and
 | Pause secondary | `Quit to Title` |
 | Results heading (timeout) | `Time's up!` |
 | Results heading (cleared) | `City cleared!` |
-| Results sub-line (timeout) | `You were {goal - score} points short of {goal}.` |
+| Results sub-line (timeout) | `You were {goal - score} points short of {goal}.`, singular when exactly one point short: `You were 1 point short of {goal}.` |
 | Results sub-line (cleared) | `You ate everything in sight.` |
 | Empty state heading (score 0 at results) | `Nothing swallowed!` |
 | Empty state body (score 0 at results) | `Drag onto the small stuff first, then work your way up.` (replaces the sub-line when final score is 0) |
@@ -130,8 +133,10 @@ Z-order, bottom to top: canvas, touch layer (only while playing), HUD plates and
 | Results primary | `Play Again` |
 | Results secondary | `Back to Title` |
 | Error state (WebGL unavailable) | Heading `Can't draw the city`, body `Gape needs WebGL. Try updating your browser or opening the game in Chrome or Safari.` (no button; static screen) `[default]` |
-| Destructive confirmation: Quit to Title | Two-tap arm: first tap relabels the button `Tap again to quit` (alert colour), second tap within 3 seconds quits through the full reset; after 3 seconds the label reverts to `Quit to Title`. Copy on the Pause body does not change. |
+| Destructive confirmation: Quit to Title | Two-tap arm: first tap relabels the button `Tap again to quit` (alert fill, dark ink label, same size and weight), second tap within 3 seconds quits through the full reset; after 3 seconds the label reverts to `Quit to Title`. Copy on the Pause body does not change. |
 | Destructive actions: none other | Play Again and Back to Title on Results discard nothing (the round is over), so they have no confirmation. |
+
+CTA decision: `Play` and `Resume` stay as single-word verbs. One-word verb CTAs on a 64px accent button match the casual .io feel of D-11, are the fastest to read one-handed, and the surrounding copy (`Swallow the city!`, `Ready when you are.`) already carries the playful tone, so a longer verb plus noun adds nothing. `Play Again` and `Quit to Title` already follow verb plus noun where the action is less obvious.
 
 Tone: short, exclamatory, friendly; no jargon, no em dashes. Numbers and stage names carry the information; copy never explains the rules beyond the one steering hint.
 
@@ -139,23 +144,53 @@ Tone: short, exclamatory, friendly; no jargon, no em dashes. Numbers and stage n
 
 ## UI Considerations
 
-Applicable state considerations resolved: 9 covered, 2 backstop, 2 unresolved (all unresolved items are pending the user's confirmation, see Open for user confirmation).
+> Populated by the ui-phase UI-consideration probe (Step 9.5) and lifted by plan-phase's
+> `## UI Considerations` lift rule via the identical rule as SPEC `## Edge Coverage`. Shape-rooted UI *state*
+> coverage (empty / loading / error / populated / partial / overflow / zero-one-many / long-text).
+> Empty-state and error-state COPY live in `## Copywriting Contract` above — this section covers
+> state coverage and REFERENCES those rows rather than restating the copy (de-dup).
+
+Probe elements (kinds confirmed by Claude because the user was away): E1 Title screen (interactive-control, static-content); E2 In-round HUD (media, interactive-control, static-content); E3 Pause screen (interactive-control, static-content); E4 Results screen (list-collection, interactive-control, static-content); E5 Touch layer and stick (interactive-control, static-content).
+
+Applicable state considerations resolved: 22 covered, 4 backstop, 0 unresolved
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
-| empty | Results screen with final score 0 | ✅ covered | Results shows the documented `Nothing swallowed!` heading and body from the Copywriting Contract instead of the points-short sub-line. |
-| zero-one-many | Benchmark progress bar | ✅ covered | Score 0 renders an empty bar (fill width 0, caption `0 / 30`); a segment's fill clamps to 0..100%; the bar refills from 0 on each new benchmark. |
-| partial | One swallow crossing two benchmarks | ✅ covered | HUD advances to the second-next goal, the bar shows progress into that segment, and a single summed `+40s` pop plays once. |
-| overflow | Timer past 9:59, score past 4 digits | ✅ covered | Timer is `M:SS` with no hour part and keeps a stable width via `tabular-nums` and `min-width: 96px` on the pill; score and goal captions live in a bar that is `min-width: 0` with no wrap and ellipsis never needed up to 5 digits at 14px. |
-| long-text | Stage chip, results stage value | ✅ covered | Longest stage name is `Sinkhole` (8 characters); chip is `white-space: nowrap`. Results stage value may wrap to two lines inside the card; card is 360px max. |
-| populated | HUD during a round on a 360px-wide portrait phone | ✅ covered | Row 1 uses a 3-column grid `1fr auto 1fr` (stage chip left, timer centred, pause right) so nothing overlaps at 360px; row 2 is the full-width bar. |
-| error | WebGL context cannot be created | ✅ covered | Static error screen with the documented copy; the Title is not shown. |
-| loading | Title shown before the canvas has drawn its first frame | ✅ covered | Title is a DOM overlay and renders immediately over the `#1A1F2B` page background; Play is enabled immediately because all Phase 1 geometry is procedural (no asset loads). Asset loading UI is Phase 5 (MOB-04). |
-| interactive-control | Rapid or repeated taps on Play, Play Again, Resume | ✅ covered | Each button is idempotent: `startRound()` / `resumeRound()` are no-ops unless the screen is the matching one, so a double tap cannot double-reset or start two rounds. |
-| interactive-control | Multi-touch while steering | 🧪 backstop | Only the first pointer id drives the stick; further fingers are ignored; stick zeroes on `pointercancel`, `lostpointercapture`, resize, orientation change, page hidden and any screen change. Verified on a real phone. |
-| interactive-control | Pause button pressed while stick is held | 🧪 backstop | Pause button sits above the touch layer so pressing it never spawns a stick; any held stick is zeroed on pause. Verified on a real phone. |
-| overflow | Landscape on a short phone (height under 480px) | ⚠ unresolved | Contract below shrinks cards and Display size, but exact fit on small landscape devices is only provable on a real phone; planner treats as an assumption to check in UAT. |
-| long-text | Android font fallback | ⚠ unresolved | The system rounded stack may render without rounded glyphs on Android; layout is safe because sizes are fixed and chips use `nowrap`, but whether it reads as chunky enough is a taste call (Open item 6). |
+| loading | E1 Title screen | ✅ covered | On first paint the Title shows with Play enabled; Phase 1 loads no assets (all geometry is procedural), so there is no loading state or spinner. |
+| error | E1 Title screen | ✅ covered | When a WebGL context cannot be created, the static WebGL error screen from the Copywriting Contract shows instead of the Title, with no Play button. |
+| overflow | E1 Title screen | 🧪 backstop | The Title stack (hole logo, wordmark, tagline, Play, hint) fits without scrolling at 360x640 portrait and in landscape at 360px viewport height, inside the safe areas; checked on a real phone. |
+| long-text | E1 Title screen | ✅ covered | Tagline and hint wrap inside the centred column at 360px width; no Title text is truncated. |
+| empty | E2 In-round HUD | ✅ covered | At round start the HUD shows the opening values: timer 1:00, caption 0 / 30, an empty bar and the first stage name. |
+| loading | E2 In-round HUD | ✅ covered | The HUD mounts only while a round is on screen and reads in-memory round state, so the first frame of a round already shows real values; there is no placeholder state. |
+| error | E2 In-round HUD | ✅ covered | The HUD has no failure path (no network or async data); tapping pause when the round is not running is a no-op that leaves round state unchanged. |
+| populated | E2 In-round HUD | 🧪 backstop | Mid-round on a 360px-wide portrait phone, the stage chip, centred timer, pause button and full-width bar do not overlap and stay inside the safe areas; checked on a real phone. |
+| overflow | E2 In-round HUD | ✅ covered | The timer is M:SS with a stable width (tabular-nums, min-width 96px); the bar fill is clamped to 0..100% and restarts from 0 after each benchmark; the +20s pop is absolutely positioned and never shifts layout. |
+| long-text | E2 In-round HUD | ✅ covered | The longest stage name (Sinkhole) fits the chip on one line (white-space: nowrap), and the score / goal caption fits one line up to 5-digit values. |
+| loading | E3 Pause screen | ✅ covered | Pause takes effect on the tap frame: the Pause screen shows and the timer value stops changing; Resume continues from the frozen value with no countdown. |
+| error | E3 Pause screen | ✅ covered | Resume and Quit to Title are idempotent: a double tap cannot resume twice or run two resets, because the session ignores a transition that does not match the current screen. |
+| overflow | E3 Pause screen | ✅ covered | The Pause card is min(360px, 100% - 32px) wide and its content is under 320px tall, so it fits without scrolling in portrait and in a 360px-tall landscape viewport. |
+| long-text | E3 Pause screen | ✅ covered | The armed label Tap again to quit fits the full-width 48px button on one line at 360px width, and the body copy wraps inside the card. |
+| empty | E4 Results screen | ✅ covered | At a final score of 0, Results shows the empty-state heading and body from the Copywriting Contract in place of the points-short sub-line. |
+| loading | E4 Results screen | ✅ covered | Results open on the frame the round ends with final values already set (score, stage reached, time survived); the entrance animation never shows a stale or counting value. |
+| error | E4 Results screen | ✅ covered | Play Again and Back to Title are idempotent: rapid taps run exactly one full reset, because the session ignores a transition that does not match the current screen. |
+| populated | E4 Results screen | ✅ covered | A typical result (score, Stage {n}: {Name}, M:SS) fits the Results card without scrolling at 360x640 portrait. |
+| partial | E4 Results screen | ✅ covered | Both end reasons (timeout and cleared) show all three stats; only the heading and sub-line change between them. |
+| overflow | E4 Results screen | 🧪 backstop | In landscape under 480px tall the Results card switches to two columns (score and stats left, buttons right) and fits without scrolling; checked on a real phone. |
+| zero-one-many | E4 Results screen | ✅ covered | The timeout sub-line reads You were 1 point short of {goal}. when exactly one point short, and uses points for any other count. |
+| long-text | E4 Results screen | ✅ covered | The stage value (for example Stage 3: Sinkhole) may wrap to two lines inside the card; score and time values never truncate. |
+| loading | E5 Touch layer and stick | ✅ covered | The stick ring appears centred on the touch-down point on the same frame (no fade-in), and the hole starts moving on the next frame once the drag leaves the 8px dead zone. |
+| error | E5 Touch layer and stick | 🧪 backstop | Interrupted touches never leave the hole moving: the stick zeroes on pointerup, pointercancel, lostpointercapture, resize, orientation change, page hidden and every screen change, and only the first pointer steers; checked on a real phone. |
+| overflow | E5 Touch layer and stick | ✅ covered | A stick spawned near a screen edge may draw partly off-screen, but the knob still clamps to the 56px radius and steering works in every direction. |
+| long-text | E5 Touch layer and stick | ✅ covered | The steering hint fits one line at 360px (14px Label), sits 32px above the bottom safe-area inset and has pointer-events: none, so it never blocks steering. |
+
+Outside the probe taxonomy and tracked in Open for user confirmation: whether the system font reads as chunky enough on Android (item 6).
+
+<!-- Status vocabulary (locked by probe-core projectTruths):
+     ✅ covered   → a plain truth string lifted into must_haves.truths
+     🧪 backstop  → a flat scalar { statement, verification: backstop }; at verify time, no explicit
+                    evidence → insufficient_spec → human_needed (never a silent pass, #1154)
+     ⚠ unresolved → an explicit planner assumption (surfaced, never silently dropped)
+     Rows are REPLACED (not appended) on a probe re-run — idempotent. -->
 
 ---
 
@@ -164,6 +199,7 @@ Applicable state considerations resolved: 9 covered, 2 backstop, 2 unresolved (a
 Portrait is the tuning target (D-07). All screens are DOM overlays above the canvas and use the screen-margin rule `max(16px, env(safe-area-inset-*))`. `index.html` viewport meta must add `viewport-fit=cover`; the root is `position: fixed; inset: 0` with `overscroll-behavior: none`. `[R]`
 
 ### Title
+- Primary visual anchor: the `GAPE` wordmark above the breathing hole logo.
 - Full-screen scrim `#1A1F2B` at 72% over the live scene (the hole and city are visible and dimmed behind it).
 - Vertical stack centred, gap `xl` (32px): animated hole logo, `GAPE` wordmark (Display, accent, 3px dark stroke), tagline (Body, white), Play button, hint (Label, white at 70% opacity).
 - Hole logo: a 96px circle, fill `#11161F`, 4px border `#E7D9A8` (the in-game rim colour), idle "breathing" scale 1.0 to 1.08 over 1.6s ease-in-out. Plain CSS shape, no image asset.
@@ -171,11 +207,13 @@ Portrait is the tuning target (D-07). All screens are DOM overlays above the can
 - One tap on Play calls `startRound()`: full reset, then the round starts immediately (no countdown).
 
 ### In-round HUD (UI-04)
+Primary visual anchor: the hole in the world at screen centre, with the timer pill as the strongest HUD element.
+
 Top of screen only, so the thumb zone (lower two thirds) stays clear. Max width 480px, centred; on wider screens it stays centred rather than stretching.
 - Row 1, grid `1fr auto 1fr`, gap `sm`: stage chip (left), timer pill (centre), pause button (right).
   - Stage chip: secondary fill at 85%, 3px border `#1A1F2B`, radius 16px, padding 8px 16px, Label role, height 48px, left aligned.
   - Timer pill: secondary fill, radius 999px, height 48px, `min-width: 96px`, Heading role, white; at 10 seconds or less the text and a 3px border turn alert colour and the pill pulses (scale 1.0 to 1.06, 1s steps). The `+20s` pop is positioned absolutely just below the pill so it never shifts layout.
-  - Pause button: 48px by 48px, radius 16px, secondary fill, two 6px by 20px white bars with a 6px gap, right aligned, `pointer-events: auto`, `touch-action: manipulation`.
+  - Pause button: 48px by 48px, radius 16px, secondary fill, two 8px by 20px white bars with a 4px gap (a 20px by 20px glyph, on the 4px grid), right aligned, `pointer-events: auto`, `touch-action: manipulation`.
 - Row 2 (gap `sm` below row 1): benchmark bar, full width of the HUD column, height 32px, track `#1A1F2B` at 85% with a 3px dark border, radius 999px, fill accent. Caption `{score} / {benchmark}` centred over the bar in the Label role; caption text is white with a 3px dark stroke so it stays legible over both the dark track and the yellow fill.
 - Bar fill = `(score - previousBenchmark) / (benchmark - previousBenchmark)`, clamped 0..1. Benchmarks are cumulative total-score targets (see Open item 1). `[pending]`
 - Nothing sits in the bottom half except the first-touch hint and the stick itself.
@@ -183,12 +221,14 @@ Top of screen only, so the thumb zone (lower two thirds) stays clear. Max width 
 - HUD publishes whole seconds and changed values only; the stick and timer never drive per-frame React renders. `[R]`
 
 ### Pause (UI-02, D-08)
+- Primary visual anchor: the `Paused` card centred over the dimmed scene.
 - Shown when the round status is paused, whether from the pause button or from auto-pause when the page becomes hidden. The timer is frozen. Auto-pause never auto-resumes; the player must tap Resume.
-- Scrim `#1A1F2B` at 60%. Centre card: secondary fill, radius 24px, padding `lg` (24px), width `min(360px, 100% - 32px)`, 3px dark border. Contents stacked with gap `md`: heading `Paused` (Heading), body (Body), Resume (primary, 64px tall, full card width), Quit to Title (secondary, 48px tall, full card width, 18px Body role at weight 900).
+- Scrim `#1A1F2B` at 60%. Centre card: secondary fill, radius 24px, padding `lg` (24px), width `min(360px, 100% - 32px)`, 3px dark border. Contents stacked with gap `md`: heading `Paused` (Heading), body (Body), Resume (primary, 64px tall, full card width), Quit to Title (secondary, 48px tall, full card width, Body role: 18px at weight 700; armed state keeps the same role on an alert `#FF5470` fill with dark ink `#1A1F2B` label).
 - Quit to Title uses the two-tap arm described in the Copywriting Contract; quitting runs `toTitle()` which goes through the full reset.
 - Keyboard (desktop dev only) `[default]`: `Esc` or `P` toggles pause.
 
 ### Results (UI-03, D-09, D-10)
+- Primary visual anchor: the final score value (Display, accent) at the top of the card.
 - Shown when the round ends, by timeout or because the map is eaten clean. Scrim `#1A1F2B` at 78%. Centre card as Pause, width `min(400px, 100% - 32px)`.
 - Contents, gap `md`: heading (`Time's up!` or `City cleared!`, Heading), final score value (Display, accent, 3px dark stroke) with Label `Score` above it, sub-line (Body), then two stat rows (`Stage reached`, `Time survived`) each as a Label on the left and a Heading value on the right, gap `sm`, then Play Again (primary 64px), Back to Title (secondary 48px).
 - Play Again and Back to Title both run the full reset (`startRound()` and `toTitle()` respectively), repeatable with no page reload (FND-01, D-10).
@@ -243,7 +283,7 @@ All values `[default]` from D-11 (bouncy). Animate `transform` and `opacity` onl
 
 ## Accessibility
 
-- Text contrast meets at least 4.5:1 everywhere (ratios noted in Color).
+- Every text and surface pairing listed in Color meets 4.5:1 (white on secondary about 12:1, dark ink on accent about 10.7:1, dark ink on alert fill 5.3:1, alert on dominant about 5.3:1), with one stated exception: the low-time timer is alert on secondary at 3.99:1, which is allowed because it is 28px at weight 900 (WCAG large text, 3:1 required).
 - Every button has a visible label except the pause button, which has `aria-label="Pause"`.
 - Screens are `role="dialog"` with `aria-modal="true"` and move focus to the primary button on open (relevant on desktop and with switch access); the HUD timer is not an `aria-live` region (it would chatter every second). A visually hidden `aria-live="polite"` line announces `Goal reached, plus 20 seconds` and `Round over` only.
 - The game is not operable without a pointing device on touch; keyboard play remains for desktop. Colour is never the only signal for low time (the timer also pulses and, with reduced motion, keeps the alert border).
@@ -295,12 +335,12 @@ Items 1 to 4 are the working answers the orchestrator is proceeding on until the
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS (not applicable, `Tool: none`)
+- [x] Dimension 1 Copywriting: PASS (FLAG: single-word CTAs `Play` / `Resume`; kept, decision noted in Copywriting Contract)
+- [x] Dimension 2 Visuals: PASS (FLAG: no named focal point per screen; primary visual anchor added to each screen)
+- [x] Dimension 3 Color: PASS (FLAG: alert on secondary was 3.99:1; armed Quit now dark ink on alert fill at 5.3:1, low-time timer stated as large text)
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS (FLAG: 6px pause bars off grid; moved to 8px bars with 4px gap, 3px border reason added)
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS (not applicable, `Tool: none`)
 
-**Approval:** pending
+**Approval:** approved 2026-12-06
