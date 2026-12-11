@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stepGame } from '../game/gameLoop';
-import { round, startRound } from '../game/session';
+import { getEpoch, publishHud, resetGame, round, startRound, toTitle } from '../game/session';
 import { getHud } from '../game/store';
 
 const DT = 1 / 32;
@@ -34,5 +34,30 @@ describe('round session', () => {
     startRound();
     expect(getHud()).toMatchObject({ screen: 'playing', secondsLeft: 60 });
     expect(round.state.elapsed).toBe(0);
+  });
+
+  it('goes Back to Title from Results and ignores double taps', () => {
+    resetGame();
+    publishHud();
+    startRound();
+
+    const epoch = getEpoch();
+    const state = round.state;
+    startRound();
+    expect(getEpoch()).toBe(epoch);
+    expect(round.state).toBe(state);
+
+    toTitle();
+    expect(getHud().screen).toBe('playing');
+    expect(getEpoch()).toBe(epoch);
+
+    stepUntilResults();
+    toTitle();
+    expect(getHud()).toMatchObject({ screen: 'title', secondsLeft: 60 });
+    expect(round.state.status).toBe('ready');
+    expect(getEpoch()).toBe(epoch + 1);
+
+    toTitle();
+    expect(getEpoch()).toBe(epoch + 1);
   });
 });

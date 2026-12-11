@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 1
 current_phase_name: Playable Round Loop
 status: executing
-stopped_at: Phase 1 UI-SPEC approved
+stopped_at: Completed 01-01-PLAN.md
 last_updated: "2026-12-06T12:42:45.597Z"
-last_activity: 2026-12-06
-last_activity_desc: Roadmap created (5 phases, 33/33 v1 requirements mapped)
+last_activity: 2026-12-11
+last_activity_desc: Plan 01-01 executed (round loop walking skeleton)
 state_head: cea518578f45e5a3499724961201b6b26a91dac9
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 9
-  completed_plans: 0
-  percent: 0
+  completed_plans: 1
+  percent: 11
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 1 (Playable Round Loop) — READY TO EXECUTE
-Plan: 0 of 0 in current phase (plans not yet created)
-Status: Ready to execute
-Last activity: 2026-12-06 - Roadmap created (5 phases, 33/33 v1 requirements mapped)
+Plan: 1 of 9 in current phase (01-01 done)
+Status: In progress
+Last activity: 2026-12-11 - Plan 01-01 executed (round loop walking skeleton)
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [█░░░░░░░░░] 11%
 
 Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are already shipped on main and sit outside this roadmap. Roadmap phases restart at 1.
 

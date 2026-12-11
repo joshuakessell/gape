@@ -59,3 +59,10 @@ export function startRound(): void {
   round.state = beginRound(round.state);
   publishHud();
 }
+
+/** Back to Title. Ignored unless on the Results screen; same reset as Play Again. */
+export function toTitle(): void {
+  if (round.state.status !== 'ended') return;
+  resetGame();
+  publishHud();
+}

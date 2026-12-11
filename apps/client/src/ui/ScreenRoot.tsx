@@ -1,6 +1,6 @@
 import { TIERS } from '@gape/shared';
 import { useSyncExternalStore } from 'react';
-import { startRound } from '../game/session';
+import { startRound, toTitle } from '../game/session';
 import { type HudSnapshot, getHud, subscribeHud } from '../game/store';
 
 function formatClock(totalSeconds: number): string {
@@ -40,6 +40,9 @@ function ResultsScreen({ hud }: { hud: HudSnapshot }) {
       <p>Time survived {formatClock(hud.elapsed)}</p>
       <button type="button" className="btn btn--primary" onClick={startRound}>
         Play Again
+      </button>
+      <button type="button" className="btn" onClick={toTitle}>
+        Back to Title
       </button>
     </div>
   );
