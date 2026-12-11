@@ -1,3 +1,5 @@
+import { useFrame } from '@react-three/fiber';
+import { stepGame } from '../game/gameLoop';
 import { useHoleControls } from '../input/useHoleControls';
 import { CameraRig } from './CameraRig';
 import { Ground } from './Ground';
@@ -8,6 +10,9 @@ import { Props } from './Props';
 // (The ground shader and rim torus stay unlit and ignore these.)
 export function Scene() {
   const { onGroundPointerDown } = useHoleControls();
+  // Priority -1: simulate before the render-side frame callbacks, without
+  // taking over rendering (R3F only goes manual for priority above 0).
+  useFrame((_, dt) => stepGame(dt), -1);
   return (
     <>
       <hemisphereLight args={['#cfe0ff', '#3a3a3a', 0.6]} />
