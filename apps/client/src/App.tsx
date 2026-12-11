@@ -1,7 +1,7 @@
 import { Stats } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Hud } from './Hud';
 import { Scene } from './scene/Scene';
+import { ScreenRoot } from './ui/ScreenRoot';
 
 export function App() {
   return (
@@ -11,7 +11,7 @@ export function App() {
         <Scene />
         {import.meta.env.DEV && <Stats />}
       </Canvas>
-      <Hud />
+      <ScreenRoot />
     </>
   );
 }
