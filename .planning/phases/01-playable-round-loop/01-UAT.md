@@ -1,5 +1,5 @@
 ---
-status: testing
+status: complete
 phase: 01-playable-round-loop
 source: [01-01..01-09-SUMMARY.md]
 started: 2026-12-14T23:40:00Z
@@ -8,12 +8,7 @@ updated: 2026-12-14T23:38:00Z
 
 ## Current Test
 
-number: 4
-name: Full loop on the phone
-expected: |
-  Round ends at 0:00 on Results, Play Again starts a fresh round (1:00, 0 / 30, small hole)
-  with no reload; Pause and two-tap Quit work by touch.
-awaiting: user response
+[testing complete]
 
 ## Automated (source: automated, 2026-12-14)
 - pnpm lint, typecheck, build: pass
@@ -36,14 +31,14 @@ result: pass
 
 ### 4. Full loop on the phone
 expected: Round ends at 0:00 on Results, Play Again starts a fresh round (1:00, 0 / 30, small hole) with no reload; Pause and two-tap Quit work by touch
-result: [pending]
+result: pass
 
 ## Summary
 
 total: 4
-passed: 3
+passed: 4
 issues: 0
-pending: 1
+pending: 0
 skipped: 0
 
 ## Gaps
