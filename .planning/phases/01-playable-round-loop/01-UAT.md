@@ -8,11 +8,10 @@ updated: 2026-12-14T23:38:00Z
 
 ## Current Test
 
-number: 2
-name: Swallowing and growth feel right
+number: 3
+name: Smooth frame rate on your phone
 expected: |
-  Rolling over small props swallows them, the counter goes up, the hole grows and
-  the stage name changes; bigger props only fit once you've grown.
+  No noticeable stutter during a full 60 s round, including when lots of props fall in.
 awaiting: user response
 
 ## Automated (source: automated, 2026-12-14)
@@ -28,7 +27,7 @@ result: pass
 
 ### 2. Swallowing and growth feel right
 expected: Rolling over small props swallows them, counter goes up, hole grows and stage name changes; bigger props only fit once you've grown
-result: [pending]
+result: pass
 
 ### 3. Smooth frame rate on your phone
 expected: No noticeable stutter during a full 60 s round, including when lots of props fall in
@@ -41,9 +40,9 @@ result: [pending]
 ## Summary
 
 total: 4
-passed: 1
+passed: 2
 issues: 0
-pending: 3
+pending: 2
 skipped: 0
 
 ## Gaps
