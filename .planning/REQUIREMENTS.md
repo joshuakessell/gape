@@ -9,17 +9,17 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 
 ### Foundation
 
-- [ ] **FND-01**: Game state (hole, props, score, timers) can be fully reset so a new round starts clean without reloading the page
-- [ ] **FND-02**: The hole's size has a single source of truth shared by rendering, swallowing and scoring
-- [ ] **FND-03**: CI runs lint, typecheck, unit tests and build on every pull request
+- [x] **FND-01**: Game state (hole, props, score, timers) can be fully reset so a new round starts clean without reloading the page
+- [x] **FND-02**: The hole's size has a single source of truth shared by rendering, swallowing and scoring
+- [x] **FND-03**: CI runs lint, typecheck, unit tests and build on every pull request
 
 ### Round
 
-- [ ] **RND-01**: Player starts a round with a visible countdown timer
-- [ ] **RND-02**: Player sees the current points benchmark they must reach before the timer ends
-- [ ] **RND-03**: Reaching the benchmark extends the timer and sets a higher next benchmark
-- [ ] **RND-04**: When the timer reaches zero without hitting the benchmark, the round ends
-- [ ] **RND-05**: Round rules (timer lengths, benchmark curve, extensions) are pure, unit-tested logic in `@gape/shared`
+- [x] **RND-01**: Player starts a round with a visible countdown timer
+- [x] **RND-02**: Player sees the current points benchmark they must reach before the timer ends
+- [x] **RND-03**: Reaching the benchmark extends the timer and sets a higher next benchmark
+- [x] **RND-04**: When the timer reaches zero without hitting the benchmark, the round ends
+- [x] **RND-05**: Round rules (timer lengths, benchmark curve, extensions) are pure, unit-tested logic in `@gape/shared`
 
 ### Growth & Swallowing
 
@@ -51,16 +51,16 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 
 ### Menus & Flow
 
-- [ ] **UI-01**: Title screen with a clear Play button
-- [ ] **UI-02**: Player can pause and resume a round
-- [ ] **UI-03**: Results screen shows final score, stage reached and time survived, with Play Again
-- [ ] **UI-04**: In-round HUD shows timer, benchmark progress, score and stage, readable on a phone
+- [x] **UI-01**: Title screen with a clear Play button
+- [x] **UI-02**: Player can pause and resume a round
+- [x] **UI-03**: Results screen shows final score, stage reached and time survived, with Play Again
+- [x] **UI-04**: In-round HUD shows timer, benchmark progress, score and stage, readable on a phone
 - [ ] **UI-05**: Screen transitions are smooth, with no frame hitches
 
 ### Mobile
 
-- [ ] **MOB-01**: Touch steering (drag or virtual stick) is the primary control and feels responsive
-- [ ] **MOB-02**: The game fits phone screens and handles orientation and safe areas
+- [x] **MOB-01**: Touch steering (drag or virtual stick) is the primary control and feels responsive
+- [x] **MOB-02**: The game fits phone screens and handles orientation and safe areas
 - [ ] **MOB-03**: A full round holds a smooth frame rate on a mid-range phone
 - [ ] **MOB-04**: First load is fast on mobile data (compressed assets, progressive loading)
 
@@ -95,20 +95,20 @@ Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the a
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| FND-01 | Phase 1 | Pending |
-| FND-02 | Phase 1 | Pending |
-| FND-03 | Phase 1 | Pending |
-| RND-01 | Phase 1 | Pending |
-| RND-02 | Phase 1 | Pending |
-| RND-03 | Phase 1 | Pending |
-| RND-04 | Phase 1 | Pending |
-| RND-05 | Phase 1 | Pending |
-| UI-01 | Phase 1 | Pending |
-| UI-02 | Phase 1 | Pending |
-| UI-03 | Phase 1 | Pending |
-| UI-04 | Phase 1 | Pending |
-| MOB-01 | Phase 1 | Pending |
-| MOB-02 | Phase 1 | Pending |
+| FND-01 | Phase 1 | Complete |
+| FND-02 | Phase 1 | Complete |
+| FND-03 | Phase 1 | Complete |
+| RND-01 | Phase 1 | Complete |
+| RND-02 | Phase 1 | Complete |
+| RND-03 | Phase 1 | Complete |
+| RND-04 | Phase 1 | Complete |
+| RND-05 | Phase 1 | Complete |
+| UI-01 | Phase 1 | Complete |
+| UI-02 | Phase 1 | Complete |
+| UI-03 | Phase 1 | Complete |
+| UI-04 | Phase 1 | Complete |
+| MOB-01 | Phase 1 | Complete |
+| MOB-02 | Phase 1 | Complete |
 | PHY-01 | Phase 2 | Pending |
 | PHY-02 | Phase 2 | Pending |
 | GRW-01 | Phase 2 | Pending |

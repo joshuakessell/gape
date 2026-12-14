@@ -1,19 +1,19 @@
 ---
 gsd_state_version: "1.0"
-current_phase: 1
-current_phase_name: Playable Round Loop
-status: verifying
-stopped_at: Phase 1 plans executed; awaiting phone check and merge
-last_updated: "2026-12-06T12:42:45.597Z"
+current_phase: 2
+current_phase_name: Physical Swallowing & Size Stages
+status: planning
+stopped_at: Phase 1 complete, ready to plan Phase 2
+last_updated: "2026-12-14T23:51:28.712Z"
 last_activity: 2026-12-14
-last_activity_desc: Plan 01-07 executed; all 9 Phase 1 plans done
-state_head: cea518578f45e5a3499724961201b6b26a91dac9
+last_activity_desc: Phase 1 complete, transitioned to Phase 2
+state_head: 2ac861fa22e148b41014d0941d5b40d65b972e57
 progress:
   total_phases: 5
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 9
   completed_plans: 9
-  percent: 100
+  percent: 20
 ---
 
 # Project State
@@ -27,19 +27,19 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 
 ## Current Position
 
-Phase: 1 (Playable Round Loop) — READY TO EXECUTE
-Plan: 9 of 9 in current phase (all executed)
-Status: Executed, awaiting on-phone verification
-Last activity: 2026-12-14 - Plan 01-07 executed; all 9 Phase 1 plans done
+Phase: 2 — Physical Swallowing & Size Stages
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-12-14 — Phase 1 complete, transitioned to Phase 2
 
-Progress: [██████████] 100%
+Progress: [██░░░░░░░░] 20%
 
 Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are already shipped on main and sit outside this roadmap. Roadmap phases restart at 1.
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0
+- Total plans completed: 9
 - Average duration: - min
 - Total execution time: 0.0 hours
 
@@ -47,7 +47,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 1 | 9 | - | - |
 
 **Recent Trend:**
 - Last 5 plans: none yet
@@ -91,5 +91,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-12-06T11:31:47.765Z
-Stopped at: Phase 1 UI-SPEC approved
+Stopped at: Phase 1 complete, ready to plan Phase 2
 Resume file: .planning/phases/01-playable-round-loop/01-UI-SPEC.md
