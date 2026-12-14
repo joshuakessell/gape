@@ -82,15 +82,198 @@ canvas {
   padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
   background: rgba(26, 31, 43, 0.72);
   color: var(--white);
+  text-align: center;
+  animation: fade 200ms linear;
+}
+
+.screen > * {
+  animation: enter 320ms var(--ease-bounce);
+}
+
+.screen--pause { background: rgba(26, 31, 43, 0.6); }
+.screen--results { background: rgba(26, 31, 43, 0.78); }
+.screen--error { background: var(--ink); }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-5);
+  max-width: 100%;
+  text-align: center;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  width: min(360px, 100% - 32px);
+  padding: var(--sp-4);
+  background: var(--secondary);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-lg);
+}
+
+.card h2 {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.2;
 }
 
 .btn {
   min-height: 48px;
   padding: 0 var(--sp-3);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-md);
+  background: var(--secondary);
+  color: var(--white);
   font-family: inherit;
   font-weight: 900;
   touch-action: manipulation;
   pointer-events: auto;
+  cursor: pointer;
+  transition: transform 320ms var(--ease-bounce);
+}
+
+.btn:active {
+  transform: scale(0.94);
+  transition: transform 80ms var(--ease-out);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+
+.btn--primary {
+  min-height: 64px;
+  background: var(--accent);
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.btn--secondary {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.btn--armed {
+  background: var(--alert);
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.btn--play { min-width: 224px; }
+
+/* ---- Title ---- */
+
+.title-logo {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #11161F;
+  border: 4px solid #E7D9A8;
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+.wordmark {
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--accent);
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+}
+
+.tagline {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.hint {
+  font-size: 14px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.hint--fine { display: none; }
+
+@media (pointer: fine) {
+  .hint--touch { display: none; }
+  .hint--fine { display: inline; }
+}
+
+/* ---- Results ---- */
+
+.card--results { width: min(400px, 100% - 32px); }
+
+.results__summary,
+.results__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.results__summary > *,
+.stats__row {
+  animation: enter 320ms var(--ease-bounce) both;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.score-label,
+.stats dt {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.score-value {
+  font-size: 56px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--accent);
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.stats__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  text-align: left;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-height: 480px) {
+  .wordmark { font-size: 28px; }
+  .stack { gap: var(--sp-3); }
+
+  .card--results {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding: var(--sp-3);
+    width: min(640px, 100% - 32px);
+  }
+
+  .score-value { font-size: 28px; }
 }
 
 .sr-only {
@@ -259,6 +442,16 @@ canvas {
   to { transform: scaleX(var(--fill)); }
 }
 
+@keyframes enter {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
 @keyframes fade {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -274,5 +467,18 @@ canvas {
 
   .hud__extension {
     animation: fade 100ms linear reverse forwards;
+  }
+
+  .screen > *,
+  .results__summary > *,
+  .stats__row,
+  .title-logo {
+    animation: fade 100ms linear;
+  }
+
+  .btn,
+  .btn:active {
+    transform: none;
+    transition: none;
   }
 }

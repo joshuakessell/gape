@@ -42,3 +42,26 @@ export function liveMessage(hud: HudSnapshot): string {
   }
   return '';
 }
+
+/** Friendly gap to the goal; '' once the goal is met. */
+export function pointsShortLine(score: number, goal: number): string {
+  const n = goal - score;
+  if (n <= 0) return '';
+  return `You were ${n} ${n === 1 ? 'point' : 'points'} short of ${goal}.`;
+}
+
+/** Stage reached, e.g. "Stage 3: Sinkhole". */
+export function stageLabel(tier: number): string {
+  return `Stage ${tier + 1}: ${stageName(tier)}`;
+}
+
+export function resultsHeading(hud: HudSnapshot): string {
+  if (hud.score === 0) return 'Nothing swallowed!';
+  return hud.endReason === 'cleared' ? 'City cleared!' : "Time's up!";
+}
+
+export function resultsSubline(hud: HudSnapshot): string {
+  if (hud.score === 0) return 'Drag onto the small stuff first, then work your way up.';
+  if (hud.endReason === 'cleared') return 'You ate everything in sight.';
+  return pointsShortLine(hud.score, hud.benchmark);
+}
