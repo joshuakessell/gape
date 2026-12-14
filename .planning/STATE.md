@@ -3,17 +3,17 @@ gsd_state_version: "1.0"
 current_phase: 1
 current_phase_name: Playable Round Loop
 status: executing
-stopped_at: Completed 01-02-PLAN.md
+stopped_at: Completed 01-03-PLAN.md
 last_updated: "2026-12-06T12:42:45.597Z"
 last_activity: 2026-12-14
-last_activity_desc: Plan 01-02 executed (full reset, one hole size)
+last_activity_desc: Plan 01-03 executed (benchmarks, bigger map)
 state_head: cea518578f45e5a3499724961201b6b26a91dac9
 progress:
   total_phases: 5
   completed_phases: 0
   total_plans: 9
-  completed_plans: 3
-  percent: 33
+  completed_plans: 4
+  percent: 44
 ---
 
 # Project State
@@ -28,11 +28,11 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 1 (Playable Round Loop) — READY TO EXECUTE
-Plan: 3 of 9 in current phase (01-01, 01-08, 01-02 done)
+Plan: 4 of 9 in current phase (01-01, 01-08, 01-02, 01-03 done)
 Status: In progress
-Last activity: 2026-12-14 - Plan 01-02 executed (full reset, one hole size)
+Last activity: 2026-12-14 - Plan 01-03 executed (benchmarks, bigger map)
 
-Progress: [███░░░░░░░] 33%
+Progress: [████░░░░░░] 44%
 
 Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are already shipped on main and sit outside this roadmap. Roadmap phases restart at 1.
 

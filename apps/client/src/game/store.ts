@@ -16,6 +16,10 @@ export interface HudSnapshot {
   tier: number;
   elapsed: number;
   endReason: RoundEndReason | null;
+  benchmark: number;
+  prevBenchmark: number;
+  extensionSeq: number;
+  extensionSeconds: number;
 }
 
 export const INITIAL_HUD: HudSnapshot = {
@@ -25,6 +29,10 @@ export const INITIAL_HUD: HudSnapshot = {
   tier: 0,
   elapsed: 0,
   endReason: null,
+  benchmark: 0,
+  prevBenchmark: 0,
+  extensionSeq: 0,
+  extensionSeconds: 0,
 };
 
 let snapshot: HudSnapshot = INITIAL_HUD;

@@ -1,8 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_ROUND_CONFIG,
+  MAX_BENCHMARK_CHAIN,
   type RoundState,
+  applyScore,
   beginRound,
+  benchmarkAt,
+  benchmarkProgress,
+  endRound,
+  previousBenchmark,
   elapsedSecondsOf,
   initialRound,
   secondsLeftOf,
@@ -105,5 +111,65 @@ describe('secondsLeftOf', () => {
 describe('elapsedSecondsOf', () => {
   it('does not lose a second to float accumulation', () => {
     expect(elapsedSecondsOf(running(0, 59.9999999999))).toBe(60);
+  });
+});
+
+describe('benchmarks', () => {
+  const C = DEFAULT_ROUND_CONFIG;
+
+  it('follows the closed-form curve and strictly increases', () => {
+    const curve = Array.from({ length: 14 }, (_, i) => benchmarkAt(i, C));
+    expect(curve).toEqual([30, 39, 51, 66, 86, 111, 145, 188, 245, 318, 414, 538, 699, 909]);
+    for (let i = 0; i < 30; i++) expect(benchmarkAt(i + 1, C)).toBeGreaterThan(benchmarkAt(i, C));
+  });
+
+  it('has 0 before the first benchmark', () => {
+    expect(previousBenchmark(0, C)).toBe(0);
+    expect(previousBenchmark(1, C)).toBe(30);
+  });
+
+  it('extends the clock on top of what is left when a benchmark is reached', () => {
+    const r = running(60);
+    expect(applyScore(r, 29, C)).toBe(r);
+    expect(applyScore(r, 30, C)).toMatchObject({ benchmarkIndex: 1, timeLeft: 80 });
+    expect(applyScore(r, 39, C)).toMatchObject({ benchmarkIndex: 2, timeLeft: 100 });
+  });
+
+  it('ignores scores outside a running round', () => {
+    for (const status of ['paused', 'ready', 'ended'] as const) {
+      const s: RoundState = { ...running(10), status };
+      expect(applyScore(s, 1000, C)).toBe(s);
+    }
+  });
+
+  it('stops after MAX_BENCHMARK_CHAIN with a flat curve', () => {
+    const flat = { ...C, benchmarkMultiplier: 1 };
+    expect(applyScore(running(10), 1000, flat).benchmarkIndex).toBe(MAX_BENCHMARK_CHAIN);
+  });
+
+  it('reports progress through the current segment', () => {
+    expect(benchmarkProgress(30, 30, 39)).toBe(0);
+    expect(benchmarkProgress(34.5, 30, 39)).toBe(0.5);
+    expect(benchmarkProgress(39, 30, 39)).toBe(1);
+    expect(benchmarkProgress(50, 30, 39)).toBe(1);
+    expect(benchmarkProgress(10, 30, 30)).toBe(1);
+  });
+});
+
+describe('endRound', () => {
+  it('ends a running or paused round with the given reason', () => {
+    expect(endRound(running(10), 'cleared')).toMatchObject({ status: 'ended', endReason: 'cleared' });
+    expect(endRound({ ...running(10), status: 'paused' }, 'cleared')).toMatchObject({
+      status: 'ended',
+      endReason: 'cleared',
+    });
+  });
+
+  it('leaves ready and ended rounds alone, and the clock stops after it', () => {
+    const ready = initialRound(DEFAULT_ROUND_CONFIG);
+    expect(endRound(ready, 'cleared')).toBe(ready);
+    const ended = endRound(running(10), 'cleared');
+    expect(endRound(ended, 'timeout')).toBe(ended);
+    expect(tickRound(ended, 1)).toBe(ended);
   });
 });

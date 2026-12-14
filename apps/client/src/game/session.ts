@@ -5,8 +5,10 @@ import {
   type RoundState,
   type RoundStatus,
   beginRound,
+  benchmarkAt,
   elapsedSecondsOf,
   initialRound,
+  previousBenchmark,
   secondsLeftOf,
 } from '@gape/shared';
 import { holeState, resetHole } from '../holeState';
@@ -17,10 +19,19 @@ import { type Screen, setHud } from './store';
 export const round: { state: RoundState } = { state: initialRound(DEFAULT_ROUND_CONFIG) };
 
 let epoch = 0;
+let extensionSeq = 0;
+let extensionSeconds = 0;
 
 /** Increments on every reset, so per-round view state can tell rounds apart. */
 export function getEpoch(): number {
   return epoch;
+}
+
+/** Record that count benchmarks were reached this frame, for the HUD's +Ns pop. */
+export function noteExtension(count: number): void {
+  if (count <= 0) return;
+  extensionSeq += 1;
+  extensionSeconds = count * DEFAULT_ROUND_CONFIG.extension;
 }
 
 const SCREENS: Record<RoundStatus, Screen> = {
@@ -43,6 +54,10 @@ export function publishHud(): void {
     tier: holeState.growth.tier,
     elapsed: elapsedSecondsOf(round.state),
     endReason: round.state.endReason,
+    benchmark: benchmarkAt(round.state.benchmarkIndex, DEFAULT_ROUND_CONFIG),
+    prevBenchmark: previousBenchmark(round.state.benchmarkIndex, DEFAULT_ROUND_CONFIG),
+    extensionSeq,
+    extensionSeconds,
   });
 }
 
@@ -51,6 +66,8 @@ export function resetGame(): void {
   resetHole();
   resetProps();
   round.state = initialRound(DEFAULT_ROUND_CONFIG);
+  extensionSeq = 0;
+  extensionSeconds = 0;
   epoch += 1;
 }
 

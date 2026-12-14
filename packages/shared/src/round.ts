@@ -62,3 +62,40 @@ export function secondsLeftOf(s: RoundState): number {
 export function elapsedSecondsOf(s: RoundState): number {
   return Math.floor(s.elapsed + TIME_EPSILON);
 }
+
+/** Most benchmarks one applyScore call may pass, so a flat curve cannot hang the game. */
+export const MAX_BENCHMARK_CHAIN = 50;
+
+/** Total-score target at an index; closed form, so rounding never drifts. */
+export function benchmarkAt(index: number, c: RoundConfig): number {
+  return Math.round(c.firstBenchmark * c.benchmarkMultiplier ** index);
+}
+
+/** The benchmark before this one, or 0 before the first. */
+export function previousBenchmark(index: number, c: RoundConfig): number {
+  return index === 0 ? 0 : benchmarkAt(index - 1, c);
+}
+
+/** Each benchmark reached adds the extension on top of the time left. */
+export function applyScore(s: RoundState, score: number, c: RoundConfig): RoundState {
+  if (s.status !== 'running') return s;
+  let next = s;
+  for (let i = 0; i < MAX_BENCHMARK_CHAIN; i++) {
+    if (score < benchmarkAt(next.benchmarkIndex, c)) break;
+    next = { ...next, benchmarkIndex: next.benchmarkIndex + 1, timeLeft: next.timeLeft + c.extension };
+  }
+  return next;
+}
+
+/** Fraction of the way from the previous benchmark to the next, clamped to 0..1. */
+export function benchmarkProgress(score: number, prevBenchmark: number, benchmark: number): number {
+  if (benchmark <= prevBenchmark) return 1;
+  const f = (score - prevBenchmark) / (benchmark - prevBenchmark);
+  return Math.min(1, Math.max(0, f));
+}
+
+/** End a running or paused round early, for example when the map is cleared. */
+export function endRound(s: RoundState, reason: RoundEndReason): RoundState {
+  if (s.status !== 'running' && s.status !== 'paused') return s;
+  return { ...s, status: 'ended', endReason: reason };
+}

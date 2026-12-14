@@ -26,7 +26,14 @@ function RoundHud({ hud }: { hud: HudSnapshot }) {
   return (
     <div className="hud">
       <div>{formatClock(hud.secondsLeft)}</div>
-      <div>{hud.score}</div>
+      <div>
+        {hud.score} / {hud.benchmark}
+      </div>
+      {hud.extensionSeq > 0 && (
+        <span key={hud.extensionSeq} className="hud__extension">
+          +{hud.extensionSeconds}s
+        </span>
+      )}
     </div>
   );
 }
@@ -34,7 +41,7 @@ function RoundHud({ hud }: { hud: HudSnapshot }) {
 function ResultsScreen({ hud }: { hud: HudSnapshot }) {
   return (
     <div className="screen screen--results" role="dialog" aria-modal="true">
-      <h2>Time&apos;s up!</h2>
+      <h2>{hud.endReason === 'cleared' ? 'City cleared!' : "Time's up!"}</h2>
       <p>Score {hud.score}</p>
       <p>Stage reached {TIERS[hud.tier]?.name ?? ''}</p>
       <p>Time survived {formatClock(hud.elapsed)}</p>

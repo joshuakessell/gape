@@ -34,7 +34,7 @@ export function resetHole(): void {
 }
 
 /** Play-area half-extents (centered on origin); the hole clamps to these. */
-export const PLAY_BOUNDS: Bounds = { halfW: 24, halfH: 24 };
+export const PLAY_BOUNDS: Bounds = { halfW: 36, halfH: 36 };
 
 /** Hole travel speed in world units per second. */
 export const HOLE_SPEED = 12;
