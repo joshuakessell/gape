@@ -17,7 +17,7 @@ function syncUniforms(mat: ShaderMaterial | null): void {
   const u = mat?.uniforms as HoleUniforms | undefined;
   if (!u) return;
   u.uHoleCenter.value.set(holeState.pos.x, holeState.pos.z);
-  u.uHoleRadius.value = holeState.radius;
+  u.uHoleRadius.value = holeState.growth.radius;
 }
 
 export function Ground({ onPointerDown }: GroundProps) {

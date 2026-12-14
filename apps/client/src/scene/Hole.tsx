@@ -11,7 +11,7 @@ export function Hole() {
   useFrame(() => {
     const mesh = ref.current;
     if (!mesh) return;
-    const r = holeState.radius;
+    const r = holeState.growth.radius;
     mesh.position.set(holeState.pos.x, 0.02, holeState.pos.z);
     mesh.scale.set(r, r, r);
   });

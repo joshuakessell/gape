@@ -1,8 +1,7 @@
-import { clampDt, keysToDir, isMoveKey, stepHole, type MoveInput } from '@gape/shared';
+import { keysToDir, isMoveKey, type MoveInput } from '@gape/shared';
 import type { ThreeEvent } from '@react-three/fiber';
-import { useFrame } from '@react-three/fiber';
 import { useEffect } from 'react';
-import { HOLE_SPEED, MAX_DT, PLAY_BOUNDS, holeState } from '../holeState';
+import { holeState } from '../holeState';
 
 /** Tap/click the ground to set a seek target. */
 function onGroundPointerDown(e: ThreeEvent<PointerEvent>): void {
@@ -38,15 +37,13 @@ function subscribeKeys(): () => void {
   };
 }
 
-function integrate(rawDt: number): void {
-  const dt = clampDt(rawDt, MAX_DT);
-  const input: MoveInput = { keyDir: keysToDir(holeState.pressed), target: holeState.target };
-  holeState.pos = stepHole(holeState.pos, input, { speed: HOLE_SPEED, dt, bounds: PLAY_BOUNDS });
+/** This frame's movement input, read by the game loop. */
+export function readMoveInput(): MoveInput {
+  return { keyDir: keysToDir(holeState.pressed), target: holeState.target };
 }
 
-/** Wires keyboard + tap input and integrates the hole each frame. */
+/** Wires keyboard and tap input. */
 export function useHoleControls(): { onGroundPointerDown: (e: ThreeEvent<PointerEvent>) => void } {
   useEffect(subscribeKeys, []);
-  useFrame((_, dt) => integrate(dt));
   return { onGroundPointerDown };
 }

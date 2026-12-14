@@ -9,7 +9,8 @@ import {
   initialRound,
   secondsLeftOf,
 } from '@gape/shared';
-import { growth } from './propsRuntime';
+import { holeState, resetHole } from '../holeState';
+import { resetProps } from './propsRuntime';
 import { type Screen, setHud } from './store';
 
 /** Mutable round state for the local game. */
@@ -38,8 +39,8 @@ export function publishHud(): void {
   setHud({
     screen: screenFor(round.state.status),
     secondsLeft: secondsLeftOf(round.state),
-    score: growth.state.score,
-    tier: growth.state.tier,
+    score: holeState.growth.score,
+    tier: holeState.growth.tier,
     elapsed: elapsedSecondsOf(round.state),
     endReason: round.state.endReason,
   });
@@ -47,6 +48,8 @@ export function publishHud(): void {
 
 /** The single reset list: everything a new round starts from. */
 export function resetGame(): void {
+  resetHole();
+  resetProps();
   round.state = initialRound(DEFAULT_ROUND_CONFIG);
   epoch += 1;
 }

@@ -2,6 +2,7 @@ import { OrthographicCamera } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { Vector3, type OrthographicCamera as ThreeOrthoCamera } from 'three';
+import { getEpoch } from '../game/session';
 import { holeState } from '../holeState';
 
 // Fixed Diablo-style isometric offset; the camera lerp-follows the hole and
@@ -14,13 +15,20 @@ const desired = new Vector3();
 
 export function CameraRig() {
   const camRef = useRef<ThreeOrthoCamera>(null);
+  const epochRef = useRef<number>(getEpoch());
 
   useFrame((_, dt) => {
     const cam = camRef.current;
     if (!cam) return;
     focus.set(holeState.pos.x, 0, holeState.pos.z);
     desired.copy(focus).add(OFFSET);
-    cam.position.lerp(desired, 1 - Math.exp(-FOLLOW * dt));
+    if (getEpoch() !== epochRef.current) {
+      // A reset snaps straight to the hole instead of gliding across the map.
+      cam.position.copy(desired);
+      epochRef.current = getEpoch();
+    } else {
+      cam.position.lerp(desired, 1 - Math.exp(-FOLLOW * dt));
+    }
     cam.lookAt(focus);
   });
 
