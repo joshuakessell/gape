@@ -4,11 +4,12 @@ import { useRef } from 'react';
 import { Vector3, type OrthographicCamera as ThreeOrthoCamera } from 'three';
 import { getEpoch } from '../game/session';
 import { holeState } from '../holeState';
+import { CAMERA_OFFSET } from './cameraConfig';
 
 // Fixed Diablo-style isometric offset; the camera lerp-follows the hole and
 // looks at it every frame. Scratch vectors are module-level to avoid per-frame
 // allocation (there is only ever one camera).
-const OFFSET = new Vector3(18, 26, 18);
+const OFFSET = new Vector3(CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z);
 const FOLLOW = 6;
 const focus = new Vector3();
 const desired = new Vector3();
@@ -32,5 +33,5 @@ export function CameraRig() {
     cam.lookAt(focus);
   });
 
-  return <OrthographicCamera ref={camRef} makeDefault position={[18, 26, 18]} zoom={22} near={0.1} far={200} />;
+  return <OrthographicCamera ref={camRef} makeDefault position={[CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z]} zoom={22} near={0.1} far={200} />;
 }

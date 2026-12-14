@@ -9,3 +9,4 @@ export * from './swallow.js';
 export * from './swallowStep.js';
 export * from './growth.js';
 export * from './round.js';
+export * from './stick.js';

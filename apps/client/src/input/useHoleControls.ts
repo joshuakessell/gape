@@ -2,6 +2,7 @@ import { keysToDir, isMoveKey, type MoveInput } from '@gape/shared';
 import type { ThreeEvent } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { holeState } from '../holeState';
+import { clearStick, stick } from './stickState';
 
 /** Tap/click the ground to set a seek target. */
 function onGroundPointerDown(e: ThreeEvent<PointerEvent>): void {
@@ -24,7 +25,10 @@ function subscribeKeys(): () => void {
   const up = (e: KeyboardEvent): void => onKey(e, false);
   // Clear held keys on focus loss / tab switch, else a missed keyup leaves the
   // hole drifting (the keyup fires on a window we're no longer listening to).
-  const clear = (): void => holeState.pressed.clear();
+  const clear = (): void => {
+    holeState.pressed.clear();
+    clearStick();
+  };
   window.addEventListener('keydown', down);
   window.addEventListener('keyup', up);
   window.addEventListener('blur', clear);
@@ -39,7 +43,7 @@ function subscribeKeys(): () => void {
 
 /** This frame's movement input, read by the game loop. */
 export function readMoveInput(): MoveInput {
-  return { keyDir: keysToDir(holeState.pressed), target: holeState.target };
+  return { keyDir: keysToDir(holeState.pressed), target: holeState.target, stickDir: stick.dir };
 }
 
 /** Wires keyboard and tap input. */
