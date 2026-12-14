@@ -115,10 +115,14 @@ export function togglePause(): void {
   else resumeGame();
 }
 
+// Match on code (layout-independent) or key, since some keyboards and
+// automation send a keydown with key set but an empty code.
+const PAUSE_KEYS = new Set(['Escape', 'KeyP', 'p', 'P']);
+
 function onPauseKey(e: Event): void {
-  const { code, repeat } = e as KeyboardEvent;
+  const { code, key, repeat } = e as KeyboardEvent;
   if (repeat) return;
-  if (code === 'Escape' || code === 'KeyP') togglePause();
+  if (PAUSE_KEYS.has(code) || PAUSE_KEYS.has(key)) togglePause();
 }
 
 /**

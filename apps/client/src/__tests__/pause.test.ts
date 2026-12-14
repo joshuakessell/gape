@@ -100,8 +100,8 @@ describe('page and keyboard events', () => {
 
   afterEach(() => vi.unstubAllGlobals());
 
-  function key(code: string, repeat = false): void {
-    win.dispatchEvent(Object.assign(new Event('keydown'), { code, repeat }));
+  function key(code: string, repeat = false, keyName = ''): void {
+    win.dispatchEvent(Object.assign(new Event('keydown'), { code, key: keyName, repeat }));
   }
 
   function setVisibility(state: string): void {
@@ -122,6 +122,11 @@ describe('page and keyboard events', () => {
     key('KeyP');
     expect(getHud().screen).toBe('paused');
     key('KeyP', true);
+    expect(getHud().screen).toBe('paused');
+
+    key('', false, 'Escape');
+    expect(getHud().screen).toBe('playing');
+    key('', false, 'p');
     expect(getHud().screen).toBe('paused');
 
     cleanup();
