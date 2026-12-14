@@ -12,8 +12,10 @@ pnpm dev:client
 
 Open the Local URL Vite prints on desktop, or the Network URL on a phone on the
 same Wi-Fi (`server.host` is enabled). The Title screen shows first: tap
-**Play**, steer the hole with **WASD or arrow keys**, swallow what fits before
-the clock runs out, then pick **Play Again** or **Back to Title** on the
+**Play**, then steer the hole. On a phone, touch anywhere and drag: a floating
+stick appears under your thumb (the in-game hint reads
+"Drag anywhere to steer"). On desktop, use **WASD or arrow keys**. Swallow what fits before the
+clock runs out, then pick **Play Again** or **Back to Title** on the
 Results screen.
 
 ## Layout

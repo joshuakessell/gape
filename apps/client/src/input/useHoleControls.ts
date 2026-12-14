@@ -1,13 +1,7 @@
 import { keysToDir, isMoveKey, type MoveInput } from '@gape/shared';
-import type { ThreeEvent } from '@react-three/fiber';
 import { useEffect } from 'react';
 import { holeState } from '../holeState';
 import { clearStick, stick } from './stickState';
-
-/** Tap/click the ground to set a seek target. */
-function onGroundPointerDown(e: ThreeEvent<PointerEvent>): void {
-  holeState.target = { x: e.point.x, z: e.point.z };
-}
 
 function onKey(e: KeyboardEvent, pressed: boolean): void {
   if (!isMoveKey(e.code)) return;
@@ -46,8 +40,7 @@ export function readMoveInput(): MoveInput {
   return { keyDir: keysToDir(holeState.pressed), target: holeState.target, stickDir: stick.dir };
 }
 
-/** Wires keyboard and tap input. */
-export function useHoleControls(): { onGroundPointerDown: (e: ThreeEvent<PointerEvent>) => void } {
+/** Wires keyboard input. */
+export function useHoleControls(): void {
   useEffect(subscribeKeys, []);
-  return { onGroundPointerDown };
 }
