@@ -11,6 +11,8 @@ import {
   previousBenchmark,
   elapsedSecondsOf,
   initialRound,
+  pauseRound,
+  resumeRound,
   secondsLeftOf,
   tickRound,
 } from '../round.js';
@@ -171,5 +173,34 @@ describe('endRound', () => {
     const ended = endRound(running(10), 'cleared');
     expect(endRound(ended, 'timeout')).toBe(ended);
     expect(tickRound(ended, 1)).toBe(ended);
+  });
+});
+
+describe('pause and resume', () => {
+  it('pauses only a running round and keeps every other field', () => {
+    const r = running(10, 5);
+    expect(pauseRound(r)).toEqual({ ...r, status: 'paused' });
+    for (const status of ['ready', 'paused', 'ended'] as const) {
+      const s: RoundState = { ...r, status };
+      expect(pauseRound(s)).toBe(s);
+    }
+  });
+
+  it('resumes only a paused round', () => {
+    const p: RoundState = { ...running(10), status: 'paused' };
+    expect(resumeRound(p).status).toBe('running');
+    for (const status of ['ready', 'running', 'ended'] as const) {
+      const s: RoundState = { ...p, status };
+      expect(resumeRound(s)).toBe(s);
+    }
+  });
+
+  it('does not tick while paused, then times out normally after resuming', () => {
+    let s = pauseRound(running(1 / 64));
+    const paused = s;
+    for (let i = 0; i < 10; i++) s = tickRound(s, 1 / 32);
+    expect(s).toBe(paused);
+    s = tickRound(resumeRound(s), 1 / 32);
+    expect(s).toMatchObject({ status: 'ended', endReason: 'timeout', timeLeft: 0 });
   });
 });

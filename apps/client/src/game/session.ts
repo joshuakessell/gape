@@ -8,12 +8,14 @@ import {
   benchmarkAt,
   elapsedSecondsOf,
   initialRound,
+  pauseRound,
   previousBenchmark,
+  resumeRound,
   secondsLeftOf,
 } from '@gape/shared';
 import { holeState, resetHole } from '../holeState';
 import { resetProps } from './propsRuntime';
-import { type Screen, setHud } from './store';
+import { type PauseReason, type Screen, setHud } from './store';
 
 /** Mutable round state for the local game. */
 export const round: { state: RoundState } = { state: initialRound(DEFAULT_ROUND_CONFIG) };
@@ -21,6 +23,7 @@ export const round: { state: RoundState } = { state: initialRound(DEFAULT_ROUND_
 let epoch = 0;
 let extensionSeq = 0;
 let extensionSeconds = 0;
+let pauseReason: PauseReason | null = null;
 
 /** Increments on every reset, so per-round view state can tell rounds apart. */
 export function getEpoch(): number {
@@ -58,6 +61,7 @@ export function publishHud(): void {
     prevBenchmark: previousBenchmark(round.state.benchmarkIndex, DEFAULT_ROUND_CONFIG),
     extensionSeq,
     extensionSeconds,
+    pauseReason,
   });
 }
 
@@ -68,6 +72,7 @@ export function resetGame(): void {
   round.state = initialRound(DEFAULT_ROUND_CONFIG);
   extensionSeq = 0;
   extensionSeconds = 0;
+  pauseReason = null;
   epoch += 1;
 }
 
@@ -80,9 +85,58 @@ export function startRound(): void {
   publishHud();
 }
 
-/** Back to Title. Ignored unless on the Results screen; same reset as Play Again. */
+/** Back to Title / Quit to Title. Ignored unless on Results or Pause; same reset as Play Again. */
 export function toTitle(): void {
-  if (round.state.status !== 'ended') return;
+  const { status } = round.state;
+  if (status !== 'ended' && status !== 'paused') return;
   resetGame();
   publishHud();
+}
+
+/** Freeze a running round. Ignored on any other screen. */
+export function pauseGame(reason: PauseReason): void {
+  if (round.state.status !== 'running') return;
+  round.state = pauseRound(round.state);
+  pauseReason = reason;
+  publishHud();
+}
+
+/** Continue a paused round. Only ever called by a player action. */
+export function resumeGame(): void {
+  if (round.state.status !== 'paused') return;
+  round.state = resumeRound(round.state);
+  pauseReason = null;
+  publishHud();
+}
+
+/** Pause when running, resume when paused. */
+export function togglePause(): void {
+  if (round.state.status === 'running') pauseGame('manual');
+  else resumeGame();
+}
+
+function onPauseKey(e: Event): void {
+  const { code, repeat } = e as KeyboardEvent;
+  if (repeat) return;
+  if (code === 'Escape' || code === 'KeyP') togglePause();
+}
+
+/**
+ * Auto-pause when the page is hidden, and Escape / P toggle pause. Never
+ * resumes on its own when the page comes back. Returns the cleanup, so it can
+ * be used directly as a StrictMode-safe effect.
+ */
+export function subscribeSessionEvents(): () => void {
+  const onVisibility = (): void => {
+    if (document.visibilityState === 'hidden') pauseGame('hidden');
+  };
+  const onPageHide = (): void => pauseGame('hidden');
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', onPageHide);
+  window.addEventListener('keydown', onPauseKey);
+  return () => {
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pagehide', onPageHide);
+    window.removeEventListener('keydown', onPauseKey);
+  };
 }

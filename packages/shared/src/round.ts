@@ -99,3 +99,15 @@ export function endRound(s: RoundState, reason: RoundEndReason): RoundState {
   if (s.status !== 'running' && s.status !== 'paused') return s;
   return { ...s, status: 'ended', endReason: reason };
 }
+
+/** Freeze a running round; the clock stops because tickRound ignores it. */
+export function pauseRound(s: RoundState): RoundState {
+  if (s.status !== 'running') return s;
+  return { ...s, status: 'paused' };
+}
+
+/** Continue a paused round from exactly where it stopped. */
+export function resumeRound(s: RoundState): RoundState {
+  if (s.status !== 'paused') return s;
+  return { ...s, status: 'running' };
+}

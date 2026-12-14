@@ -1,7 +1,8 @@
 import { TIERS } from '@gape/shared';
-import { useSyncExternalStore } from 'react';
-import { startRound, toTitle } from '../game/session';
+import { useEffect, useSyncExternalStore } from 'react';
+import { pauseGame, startRound, subscribeSessionEvents, toTitle } from '../game/session';
 import { type HudSnapshot, getHud, subscribeHud } from '../game/store';
+import { PauseMenu } from './PauseMenu';
 
 function formatClock(totalSeconds: number): string {
   const whole = Math.floor(Math.max(0, totalSeconds));
@@ -25,6 +26,10 @@ function TitleScreen() {
 function RoundHud({ hud }: { hud: HudSnapshot }) {
   return (
     <div className="hud">
+      <button type="button" className="btn hud__pause" aria-label="Pause" onClick={() => pauseGame('manual')}>
+        <span className="hud__pause-bar" />
+        <span className="hud__pause-bar" />
+      </button>
       <div>{formatClock(hud.secondsLeft)}</div>
       <div>
         {hud.score} / {hud.benchmark}
@@ -58,8 +63,14 @@ function ResultsScreen({ hud }: { hud: HudSnapshot }) {
 /** Title, in-round HUD and Results overlays, chosen by the store's screen. */
 export function ScreenRoot() {
   const hud = useSyncExternalStore(subscribeHud, getHud);
+  useEffect(subscribeSessionEvents, []);
   if (hud.screen === 'title') return <TitleScreen />;
   if (hud.screen === 'playing') return <RoundHud hud={hud} />;
   if (hud.screen === 'results') return <ResultsScreen hud={hud} />;
-  return null;
+  return (
+    <>
+      <RoundHud hud={hud} />
+      <PauseMenu reason={hud.pauseReason} />
+    </>
+  );
 }

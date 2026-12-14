@@ -6,6 +6,9 @@ import type { RoundEndReason } from '@gape/shared';
 
 type Listener = () => void;
 
+/** Why the round is paused: the pause button/key, or the page was hidden. */
+export type PauseReason = 'manual' | 'hidden';
+
 /** Which overlay is showing; always derived from the round status. */
 export type Screen = 'title' | 'playing' | 'paused' | 'results';
 
@@ -20,6 +23,7 @@ export interface HudSnapshot {
   prevBenchmark: number;
   extensionSeq: number;
   extensionSeconds: number;
+  pauseReason: PauseReason | null;
 }
 
 export const INITIAL_HUD: HudSnapshot = {
@@ -33,6 +37,7 @@ export const INITIAL_HUD: HudSnapshot = {
   prevBenchmark: 0,
   extensionSeq: 0,
   extensionSeconds: 0,
+  pauseReason: null,
 };
 
 let snapshot: HudSnapshot = INITIAL_HUD;
