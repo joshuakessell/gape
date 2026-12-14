@@ -8,10 +8,11 @@ updated: 2026-12-14T23:38:00Z
 
 ## Current Test
 
-number: 3
-name: Smooth frame rate on your phone
+number: 4
+name: Full loop on the phone
 expected: |
-  No noticeable stutter during a full 60 s round, including when lots of props fall in.
+  Round ends at 0:00 on Results, Play Again starts a fresh round (1:00, 0 / 30, small hole)
+  with no reload; Pause and two-tap Quit work by touch.
 awaiting: user response
 
 ## Automated (source: automated, 2026-12-14)
@@ -31,7 +32,7 @@ result: pass
 
 ### 3. Smooth frame rate on your phone
 expected: No noticeable stutter during a full 60 s round, including when lots of props fall in
-result: [pending]
+result: pass
 
 ### 4. Full loop on the phone
 expected: Round ends at 0:00 on Results, Play Again starts a fresh round (1:00, 0 / 30, small hole) with no reload; Pause and two-tap Quit work by touch
@@ -40,9 +41,9 @@ result: [pending]
 ## Summary
 
 total: 4
-passed: 2
+passed: 3
 issues: 0
-pending: 2
+pending: 1
 skipped: 0
 
 ## Gaps
