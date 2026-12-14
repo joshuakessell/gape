@@ -3,17 +3,16 @@ status: testing
 phase: 01-playable-round-loop
 source: [01-01..01-09-SUMMARY.md]
 started: 2026-12-14T23:40:00Z
-updated: 2026-12-14T23:40:00Z
+updated: 2026-12-14T23:38:00Z
 ---
 
 ## Current Test
 
-number: 1
-name: First drag steers on a real phone
+number: 2
+name: Swallowing and growth feel right
 expected: |
-  On your phone, tap Play, then put a thumb anywhere on the city and drag.
-  A stick ring appears under your thumb, the knob follows it, and the hole moves
-  on the very first drag of the round. Lifting your thumb fades the ring.
+  Rolling over small props swallows them, the counter goes up, the hole grows and
+  the stage name changes; bigger props only fit once you've grown.
 awaiting: user response
 
 ## Automated (source: automated, 2026-12-14)
@@ -25,7 +24,7 @@ awaiting: user response
 
 ### 1. First drag steers on a real phone
 expected: Stick appears under thumb, hole moves on the first drag after Play; ring fades on release; steering hint hides on first touch
-result: [pending]
+result: pass
 
 ### 2. Swallowing and growth feel right
 expected: Rolling over small props swallows them, counter goes up, hole grows and stage name changes; bigger props only fit once you've grown
@@ -42,9 +41,9 @@ result: [pending]
 ## Summary
 
 total: 4
-passed: 0
+passed: 1
 issues: 0
-pending: 4
+pending: 3
 skipped: 0
 
 ## Gaps
