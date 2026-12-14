@@ -26,6 +26,8 @@ export default tseslint.config(
       '**/.turbo/**',
       '**/*.config.*',
       '**/*.d.ts',
+      // GSD tooling is tracked in git but is not project source.
+      '.claude/**',
     ],
   },
   js.configs.recommended,
