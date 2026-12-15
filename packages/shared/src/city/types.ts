@@ -78,8 +78,25 @@ export interface CityContent {
 }
 
 /** A placed prop and the zone it sits in. */
-export interface CityProp extends PlacedProp {
+export interface ZonedProp extends PlacedProp {
   zoneId: number;
+}
+
+/** A placed prop and the chunk its centre is in; uids run contiguously per chunk and equal the index. */
+export interface CityProp extends ZonedProp {
+  chunk: number;
+}
+
+/**
+ * One cell of the half-block chunk grid: its rectangle, the contiguous uid range of its props
+ * (`first`, `count`; an empty chunk has count 0) and the tallest prop height in it (0 when empty).
+ */
+export interface Chunk {
+  index: number;
+  rect: Rect;
+  first: number;
+  count: number;
+  top: number;
 }
 
 /** A generated city. */
@@ -90,6 +107,8 @@ export interface CityModel {
   zones: Zone[];
   /** One use per block, indexed like Zone.block. */
   uses: BlockUse[];
-  /** Every placed prop; empty when the city was generated without content. */
+  /** Every placed prop, sorted by chunk; empty when the city was generated without content. */
   props: CityProp[];
+  /** The chunk grid in index order (column plus per side times row), empty chunks included. */
+  chunks: Chunk[];
 }

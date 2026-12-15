@@ -3,7 +3,7 @@ import { type PropDef, circumscribedRadius } from '../manifest.js';
 import type { Vec2 } from '../vec2.js';
 import { CITY_GAP, ZONE_MARGIN, footprintBox, insideRect, rectsOverlap, shrinkRect } from './boxes.js';
 import { slotsFor } from './slots.js';
-import type { CityContent, CityProp, PropRule, Rect, SlotPattern, Zone } from './types.js';
+import type { CityContent, PropRule, Rect, SlotPattern, Zone, ZonedProp } from './types.js';
 
 function failRule(index: number, why: string): never {
   throw new Error(`invalid prop rule ${index}: ${why}`);
@@ -46,7 +46,7 @@ interface RuleRun {
   rule: PropRule;
   def: PropDef;
   rng: () => number;
-  out: CityProp[];
+  out: ZonedProp[];
   boxes: Map<number, Rect[]>;
 }
 
@@ -100,9 +100,9 @@ function zonesFor(zones: readonly Zone[], rule: PropRule): Zone[] {
  * the pattern. Every kept prop lies inside its zone (shrunk by ZONE_MARGIN), clear of the start point
  * and CITY_GAP away from every earlier prop in the same zone. Throws for an invalid rule.
  */
-export function placeRules(zones: readonly Zone[], content: CityContent, rng: () => number): CityProp[] {
+export function placeRules(zones: readonly Zone[], content: CityContent, rng: () => number): ZonedProp[] {
   const defs = validateRules(content);
-  const out: CityProp[] = [];
+  const out: ZonedProp[] = [];
   const boxes = new Map<number, Rect[]>();
   for (const rule of content.rules) {
     const run = { rule, def: defs.get(rule.defId)!, rng, out, boxes };
