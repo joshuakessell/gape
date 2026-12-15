@@ -55,7 +55,7 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 - [x] **UI-02**: Player can pause and resume a round
 - [x] **UI-03**: Results screen shows final score, stage reached and time survived, with Play Again
 - [x] **UI-04**: In-round HUD shows timer, benchmark progress, score and stage, readable on a phone
-- [ ] **UI-05**: Screen transitions are smooth, with no frame hitches
+- [x] **UI-05**: Screen transitions are smooth, with no frame hitches
 
 ### Mobile
 
@@ -127,7 +127,7 @@ Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the a
 | CITY-05 | Phase 5 | Complete |
 | MOB-03 | Phase 5 | Complete |
 | MOB-04 | Phase 5 | Complete |
-| UI-05 | Phase 5 | Pending |
+| UI-05 | Phase 5 | Complete |
 
 **Coverage:** 33 v1 requirements, 33 mapped, 0 unmapped, 0 duplicated.
 
