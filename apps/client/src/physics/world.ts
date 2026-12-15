@@ -25,6 +25,7 @@ import {
 } from './propBodies';
 import { type HoleBody, createHoleBody, moveHoleBody, placeHoleBody, resizeHoleBody } from './holeBody';
 import type { Rapier } from './rapierLoader';
+import { kick, resetWobble } from './wobble';
 
 interface PhysicsState {
   world: World | null;
@@ -150,8 +151,14 @@ export function resetPhysics(hole: { x: number; z: number; radius: number }): vo
   placeHoleBody(ring, hole.x, hole.z);
   state.ringAt = { x: hole.x, z: hole.z };
   state.accumulator = 0;
+  resetWobble();
   resetPropBodies(props);
   settleSleep(world, props); // modified bodies wake on the next step, so step once then sleep (Pitfall 1)
+}
+
+/** Give one prop a wobble kick on side 1 or -1 (tests and DEV tuning); does nothing before the engine is ready. */
+export function kickProp(uid: number, side: number): void {
+  if (state.props) kick(state.props, uid, side);
 }
 
 function driftOf(props: PropBodies, uid: number): number {

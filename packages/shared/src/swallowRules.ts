@@ -1,4 +1,5 @@
 import type { PropDef, PropShape } from './manifest.js';
+import { WOBBLE_LEVER, WOBBLE_MIN_HALF_WIDTH } from './physicsConfig.js';
 
 /** Where a prop is in its life: on the ground, over the opening, or swallowed. */
 export type PropPhase = 'rest' | 'pit' | 'gone';
@@ -75,4 +76,21 @@ export function nextPhase(i: PhaseInput): 'rest' | 'pit' {
 /** Centre depth below which a pit prop counts as swallowed: no orientation leaves any part above ground. */
 export function scoreDepth(halfWidth: number, halfHeight: number): number {
   return -(Math.hypot(halfWidth, halfHeight) + 0.1);
+}
+
+/** True for a resting prop its stage does not allow while its centre is over the opening: it wobbles. */
+export function resists(i: PhaseInput): boolean {
+  return i.phase === 'rest' && !i.classAllowed && i.dist < i.holeRadius;
+}
+
+/** Which side the next kick lands on: 1 or -1 when a period starts (the first frame included), else 0. */
+export function wobbleSide(prevT: number, nextT: number, period: number): number {
+  const starts = prevT === 0 || Math.floor(nextT / period) !== Math.floor(prevT / period);
+  if (!starts) return 0;
+  return Math.floor(nextT / period) % 2 === 0 ? 1 : -1;
+}
+
+/** Distance from the prop's centre at which a wobble kick is applied. */
+export function wobbleLever(halfWidth: number): number {
+  return WOBBLE_LEVER * Math.max(halfWidth, WOBBLE_MIN_HALF_WIDTH);
 }

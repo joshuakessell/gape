@@ -7,7 +7,10 @@ import {
   dimsFor,
   lowestPointY,
   nextPhase,
+  resists,
   scoreDepth,
+  wobbleLever,
+  wobbleSide,
 } from '../swallowRules.js';
 
 const S = Math.SQRT1_2;
@@ -68,5 +71,30 @@ describe('scoreDepth and dimsFor', () => {
       topple: true, points: 2, color: '#fff', spawnCount: 1, maxInstances: 1,
     };
     expect(dimsFor(def)).toEqual({ shape: 'cone', halfWidth: 0.4, halfHeight: 0.5 });
+  });
+});
+
+describe('resists', () => {
+  it('is true only for a resting prop the stage does not allow, with its centre over the opening', () => {
+    expect(resists(input({ classAllowed: false }))).toBe(true);
+    expect(resists(input({ classAllowed: true }))).toBe(false);
+    expect(resists(input({ classAllowed: false, dist: 1.5 }))).toBe(false);
+    expect(resists(input({ classAllowed: false, phase: 'pit' }))).toBe(false);
+  });
+});
+
+describe('wobbleSide', () => {
+  it('kicks on the first resisting frame and then at every period boundary, alternating sides', () => {
+    expect(wobbleSide(0, 1 / 60, 0.16)).toBe(1);
+    expect(wobbleSide(0.05, 0.06, 0.16)).toBe(0);
+    expect(wobbleSide(0.15, 0.17, 0.16)).toBe(-1);
+    expect(wobbleSide(0.31, 0.33, 0.16)).toBe(1);
+  });
+});
+
+describe('wobbleLever', () => {
+  it('is 0.8 of the half width, never less than 0.8 of 0.5', () => {
+    expect(wobbleLever(0.25)).toBe(0.8 * 0.5);
+    expect(wobbleLever(1.8)).toBe(0.8 * 1.8);
   });
 });

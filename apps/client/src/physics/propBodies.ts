@@ -1,5 +1,6 @@
 import {
   type BodyDims,
+  type PhaseInput,
   type PropDef,
   type PropPhase,
   CLASS_MATERIAL,
@@ -10,6 +11,7 @@ import {
   dimsFor,
   lowestPointY,
   nextPhase,
+  resists,
   scoreDepth,
   stageAllows,
 } from '@gape/shared';
@@ -17,6 +19,7 @@ import type { Collider, RigidBody, World } from '@dimforge/rapier3d-compat';
 import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, markGone, placedProps, poseState, poses, propPhases } from '../game/propsRuntime';
 import type { Rapier } from './rapierLoader';
+import { stepWobble, wobbleT } from './wobble';
 
 /** One rigid body per placed prop, in parallel arrays indexed by uid. */
 export interface PropBodies {
@@ -95,23 +98,30 @@ function setPhase(pb: PropBodies, uid: number, next: PropPhase): void {
   if (next === 'pit') pb.bodies[uid]!.wakeUp();
 }
 
-function phaseFor(pb: PropBodies, uid: number, view: HoleView): 'rest' | 'pit' {
+function phaseInput(pb: PropBodies, uid: number, view: HoleView): PhaseInput {
   const phase = propPhases.get(uid) === 'pit' ? 'pit' : 'rest';
   const body = pb.bodies[uid]!;
   const t = body.translation();
   const dist = Math.hypot(t.x - view.x, t.z - view.z);
   const lowestY = lowestPointY(pb.dims[uid]!, t.y, body.rotation());
-  return nextPhase({ phase, classAllowed: stageAllows(view.tier, pb.defs[uid]!.class), dist, holeRadius: view.radius, lowestY });
+  const classAllowed = stageAllows(view.tier, pb.defs[uid]!.class);
+  return { phase, classAllowed, dist, holeRadius: view.radius, lowestY };
 }
 
-/** Move props between rest and pit by where their centre sits relative to the opening. */
+// A too-big prop under the hole rocks; stepping off or growing resets its clock so a new approach kicks at once.
+function stepProp(pb: PropBodies, uid: number, view: HoleView): void {
+  const phase = propPhases.get(uid);
+  if (phase === undefined || phase === 'gone') return;
+  const input = phaseInput(pb, uid, view);
+  const next = nextPhase(input);
+  if (next !== phase) setPhase(pb, uid, next);
+  if (resists(input)) stepWobble(pb, uid, view.dt);
+  else wobbleT[uid] = 0;
+}
+
+/** Move props between rest and pit by where their centre sits relative to the opening; too-big props wobble. */
 export function updatePhases(pb: PropBodies, view: HoleView): void {
-  for (let uid = 0; uid < pb.bodies.length; uid++) {
-    const phase = propPhases.get(uid);
-    if (phase === undefined || phase === 'gone') continue;
-    const next = phaseFor(pb, uid, view);
-    if (next !== phase) setPhase(pb, uid, next);
-  }
+  for (let uid = 0; uid < pb.bodies.length; uid++) stepProp(pb, uid, view);
 }
 
 /** Disable every pit body whose centre is below its scored depth; returns each one's points. */

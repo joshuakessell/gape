@@ -84,3 +84,12 @@ export const RING_OVERLAP = 1.2;
 export const RING_FRICTION = 0.2;
 /** A one-frame jump longer than this is a placement (reset or test), not steering. */
 export const RING_TELEPORT = 2;
+
+/** Seconds between wobble kicks on a prop the hole is too small for; kicks alternate sides. */
+export const WOBBLE_PERIOD = 0.16;
+/** Upward velocity change in units per second each kick gives (applied as mass times this). */
+export const WOBBLE_SPEED = 2.0;
+/** Where the kick lands, as a share of the prop's half width from its centre. */
+export const WOBBLE_LEVER = 0.8;
+/** Thin props still get a lever of at least this half width, so a lamp rocks visibly. */
+export const WOBBLE_MIN_HALF_WIDTH = 0.5;

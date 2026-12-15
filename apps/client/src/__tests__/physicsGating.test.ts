@@ -1,7 +1,10 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { stepGame } from '../game/gameLoop';
 import { propPhases } from '../game/propsRuntime';
-import { resetGame } from '../game/session';
-import { bootPhysics, byIsolation, frames } from './physicsKit';
+import { resetGame, round, startRound } from '../game/session';
+import { holeState } from '../holeState';
+import { kickProp, physicsStats } from '../physics/world';
+import { bootPhysics, byIsolation, frames, lowestY, tiltDegrees } from './physicsKit';
 
 beforeAll(bootPhysics);
 beforeEach(resetGame);
@@ -22,5 +25,41 @@ describe('class gating', () => {
     for (let i = 0; i < 240 && propPhases.get(crate.uid) !== 'gone'; i++) total += frames(1, grown);
     expect(propPhases.get(crate.uid)).toBe('gone');
     expect(total).toBe(12);
+  });
+});
+
+describe('wobble', () => {
+  it('rocks a too-big crate under the hole without a cost to score, time or stage', () => {
+    const crate = byIsolation('crate')[0]!;
+    startRound();
+    holeState.pos = { ...crate.pos };
+    let tilt = 0;
+    let lowest = Infinity;
+    let phaseHeld = true;
+    for (let i = 0; i < 120; i++) {
+      stepGame(1 / 60);
+      tilt = Math.max(tilt, tiltDegrees(crate.uid));
+      lowest = Math.min(lowest, lowestY(crate.uid));
+      phaseHeld &&= propPhases.get(crate.uid) === 'rest';
+    }
+    expect(tilt).toBeGreaterThan(1);
+    expect(phaseHeld).toBe(true);
+    expect(lowest).toBeGreaterThanOrEqual(-0.05);
+    expect(holeState.growth).toMatchObject({ score: 0, tier: 0 });
+    expect(Math.abs(round.state.timeLeft - (60 - 120 / 60))).toBeLessThan(1e-9);
+  });
+
+  it('wakes and tips a resting crate when kicked', () => {
+    const crate = byIsolation('crate')[1]!;
+    expect(physicsStats().awake).toBe(0);
+    kickProp(crate.uid, 1);
+    expect(physicsStats().awake).toBe(1);
+    const away = { x: crate.pos.x + 20, z: crate.pos.z, radius: 1.5, tier: 0 };
+    let tilt = 0;
+    for (let i = 0; i < 30; i++) {
+      frames(1, away);
+      tilt = Math.max(tilt, tiltDegrees(crate.uid));
+    }
+    expect(tilt).toBeGreaterThan(0.5);
   });
 });
