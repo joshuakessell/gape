@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Color } from 'three';
+import { MAX_HOLES } from '@gape/shared';
 import { HOLE_COLOR, RIM_COLOR, holeFragmentShader, makeHoleUniforms } from '../scene/holeShader';
 
 // Every smoothstep call in the fragment shader, as [edge0, edge1] source text.
@@ -16,12 +17,33 @@ describe('hole fragment shader', () => {
 
   it('builds the rim as an inverted rising ramp', () => {
     expect(holeFragmentShader).toContain(
-      '1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * uPulse * uRimWiden), abs(d - r))',
+      '1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * h.w * uRimWiden), abs(d - r))',
     );
   });
 
-  it('draws the shader rim in the shared rim colour, so the lip mesh can match it', () => {
-    expect(makeHoleUniforms().uRimColor.value.equals(new Color(RIM_COLOR))).toBe(true);
+  it('declares the hole arrays at MAX_HOLES with an int count, and loops with a break at the count', () => {
+    expect(holeFragmentShader).toContain(`uniform vec4 uHoles[${MAX_HOLES}];`);
+    expect(holeFragmentShader).toContain(`uniform vec3 uHoleRims[${MAX_HOLES}];`);
+    expect(holeFragmentShader).toContain('uniform int uHoleCount;');
+    expect(holeFragmentShader).toContain(`i < ${MAX_HOLES}`);
+    expect(holeFragmentShader).toContain('if (i >= uHoleCount) break;');
+    expect(holeFragmentShader).not.toContain('uHoleCenter');
+  });
+
+  it('keeps the rim, pulse and outline maths inside the per-hole function', () => {
+    const fn = holeFragmentShader.slice(holeFragmentShader.indexOf('vec3 paintHole'), holeFragmentShader.indexOf('void main'));
+    for (const part of ['float rim =', 'float outline =', 'rimColor']) expect(fn).toContain(part);
+  });
+
+  it('ends with the tone mapping then the colour space include', () => {
+    const tone = holeFragmentShader.indexOf('#include <tonemapping_fragment>');
+    const space = holeFragmentShader.indexOf('#include <colorspace_fragment>');
+    expect(tone).toBeGreaterThan(holeFragmentShader.indexOf('gl_FragColor'));
+    expect(space).toBeGreaterThan(tone);
+  });
+
+  it('seeds the first rim slot with the shared rim colour, so the lip mesh can match it', () => {
+    expect(makeHoleUniforms().uHoleRims.value[0]?.equals(new Color(RIM_COLOR))).toBe(true);
   });
 
   it('widens the rim band by default and holds it fixed under reduced motion', () => {
@@ -30,7 +52,7 @@ describe('hole fragment shader', () => {
   });
 
   it('still lets the pulse brighten the rim colour under reduced motion', () => {
-    expect(holeFragmentShader).toContain('mix(uRimColor, vec3(1.0), 0.5 * uPulse)');
+    expect(holeFragmentShader).toContain('mix(rimBase, vec3(1.0), 0.5 * h.w)');
   });
 
   it('draws a dark outline just outside the rim band, never inside the opening', () => {

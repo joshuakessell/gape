@@ -10,6 +10,10 @@ import { CITY } from './content/city';
  * and the swallow check all read it, so what is drawn is exactly what scores.
  */
 export interface HoleState {
+  /** Registry id: the player is always PLAYER_ID; rivals are numbered from 1. */
+  id: string;
+  /** False once the hole is swallowed; the player is alive from round start. */
+  alive: boolean;
   pos: Vec2;
   growth: GrowthState;
   pressed: Set<string>;
@@ -19,7 +23,12 @@ export interface HoleState {
 /** Hole radius at the start of every round. */
 export const START_RADIUS = 1.5;
 
+/** The player's hole id in the registry (rivals are '1' and up). */
+export const PLAYER_ID = '0';
+
 export const holeState: HoleState = {
+  id: PLAYER_ID,
+  alive: true,
   pos: { x: 0, z: 0 },
   growth: initialGrowth(START_RADIUS),
   pressed: new Set<string>(),
@@ -28,6 +37,7 @@ export const holeState: HoleState = {
 
 /** Put the hole back at the centre at its starting size, in place. */
 export function resetHole(): void {
+  holeState.alive = true;
   holeState.pos = { x: 0, z: 0 };
   holeState.growth = initialGrowth(START_RADIUS);
   holeState.pressed.clear();

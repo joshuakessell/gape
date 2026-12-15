@@ -40,3 +40,14 @@ export function contrastRatio(a: string, b: string): number {
   const [la, lb] = [luminance(a), luminance(b)];
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
+
+/** Rim colour of rival i (UI-SPEC Rival rim colours), in the same order as RIVAL_NAMES. The player keeps the cream rim. */
+export const RIVAL_RIM_COLORS: readonly string[] = [
+  '#ff9a33', // orange
+  '#2fe0ff', // cyan
+  '#ff5cae', // pink
+  '#8dff3d', // lime
+  '#d68cff', // violet
+  '#ff5252', // red
+  '#6f93ff', // periwinkle
+];
