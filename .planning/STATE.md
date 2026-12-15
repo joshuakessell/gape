@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Real Assets & Phone Hardening
 status: executing
-stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-12-15T08:25:11.097Z"
+stopped_at: Completed 05-05-PLAN.md
+last_updated: "2026-12-15T08:33:46.188Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: 6bbda0e00897568bd380b633c4a255f96057455f
+state_head: bdf4363bb5de49781eac090942cbb5026ab4f48c
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 42
-  completed_plans: 37
+  completed_plans: 38
   percent: 20
 ---
 
@@ -86,6 +86,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 5 P02 | 10min | 2 tasks | 7 files |
 | Phase 05 P03 | 15min | 2 tasks | 6 files |
 | Phase 5 P04 | 15min | 3 tasks | 38 files |
+| Phase 5 P05 | 40min | 2 tasks | 15 files |
 
 ## Accumulated Context
 
@@ -139,6 +140,7 @@ Recent decisions affecting current work:
 - [Phase 5]: 05-02: variantRange = floor(variants) when finite and >=1, else tint count; model index = floor(variant / max(1,tints)) mod models
 - [Phase 05]: 05-03: stored DPR tier can only lower the start tier, never raise it; Canvas dpr is a constant number
 - [Phase 5]: 05-04: MODEL_ALBEDO_GAIN 1.2 for every model; ten dark-texture rows carry a lumaException; no yaw or anchor changes after the contact-sheet pass
+- [Phase 5]: 05-05: boot functions take an optional loader so tests inject a fake instead of mocking the dynamic import; one slot per (archetype, model) with primitive fallback
 
 ### Pending Todos
 
@@ -163,8 +165,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T08:25:10.876Z
-Stopped at: Completed 05-04-PLAN.md
+Last session: 2026-12-15T08:33:45.937Z
+Stopped at: Completed 05-05-PLAN.md
 Resume file: None
 
 ## Deferred Verification
