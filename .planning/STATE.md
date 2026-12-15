@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Real Assets & Phone Hardening
 status: executing
-stopped_at: Completed 05-02-PLAN.md
-last_updated: "2026-12-15T08:11:22.358Z"
+stopped_at: Completed 05-03-PLAN.md
+last_updated: "2026-12-15T08:15:38.241Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: dbdb3cb9169cf1becfe219d2d211e087b294bba9
+state_head: e6a20e7bbd2b786c026166d8c6d3993c94ceb6e8
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 42
-  completed_plans: 35
+  completed_plans: 36
   percent: 20
 ---
 
@@ -84,6 +84,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 04 P09 | 15min | 3 tasks | 7 files |
 | Phase 5 P01 | 20min | 3 tasks | 25 files |
 | Phase 5 P02 | 10min | 2 tasks | 7 files |
+| Phase 05 P03 | 15min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -135,6 +136,7 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-09: stepRivals is a timing wrapper over runRivals; budget ceilings kept at plan values (measured 2-100x under)
 - [Phase 5]: 05-01: modelIndex entry names the mean colour field color; unused vertices compacted after simplify; --only leaves rows without an entry out of the index
 - [Phase 5]: 05-02: variantRange = floor(variants) when finite and >=1, else tint count; model index = floor(variant / max(1,tints)) mod models
+- [Phase 05]: 05-03: stored DPR tier can only lower the start tier, never raise it; Canvas dpr is a constant number
 
 ### Pending Todos
 
@@ -159,8 +161,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T08:11:22.139Z
-Stopped at: Completed 05-02-PLAN.md
+Last session: 2026-12-15T08:15:38.030Z
+Stopped at: Completed 05-03-PLAN.md
 Resume file: None
 
 ## Deferred Verification

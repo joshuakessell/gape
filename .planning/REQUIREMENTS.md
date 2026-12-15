@@ -61,7 +61,7 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 
 - [x] **MOB-01**: Touch steering (drag or virtual stick) is the primary control and feels responsive
 - [x] **MOB-02**: The game fits phone screens and handles orientation and safe areas
-- [ ] **MOB-03**: A full round holds a smooth frame rate on a mid-range phone
+- [x] **MOB-03**: A full round holds a smooth frame rate on a mid-range phone
 - [x] **MOB-04**: First load is fast on mobile data (compressed assets, progressive loading)
 
 ## v2 Requirements
@@ -125,7 +125,7 @@ Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the a
 | AI-04 | Phase 4 | Complete |
 | CITY-04 | Phase 5 | Complete |
 | CITY-05 | Phase 5 | Complete |
-| MOB-03 | Phase 5 | Pending |
+| MOB-03 | Phase 5 | Complete |
 | MOB-04 | Phase 5 | Complete |
 | UI-05 | Phase 5 | Pending |
 
