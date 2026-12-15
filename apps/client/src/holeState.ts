@@ -36,8 +36,16 @@ export function resetHole(): void {
 /** Play-area half-extents (centered on origin); the hole clamps to these. */
 export const PLAY_BOUNDS: Bounds = { halfW: 36, halfH: 36 };
 
-/** Hole travel speed in world units per second. */
+/** Hole travel speed in world units per second at the starting radius. */
 export const HOLE_SPEED = 12;
+
+/** Speed grows with the radius on the same exponent as the camera view, so crossing the screen takes the same time. */
+export const SPEED_EXPONENT = 0.7;
+
+/** Hole speed for a radius: HOLE_SPEED at the start size, never below it. */
+export function speedForRadius(radius: number): number {
+  return HOLE_SPEED * (Math.max(radius, START_RADIUS) / START_RADIUS) ** SPEED_EXPONENT;
+}
 
 /** Cap a single frame's dt so a tab refocus can't teleport the hole. */
 export const MAX_DT = 0.05;

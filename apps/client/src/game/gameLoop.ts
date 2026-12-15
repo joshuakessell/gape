@@ -1,5 +1,5 @@
 import { DEFAULT_ROUND_CONFIG, applyEaten, applyScore, clampDt, endRound, stepHole, tickRound } from '@gape/shared';
-import { HOLE_SPEED, MAX_DT, PLAY_BOUNDS, holeState } from '../holeState';
+import { MAX_DT, PLAY_BOUNDS, holeState, speedForRadius } from '../holeState';
 import { readMoveInput } from '../input/useHoleControls';
 import type { HoleView } from '../physics/propBodies';
 import { stepPhysics } from '../physics/world';
@@ -24,7 +24,8 @@ function applyBenchmarks(): void {
 export function stepGame(rawDt: number): void {
   if (round.state.status !== 'running') return;
   const dt = clampDt(rawDt, MAX_DT);
-  holeState.pos = stepHole(holeState.pos, readMoveInput(), { speed: HOLE_SPEED, dt, bounds: PLAY_BOUNDS });
+  const speed = speedForRadius(holeState.growth.radius);
+  holeState.pos = stepHole(holeState.pos, readMoveInput(), { speed, dt, bounds: PLAY_BOUNDS });
   for (const points of stepPhysics(holeView(dt))) holeState.growth = applyEaten(holeState.growth, points);
   applyBenchmarks();
   round.state = tickRound(round.state, dt);

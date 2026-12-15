@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { speedForRadius } from '../holeState';
 import { viewUnitsForRadius, zoomForViewport } from '../scene/cameraConfig';
 
 describe('zoomForViewport', () => {
@@ -27,5 +28,16 @@ describe('viewUnitsForRadius', () => {
 
   it('never goes below the reference view', () => {
     expect(viewUnitsForRadius(0.01)).toBe(18);
+  });
+});
+
+describe('speedForRadius', () => {
+  it('is 12 at the start radius and never below it', () => {
+    expect(speedForRadius(1.5)).toBe(12);
+    expect(speedForRadius(0.5)).toBe(12);
+  });
+
+  it.each([2.0, 2.7, 3.8, 5.2])('scales with the view at radius %s', (r) => {
+    expect(speedForRadius(r) / 12).toBeCloseTo(viewUnitsForRadius(r) / 18, 10);
   });
 });
