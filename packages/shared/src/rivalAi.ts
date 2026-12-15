@@ -2,7 +2,7 @@ import type { HoleCore } from './holes.js';
 import { swallowGain } from './holes.js';
 import { mulberry32 } from './layout.js';
 import type { Bounds } from './movement.js';
-import { wanderGoal } from './rivalGoals.js';
+import { fleeGoal, wanderGoal } from './rivalGoals.js';
 import type { Vec2 } from './vec2.js';
 import { dist2 } from './vec2.js';
 
@@ -69,6 +69,32 @@ export function rivalRng(id: number): () => number {
   return mulberry32(RIVAL_SEED + id);
 }
 
+const nearest = (self: HoleCore, list: readonly HoleCore[]): HoleCore | undefined =>
+  list.reduce<HoleCore | undefined>(
+    (best, h) => (!best || dist2(self.pos, h.pos) < dist2(self.pos, best.pos) ? h : best),
+    undefined,
+  );
+
+const others = (self: HoleCore, holes: readonly HoleCore[]) => holes.filter((h) => h.alive && h.id !== self.id);
+
+/** The nearest strictly larger hole that is close enough to scare this one. */
+function nearestThreat(self: HoleCore, holes: readonly HoleCore[]): HoleCore | undefined {
+  const near = (h: HoleCore) =>
+    h.growth.radius > self.growth.radius && dist2(self.pos, h.pos) < h.growth.radius + FLEE_BUFFER;
+  return nearest(self, others(self, holes).filter(near));
+}
+
+/** The nearest strictly smaller hole, the player included. */
+function nearestPrey(self: HoleCore, holes: readonly HoleCore[]): HoleCore | undefined {
+  return nearest(self, others(self, holes).filter((h) => h.growth.radius < self.growth.radius));
+}
+
+/** Chase value of the nearest prey: zero without prey. */
+function chasePull(input: DecideInput, prey: HoleCore | undefined): number {
+  if (!prey) return 0;
+  return chaseUtility(input.aggression, prey.growth.score, dist2(input.self.pos, prey.pos));
+}
+
 /** Seek value of the best prop with its once-per-decision jitter; zero without a prop. */
 function seekPull(input: DecideInput, rng: () => number): number {
   if (!input.prop) return 0;
@@ -83,7 +109,13 @@ function seekPull(input: DecideInput, rng: () => number): number {
  * never the global source or the clock.
  */
 export function decide(input: DecideInput, rng: () => number): Decision {
-  seekPull(input, rng);
+  const { self, holes, bounds } = input;
+  const threat = nearestThreat(self, holes);
+  if (threat) return { mode: 'flee', goal: fleeGoal(self.pos, threat.pos, bounds), target: threat.id };
+  const seek = seekPull(input, rng);
+  const prey = nearestPrey(self, holes);
+  const chase = chasePull(input, prey);
+  if (prey && chase > 0 && chase > seek) return { mode: 'chase', goal: prey.pos, target: prey.id };
   if (input.prop) return { mode: 'seek', goal: input.prop.pos, target: null };
-  return { mode: 'wander', goal: wanderGoal(input.self.pos, rng, input.bounds), target: null };
+  return { mode: 'wander', goal: wanderGoal(self.pos, rng, bounds), target: null };
 }

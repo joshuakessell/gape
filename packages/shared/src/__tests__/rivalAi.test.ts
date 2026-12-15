@@ -9,7 +9,7 @@ import {
   rivalRng,
   senseRadius,
 } from '../rivalAi.js';
-import { ARRIVE_RADIUS, steerDir } from '../rivalGoals.js';
+import { ARRIVE_RADIUS, fleeGoal, steerDir } from '../rivalGoals.js';
 import { dist2 } from '../vec2.js';
 
 const BOUNDS = { halfW: 59, halfH: 59 };
@@ -87,5 +87,91 @@ describe('steering and schedule', () => {
     expect(DECISION_INTERVAL).toBe(0.2);
     expect([0, 1, 2].map((k) => firstDecisionAt(k, 3))).toEqual([0, 0.2 / 3, 0.4 / 3]);
     expect(firstDecisionAt(0, 0)).toBe(0);
+  });
+});
+
+describe('flee', () => {
+  const rival = hole('r1', 0, 0, 1.5);
+  const flee = (other: HoleCore) => decide(input({ self: rival, holes: [rival, other] }), rivalRng(1));
+
+  it('runs from a larger hole inside its radius plus 4, away from it', () => {
+    const threat = hole('big', 5, 0, 2.7);
+    const d = flee(threat);
+    expect(d.mode).toBe('flee');
+    expect(d.target).toBe('big');
+    expect(dist2(d.goal, threat.pos)).toBeGreaterThan(dist2(rival.pos, threat.pos));
+  });
+
+  it('ignores a larger hole farther than its radius plus 4', () => {
+    expect(flee(hole('big', 8, 0, 2.7)).mode).toBe('wander');
+  });
+
+  it('ignores equal-size and dead larger holes', () => {
+    expect(flee(hole('eq', 1, 0, 1.5)).mode).not.toBe('flee');
+    expect(flee(hole('dead', 2, 0, 2.7, 0, false)).mode).not.toBe('flee');
+  });
+
+  it('runs toward the map centre when sitting on the threat', () => {
+    const d = decide(input({ self: hole('r1', 20, 0, 1.5), holes: [hole('r1', 20, 0, 1.5), hole('big', 20, 0, 2.7)] }), rivalRng(1));
+    expect(d.goal.x).toBeLessThan(20);
+  });
+
+  it('turns along the wall instead of pinning itself against it', () => {
+    const goal = fleeGoal({ x: 58, z: 20 }, { x: 54, z: 18 }, BOUNDS);
+    expect(Math.abs(goal.x)).toBeLessThanOrEqual(59);
+    expect(Math.abs(goal.z)).toBeLessThanOrEqual(59);
+    expect(goal).not.toEqual({ x: 59, z: 20 + (2 / Math.hypot(4, 2)) * 16 });
+    expect(goal.x).toBeLessThan(58);
+    const step = { x: 58 + steerDir({ x: 58, z: 20 }, goal).x, z: 20 + steerDir({ x: 58, z: 20 }, goal).z };
+    expect(dist2(step, { x: 54, z: 18 })).toBeGreaterThan(dist2({ x: 58, z: 20 }, { x: 54, z: 18 }));
+  });
+
+  it('breaks the tie at the origin by running along +x', () => {
+    const goal = fleeGoal({ x: 0, z: 0 }, { x: 0, z: 0 }, BOUNDS);
+    expect(goal).toEqual({ x: 16, z: 0 });
+  });
+
+  it('turns clockwise when that side faces the map centre', () => {
+    const goal = fleeGoal({ x: 58, z: -20 }, { x: 54, z: -18 }, BOUNDS);
+    expect(goal.z).toBeLessThan(-20);
+    expect(goal.x).toBeLessThan(58);
+  });
+});
+
+describe('chase', () => {
+  const big = hole('r1', 0, 0, 2.7);
+  const prey = (score: number, patch: Partial<HoleCore> = {}): HoleCore => ({ ...hole('p', 3, 0, 1.5, score), ...patch });
+  const prop = { pos: { x: 0, z: 3 }, points: 1 };
+  const go = (aggression: number, other: HoleCore, withProp = true) =>
+    decide(input({ self: big, holes: [big, other], aggression, prop: withProp ? prop : null }), rivalRng(1));
+
+  it('hunts a smaller hole when aggression makes it worth more than the prop', () => {
+    const d = go(0.5, prey(40));
+    expect(d.mode).toBe('chase');
+    expect(d.target).toBe('p');
+    expect(d.goal).toEqual({ x: 3, z: 0 });
+  });
+
+  it('grows linearly with aggression: zero never chases, a trickle loses to the prop', () => {
+    expect(go(0, prey(40)).mode).toBe('seek');
+    expect(go(0.01, prey(40)).mode).toBe('seek');
+    expect(go(0, prey(40), false).mode).toBe('wander');
+  });
+
+  it('can hunt the player', () => {
+    const d = go(0.5, prey(40, { id: '0' }));
+    expect(d.target).toBe('0');
+  });
+
+  it('never hunts an equal-size or dead hole', () => {
+    expect(go(1, prey(40, { growth: { radius: 2.7, score: 40, tier: 0 } })).mode).toBe('seek');
+    expect(go(1, prey(40, { alive: false })).mode).toBe('seek');
+  });
+
+  it('flees before it chases', () => {
+    const threat = hole('huge', 0, 4, 4);
+    const d = decide(input({ self: big, holes: [big, prey(40), threat], aggression: 1 }), rivalRng(1));
+    expect(d.mode).toBe('flee');
+    expect(d.target).toBe('huge');
   });
 });
