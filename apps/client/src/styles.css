@@ -453,12 +453,59 @@ canvas {
   paint-order: stroke fill;
 }
 
+/* Swallow toast: one at a time, under the stage-up banner. Wraps centred below 360px, one line above. */
+.hud__event {
+  align-self: center;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--secondary-glass);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-pill);
+  color: #fff;
+  text-align: center;
+  pointer-events: none;
+}
+
+.hud__event--you {
+  font-size: 18px;
+  font-weight: 700;
+  animation: stage-banner 2000ms var(--ease-out) forwards;
+}
+
+.hud__event--you strong {
+  font-weight: 900;
+}
+
+.hud__event--rival {
+  font-size: 14px;
+  font-weight: 900;
+  animation: stage-banner-fade 1600ms linear forwards;
+}
+
+.hud__event-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rim);
+  vertical-align: baseline;
+}
+
+@media (min-width: 360px) {
+  .hud__event { white-space: nowrap; }
+}
+
 @media (max-height: 480px) {
   .hud__stage-banner {
     flex-direction: row;
     align-items: baseline;
     gap: var(--sp-2);
     padding: var(--sp-1) var(--sp-3);
+  }
+
+  .hud__event {
+    padding: var(--sp-1) var(--sp-3);
+    font-size: 14px;
+    font-weight: 900;
   }
 }
 
@@ -527,6 +574,10 @@ canvas {
 
   .hud__stage-banner {
     animation: stage-banner-fade 1600ms linear forwards;
+  }
+
+  .hud__event--you {
+    animation: stage-banner-fade 2000ms linear forwards;
   }
 
   .screen > *,

@@ -8,6 +8,7 @@ import {
   formatClock,
   isLowTime,
   liveMessage,
+  swallowToastText,
   pointsShortLine,
   resultsHeading,
   resultsSubline,
@@ -144,5 +145,30 @@ describe('RIVAL_NAMES', () => {
     const stages = Array.from({ length: 12 }, (_, tier) => stageName(tier)).filter(Boolean);
     expect(stages.length).toBeGreaterThan(0);
     for (const name of RIVAL_NAMES) expect(stages).not.toContain(name);
+  });
+});
+
+describe('swallow toast and live text', () => {
+  const rusty = { name: 'Rusty', color: '#E8573C' };
+  const gulp = { name: 'Gulp', color: '#3C9BE8' };
+  const chomp = { name: 'Chomp', color: '#8BC34A' };
+  const playing = { ...INITIAL_HUD, screen: 'playing' as const };
+
+  it('words the three kinds of event', () => {
+    expect(swallowToastText({ kind: 'you', victims: [rusty] })).toBe('You swallowed Rusty!');
+    expect(swallowToastText({ kind: 'you', victims: [rusty, gulp] })).toBe('You swallowed 2 rivals!');
+    expect(swallowToastText({ kind: 'rival', eater: gulp, victim: chomp })).toBe('Gulp swallowed Chomp');
+  });
+
+  it('speaks the toast text for a swallow cue, with stage-up and goal handled by the cue itself', () => {
+    const hole = { ...playing, lastCue: 'hole' as const, eventSeq: 1, holeEvent: { kind: 'you' as const, victims: [rusty] } };
+    expect(liveMessage(hole)).toBe('You swallowed Rusty!');
+    expect(liveMessage({ ...hole, lastCue: 'stage', stageSeq: 1, tier: 2 })).toBe('Stage up! Sinkhole');
+    expect(liveMessage({ ...hole, lastCue: 'goal', extensionSeq: 1, extensionSeconds: 20 })).toBe('Goal reached, plus 20 seconds');
+    expect(liveMessage({ ...hole, holeEvent: null })).toBe('');
+  });
+
+  it('changes the cue key when only eventSeq changes', () => {
+    expect(cueKey({ ...playing, eventSeq: 2 })).not.toBe(cueKey({ ...playing, eventSeq: 1 }));
   });
 });

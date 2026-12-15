@@ -1,6 +1,7 @@
 // Pure UI formatting. Title Case for stage names lives here, not in
 // @gape/shared, because it is presentation only.
 import { TIERS } from '@gape/shared';
+import type { HoleEvent } from '../game/holeEvents';
 import type { HudSnapshot } from '../game/store';
 
 /** Seconds as M:SS, floored, never negative. */
@@ -49,24 +50,37 @@ function swallowedEnd(hud: HudSnapshot): boolean {
   return hud.endReason === 'swallowed' && !!hud.swallowedBy;
 }
 
-/**
- * Polite live-region text: stage-ups, goals and the round ending, never the ticking
- * timer. Cues are events: the session clears the last cue on resume, so a resume
- * never speaks an old one.
- */
-export function liveMessage(hud: HudSnapshot): string {
-  if (hud.screen === 'results') return swallowedEnd(hud) ? `${swallowedByHeading(hud.swallowedBy!)} Round over` : 'Round over';
-  if (hud.screen !== 'playing') return '';
+/** Toast and live-region text for a swallow event, e.g. "You swallowed Rusty!" or "Gulp swallowed Chomp". */
+export function swallowToastText(event: HoleEvent): string {
+  if (event.kind === 'rival') return `${event.eater.name} swallowed ${event.victim.name}`;
+  const [first] = event.victims;
+  if (event.victims.length === 1 && first) return `You swallowed ${first.name}!`;
+  return `You swallowed ${event.victims.length} rivals!`;
+}
+
+// The live text while playing: stage-up beats swallow, swallow beats goal (the session sets the last cue).
+function playingMessage(hud: HudSnapshot): string {
   if (hud.lastCue === 'stage' && hud.stageSeq > 0) return stageUpText(hud.tier);
+  if (hud.lastCue === 'hole' && hud.holeEvent) return swallowToastText(hud.holeEvent);
   if (hud.lastCue === 'goal' && hud.extensionSeq > 0) {
     return `Goal reached, plus ${hud.extensionSeconds} seconds`;
   }
   return '';
 }
 
+/**
+ * Polite live-region text: stage-ups, swallows, goals and the round ending, never the ticking
+ * timer. Cues are events: the session clears the last cue on resume, so a resume
+ * never speaks an old one.
+ */
+export function liveMessage(hud: HudSnapshot): string {
+  if (hud.screen === 'results') return swallowedEnd(hud) ? `${swallowedByHeading(hud.swallowedBy!)} Round over` : 'Round over';
+  return hud.screen === 'playing' ? playingMessage(hud) : '';
+}
+
 /** Changes with every cue, so two identical messages in a row still replace the live-region node. */
 export function cueKey(hud: HudSnapshot): number {
-  return hud.extensionSeq + hud.stageSeq;
+  return hud.extensionSeq + hud.stageSeq + hud.eventSeq;
 }
 
 /** Friendly gap to the goal; '' once the goal is met. */

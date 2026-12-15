@@ -1,5 +1,6 @@
 import { benchmarkProgress } from '@gape/shared';
 import type { CSSProperties } from 'react';
+import type { HoleEvent, HoleRef } from '../game/holeEvents';
 import { pauseGame } from '../game/session';
 import type { HudSnapshot } from '../game/store';
 import { captionAria, formatClock, isLowTime, stageAria, stageName } from './format';
@@ -53,7 +54,44 @@ function StageBanner({ hud }: { hud: HudSnapshot }) {
   );
 }
 
-/** In-round HUD: stage chip, timer pill with +Ns pop, pause button, benchmark bar, stage-up banner. */
+// A 12px dot in a rival's rim colour; the colour only travels in a custom property.
+function Swatch({ color }: { color: string }) {
+  return <span className="hud__event-swatch" style={{ '--rim': color } as CSSProperties} />;
+}
+
+function YouLine({ victims }: { victims: readonly HoleRef[] }) {
+  const [one] = victims;
+  if (victims.length !== 1 || !one) return <>You swallowed {victims.length} rivals!</>;
+  return (
+    <>
+      You swallowed <Swatch color={one.color} /> <strong>{one.name}</strong>!
+    </>
+  );
+}
+
+function RivalLine({ event }: { event: Extract<HoleEvent, { kind: 'rival' }> }) {
+  return (
+    <>
+      <Swatch color={event.eater.color} /> {event.eater.name} swallowed <Swatch color={event.victim.color} /> {event.victim.name}
+    </>
+  );
+}
+
+/**
+ * The swallow toast: keyed on eventSeq so a newer event replays it. Hidden from assistive tech:
+ * the polite live region speaks the same text.
+ */
+export function EventToast({ hud }: { hud: HudSnapshot }) {
+  const event = hud.holeEvent;
+  if (hud.eventSeq <= 0 || !event) return null;
+  return (
+    <div key={hud.eventSeq} className={`hud__event hud__event--${event.kind}`} aria-hidden="true">
+      {event.kind === 'you' ? <YouLine victims={event.victims} /> : <RivalLine event={event} />}
+    </div>
+  );
+}
+
+/** In-round HUD: stage chip, timer pill with +Ns pop, pause button, benchmark bar, stage-up banner, swallow toast. */
 export function Hud({ hud }: { hud: HudSnapshot }) {
   return (
     <div className="hud">
@@ -66,6 +104,7 @@ export function Hud({ hud }: { hud: HudSnapshot }) {
       </div>
       <BenchmarkBar hud={hud} />
       {hud.stageSeq > 0 && <StageBanner hud={hud} />}
+      <EventToast hud={hud} />
     </div>
   );
 }
