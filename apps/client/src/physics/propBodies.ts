@@ -14,7 +14,7 @@ import { MANIFEST } from '../content/manifest';
 import { NO_OWNER, POSE_STRIDE, markGone, placedProps, poseState, poses, propOwners, propPhases } from '../game/propsRuntime';
 import type { Rapier } from './rapierLoader';
 import { type ColliderCtx, createPropColliders } from './propColliders';
-import { isIdleFar, noteVisit } from './activeSet';
+import { isIdleFarAll, noteVisit } from './activeSet';
 import { capturingView, ownerView, phaseDecision, resistsUnderAny } from './capture';
 import { stepWobble, wobbleT } from './wobble';
 
@@ -121,11 +121,6 @@ function stepRest(pb: PropBodies, uid: number, views: readonly HoleView[]): void
   else wobbleT[uid] = 0;
 }
 
-// Quiet and far from every hole: nothing about it can change this frame. Task 2 moves this to activeSet.ts.
-function idleFarFromAll(pb: PropBodies, uid: number, views: readonly HoleView[]): boolean {
-  return views.every((view) => isIdleFar(pb, uid, view));
-}
-
 /**
  * Move props between rest and pit by where their centre sits relative to each hole's opening, in one
  * pass over the props (a pass per hole would erase wobble clocks); too-big props wobble. Sleeping rest
@@ -135,7 +130,7 @@ export function updatePhases(pb: PropBodies, views: readonly HoleView[]): void {
   if (views.length === 0) return;
   for (let uid = 0; uid < pb.bodies.length; uid++) {
     const phase = propPhases.get(uid);
-    if (phase === undefined || phase === 'gone' || idleFarFromAll(pb, uid, views)) continue;
+    if (phase === undefined || phase === 'gone' || isIdleFarAll(pb, uid, views)) continue;
     noteVisit();
     if (phase === 'pit') stepPit(pb, uid, views);
     else stepRest(pb, uid, views);

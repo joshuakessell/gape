@@ -3,12 +3,12 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { allPropsGone, markGone, placedProps, propPhases, remaining } from '../game/propsRuntime';
 import { resetGame } from '../game/session';
 import { speedForRadius } from '../holeState';
-import { isIdleFar, lastVisited } from '../physics/activeSet';
+import { isIdleFar, isIdleFarAll, lastVisited, setActiveSetEnabled } from '../physics/activeSet';
 import { kickProp, sleepBody } from '../physics/debug';
 import { type HoleView, phaseDecision } from '../physics/propBodies';
 import { physicsStats, propBodiesOrNull, stepPhysics } from '../physics/world';
 import { wobbleT } from '../physics/wobble';
-import { AWAY, bootPhysics, frames, isolated } from './physicsKit';
+import { AWAY, bootPhysics, frames, framesMulti, isolated } from './physicsKit';
 
 const DT = 1 / 60;
 const TIERS = [
@@ -55,6 +55,41 @@ describe('soundness', () => {
   }, 30_000);
 });
 
+// With several holes: every prop the all-holes skip would pass over must be at rest and not resisting under every one.
+function skippedWronglyAll(views: readonly HoleView[]): { skipped: number; wrong: number } {
+  const props = propBodiesOrNull()!;
+  const total = { skipped: 0, wrong: 0 };
+  for (let uid = 0; uid < placedProps.length; uid++) {
+    if (propPhases.get(uid) === 'gone' || !isIdleFarAll(props, uid, views)) continue;
+    total.skipped += 1;
+    if (views.some((v) => phaseDecision(props, uid, v).next !== 'rest' || phaseDecision(props, uid, v).resists)) total.wrong += 1;
+  }
+  return total;
+}
+
+describe('soundness with several holes', () => {
+  it.each(TIERS)('skips only props that stay at rest under every hole (player at tier $tier)', ({ tier, radius }) => {
+    const spot = isolated('pebble');
+    const perFrame = speedForRadius(radius) * DT;
+    const total = { skipped: 0, wrong: 0, emptyFrames: 0 };
+    for (let x = 0; x <= 50; x += perFrame) {
+      const views = [
+        { id: 0, x, z: 0, radius, tier, dt: DT },
+        { id: 1, x: spot.pos.x, z: spot.pos.z, radius: 1.5, tier: 0, dt: DT },
+        { id: 2, x, z: 28, radius: 2.7, tier: 2, dt: DT },
+      ];
+      const r = skippedWronglyAll(views);
+      total.skipped += r.skipped;
+      total.wrong += r.wrong;
+      if (r.skipped === 0) total.emptyFrames += 1;
+      stepPhysics(views);
+    }
+    expect(total.wrong).toBe(0);
+    expect(total.emptyFrames).toBe(0);
+    expect(total.skipped).toBeGreaterThan(placedProps.length);
+  }, 30_000);
+});
+
 describe('edges', () => {
   it('always visits a pit prop until it is gone', () => {
     const pebble = isolated('pebble');
@@ -80,6 +115,24 @@ describe('edges', () => {
     expect(wobbleT[crate.uid]).toBe(0);
     frames(1, AWAY);
     expect(lastVisited()).toBe(0);
+  });
+
+  it('visits a prop near only the second hole on every frame until it is gone', () => {
+    const pebble = isolated('pebble');
+    const second = { id: 1, x: pebble.pos.x, z: pebble.pos.z, radius: 1.5, tier: 0 };
+    let i = 0;
+    for (; i < 300 && propPhases.get(pebble.uid) !== 'gone'; i++) {
+      framesMulti(1, [{ ...AWAY, id: 0 }, second]);
+      expect(lastVisited()).toBeGreaterThanOrEqual(1);
+    }
+    expect(propPhases.get(pebble.uid)).toBe('gone');
+  });
+
+  it('visits every live prop with the skip off, however many holes there are', () => {
+    setActiveSetEnabled(false);
+    framesMulti(1, [{ ...AWAY, id: 0 }, { ...AWAY, id: 1, x: 30, z: 30 }]);
+    expect(lastVisited()).toBe(placedProps.length);
+    setActiveSetEnabled(true);
   });
 
   it('visits a far body that was woken from the next frame', () => {

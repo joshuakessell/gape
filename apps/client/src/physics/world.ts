@@ -1,7 +1,6 @@
 import { GRAVITY_Y, MAX_SUBSTEPS, PHYSICS_STEP } from '@gape/shared';
 import type { World } from '@dimforge/rapier3d-compat';
 import { START_RADIUS } from '../holeState';
-import { propPhases } from '../game/propsRuntime';
 import {
   type HoleView,
   type PropBodies,
@@ -13,7 +12,7 @@ import {
 import type { Rapier } from './rapierLoader';
 import { freeRings, initRings, ringSlot, setHoleRings, settleRings, stepRings, syncRings } from './rings';
 import { beginVisits } from './activeSet';
-import { type HoleVelocity, controlPit, holeVelocity, resetPitControl, retireAll } from './pitControl';
+import { type HoleVelocity, controlPits, holeVelocities, resetPitControl, retireAll } from './pitControl';
 import { statsOf } from './physicsStats';
 import { resetPropBodies } from './propReset';
 import { readTiming, recordInit, recordStep } from './physicsTiming';
@@ -84,13 +83,7 @@ function substepsFor(accumulator: number): number {
 interface StepCtx {
   world: World;
   props: PropBodies;
-  hv: HoleVelocity;
-}
-
-function controlPits(props: PropBodies, hv: HoleVelocity): void {
-  for (let uid = 0; uid < props.bodies.length; uid++) {
-    if (propPhases.get(uid) === 'pit') controlPit(props, uid, hv);
-  }
+  hvs: readonly HoleVelocity[];
 }
 
 function runSteps(ctx: StepCtx, views: readonly HoleView[]): void {
@@ -98,7 +91,7 @@ function runSteps(ctx: StepCtx, views: readonly HoleView[]): void {
   const n = substepsFor(state.accumulator);
   for (let i = 0; i < n; i++) {
     stepRings(views, (i + 1) / n);
-    controlPits(ctx.props, ctx.hv);
+    controlPits(ctx.props, ctx.hvs);
     ctx.world.step();
     state.accumulator -= PHYSICS_STEP;
   }
@@ -130,11 +123,11 @@ function stepFrame(views: readonly HoleView[]): readonly number[] {
   syncRings(views);
   beginVisits();
   updatePhases(props, views);
-  runSteps({ world, props, hv: holeVelocity(views[0]!) }, views);
+  runSteps({ world, props, hvs: holeVelocities(views) }, views);
   syncPoses(props);
   const scored = freshScores(views);
   scoreFallen(props, scored);
-  retireAll(props, views[0]!, scored);
+  retireAll(props, views, scored);
   return scored;
 }
 

@@ -32,14 +32,32 @@ export function lastVisited(): number {
   return visited;
 }
 
-/**
- * True when nothing about this prop can change this frame: at rest, asleep at its last sync, not
- * wobbling, and its centre (read from the pose buffer, which holds a sleeping body's true place)
- * further from the hole than the opening plus the margin. Always false when the skip is off.
- */
-export function isIdleFar(pb: PropBodies, uid: number, view: HoleView): boolean {
+// At rest, asleep at its last sync and not wobbling; always false when the skip is off.
+function isQuiet(pb: PropBodies, uid: number): boolean {
   if (!enabled) return false;
-  if (propPhases.get(uid) !== 'rest' || pb.awake[uid] !== 0 || wobbleT[uid] !== 0) return false;
+  return propPhases.get(uid) === 'rest' && pb.awake[uid] === 0 && wobbleT[uid] === 0;
+}
+
+// The prop's centre (read from the pose buffer, which holds a sleeping body's true place) is further
+// from the hole than the opening plus the margin.
+function isFarFrom(uid: number, view: HoleView): boolean {
   const o = uid * POSE_STRIDE;
   return Math.hypot(poses[o]! - view.x, poses[o + 2]! - view.z) > view.radius + ACTIVE_MARGIN;
+}
+
+/**
+ * True when nothing about this prop can change this frame: quiet (see above) and clear of the hole's
+ * opening plus the margin. Always false when the skip is off.
+ */
+export function isIdleFar(pb: PropBodies, uid: number, view: HoleView): boolean {
+  return isQuiet(pb, uid) && isFarFrom(uid, view);
+}
+
+/** The same test against every hole: quiet and clear of all of them, so a prop near any hole stays active. */
+export function isIdleFarAll(pb: PropBodies, uid: number, views: readonly HoleView[]): boolean {
+  if (!isQuiet(pb, uid)) return false;
+  for (const view of views) {
+    if (!isFarFrom(uid, view)) return false;
+  }
+  return true;
 }
