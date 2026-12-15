@@ -35,7 +35,9 @@ export const TEXTURE_LUMA_MIN = 0.3;
 export const TEXTURE_LUMA_MAX = 0.85;
 export const TEXTURE_GAIN_MAX = 1.6;
 export const TEXTURE_SATURATION = 1.15;
-export const TEXTURE_MAX_PASSES = 3;
+/** Aim this far above the luma floor, so quantisation noise cannot leave the result just under it. */
+export const TEXTURE_LUMA_AIM = 1.03;
+export const TEXTURE_MAX_PASSES = 8;
 
 export const WEBP_QUALITY = 80;
 export const WEBP_EFFORT = 6;

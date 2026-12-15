@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import {
   TEXTURE_GAIN_MAX,
+  TEXTURE_LUMA_AIM,
   TEXTURE_LUMA_MAX,
   TEXTURE_LUMA_MIN,
   TEXTURE_MAX_PASSES,
@@ -65,6 +66,30 @@ async function measure(webp: Buffer): Promise<{ luma: number; color: string }> {
   return { luma: lumaOf(means), color: toHex(means) };
 }
 
+interface Encoded {
+  webp: Buffer;
+  gain: number;
+  luma: number;
+  color: string;
+}
+
+/**
+ * Raise the gain until the encoded output reaches the luma floor or the gain cap. The aim sits a little above the
+ * floor so WebP re-quantisation and channel clipping cannot leave the result just under it.
+ */
+async function brighten(resized: Buffer, start: number, saturation: number): Promise<Encoded> {
+  let gain = start;
+  let webp = await encode(resized, gain, saturation);
+  let seen = await measure(webp);
+  for (let pass = 1; pass < TEXTURE_MAX_PASSES; pass++) {
+    if (seen.luma >= TEXTURE_LUMA_MIN || gain >= TEXTURE_GAIN_MAX) break;
+    gain = Math.min(TEXTURE_GAIN_MAX, gain * ((TEXTURE_LUMA_MIN * TEXTURE_LUMA_AIM) / Math.max(seen.luma, 1e-3)));
+    webp = await encode(resized, gain, saturation);
+    seen = await measure(webp);
+  }
+  return { webp, gain, ...seen };
+}
+
 /** Resize, brighten, set the saturation (the row's, else the pipeline default) and encode a base colour texture as WebP. */
 export async function processTexture(input: TextureInput): Promise<TextureResult> {
   const resized = await sharp(input.png)
@@ -72,18 +97,10 @@ export async function processTexture(input: TextureInput): Promise<TextureResult
     .removeAlpha()
     .png()
     .toBuffer();
-  let gain = lumaGain(lumaOf(await channelMeans(resized)));
-  const saturation = input.saturation ?? TEXTURE_SATURATION;
-  let webp = await encode(resized, gain, saturation);
-  let seen = await measure(webp);
-  for (let pass = 1; pass < TEXTURE_MAX_PASSES; pass++) {
-    if (seen.luma >= TEXTURE_LUMA_MIN || gain >= TEXTURE_GAIN_MAX) break;
-    gain = Math.min(TEXTURE_GAIN_MAX, gain * (TEXTURE_LUMA_MIN / Math.max(seen.luma, 1e-3)));
-    webp = await encode(resized, gain, saturation);
-    seen = await measure(webp);
-  }
-  assertLumaBand(seen.luma, input.lumaException);
-  return { webp, gain, ...seen };
+  const start = lumaGain(lumaOf(await channelMeans(resized)));
+  const out = await brighten(resized, start, input.saturation ?? TEXTURE_SATURATION);
+  assertLumaBand(out.luma, input.lumaException);
+  return out;
 }
 
 function assertLumaBand(luma: number, exception: string | undefined): void {

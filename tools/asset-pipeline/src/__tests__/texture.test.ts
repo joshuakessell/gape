@@ -44,6 +44,18 @@ describe('processTexture', () => {
     expect(out.luma).toBeLessThan(0.3);
   });
 
+  it.each([
+    [{ r: 70, g: 70, b: 70 }],
+    [{ r: 110, g: 50, b: 50 }],
+    [{ r: 40, g: 60, b: 90 }],
+    [{ r: 120, g: 40, b: 40 }],
+  ])('keeps brightening until the floor is reached when the gain cap allows it (%j)', async (background) => {
+    const png = await sharp({ create: { width: 32, height: 32, channels: 3, background } }).png().toBuffer();
+    const out = await processTexture({ png, size: 64 });
+    expect(out.luma).toBeGreaterThanOrEqual(0.3);
+    expect(out.gain).toBeLessThanOrEqual(1.6);
+  });
+
   it('never brightens above the ceiling and fails a texture that starts there', async () => {
     await expect(processTexture({ png: await flat(250), size: 64 })).rejects.toThrow(/above/);
   });
