@@ -2,7 +2,7 @@ import { Box3, type Camera, Frustum, Matrix4, Vector3 } from 'three';
 import { type Chunk, type CityProp, circumscribedRadius } from '@gape/shared';
 import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
-import { propPhases, remaining } from '../game/propsRuntime';
+import { isDisplaced, propPhases, remaining } from '../game/propsRuntime';
 
 /**
  * The most a chunk box may reach past its rectangle. It covers the largest circumscribed prop radius (3.54 for
@@ -76,14 +76,18 @@ export function updateVisibleChunks(camera: Camera): void {
 }
 
 /**
- * The live props of one archetype list that sit in visible chunks, in list order, written into `out`
- * (cleared first) so a caller can reuse one array per archetype and allocate nothing per frame.
+ * The live props of one archetype list that must be drawn, in list order, written into `out` (cleared first)
+ * so a caller can reuse one array per archetype and allocate nothing per frame. A prop is drawn when its home
+ * chunk is visible, and also when it is in the pit or displaced from its seeded pose: the chunk boxes cover
+ * seeded poses only, so a prop carried by the hole or knocked away from home is drawn wherever it is.
  */
 export function visibleSlice(list: readonly CityProp[], out: CityProp[] = []): CityProp[] {
   out.length = 0;
   for (let i = 0; i < list.length; i++) {
     const p = list[i]!;
-    if (cullState.mask[p.chunk] === 1 && propPhases.get(p.uid) !== 'gone') out.push(p);
+    const phase = propPhases.get(p.uid);
+    if (phase === 'gone') continue;
+    if (cullState.mask[p.chunk] === 1 || phase === 'pit' || isDisplaced(p.uid)) out.push(p);
   }
   return out;
 }

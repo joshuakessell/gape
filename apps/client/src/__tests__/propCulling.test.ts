@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { OrthographicCamera, Vector3 } from 'three';
 import { STAGES, circumscribedRadius, mulberry32, type CityProp } from '@gape/shared';
 import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
-import { propPhases, propsByDef } from '../game/propsRuntime';
+import { POSE_STRIDE, isDisplaced, poseState, poses, propPhases, propsByDef, resetProps } from '../game/propsRuntime';
 import { CAMERA_FAR, CAMERA_NEAR, CAMERA_OFFSET, CAMERA_PULLBACK, zoomForViewport } from '../scene/cameraConfig';
 import { CHUNK_PAD, chunkBoxOf, cullState, drawStats, noteDrawn, updateVisibleChunks, visibleSlice } from '../scene/propCulling';
 
@@ -125,6 +125,59 @@ describe('visibleSlice', () => {
     expect(visibleSlice(list)).toEqual(expected);
     propPhases.set(gone.uid, 'rest');
     cullState.mask.fill(1);
+  });
+
+  describe('props away from their seeded pose', () => {
+    const hidden = (uid: number): CityProp => list.find((p) => p.uid === uid)!;
+    const target = list[0]!;
+    const hideHome = (): void => {
+      cullState.mask.fill(1);
+      cullState.mask[target.chunk] = 0;
+    };
+
+    afterEach(() => {
+      resetProps();
+      cullState.mask.fill(1);
+    });
+
+    it('hides a prop at its seeded pose when its home chunk is hidden', () => {
+      hideHome();
+      expect(visibleSlice(list)).not.toContain(hidden(target.uid));
+    });
+
+    it('still draws a prop in the pit when its home chunk is hidden', () => {
+      hideHome();
+      propPhases.set(target.uid, 'pit');
+      expect(visibleSlice(list)).toContain(target);
+    });
+
+    it('still draws a prop that has moved away from home when its home chunk is hidden', () => {
+      hideHome();
+      poses[target.uid * POSE_STRIDE] = target.pos.x + 30;
+      expect(isDisplaced(target.uid)).toBe(true);
+      expect(visibleSlice(list)).toContain(target);
+    });
+
+    it('still draws a prop that tipped over in place when its home chunk is hidden', () => {
+      hideHome();
+      const o = target.uid * POSE_STRIDE;
+      poses.set([Math.sin(0.5), 0, 0, Math.cos(0.5)], o + 3);
+      expect(isDisplaced(target.uid)).toBe(true);
+      expect(visibleSlice(list)).toContain(target);
+    });
+
+    it('treats the seeded pose, and a settle jitter under the tolerance, as not displaced', () => {
+      expect(isDisplaced(target.uid)).toBe(false);
+      poses[target.uid * POSE_STRIDE + 1] = poses[target.uid * POSE_STRIDE + 1]! + 0.005;
+      expect(isDisplaced(target.uid)).toBe(false);
+    });
+
+    it('reports every prop as not displaced after a reset', () => {
+      poses[target.uid * POSE_STRIDE] = target.pos.x + 5;
+      poseState.version += 1;
+      resetProps();
+      expect(isDisplaced(target.uid)).toBe(false);
+    });
   });
 
   it('reuses the array it is given', () => {

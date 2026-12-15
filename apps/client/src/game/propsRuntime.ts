@@ -49,6 +49,30 @@ export function seedPoses(): void {
 
 seedPoses(); // the Title shows the city before the engine exists
 
+/** A copy of the seeded poses, so a prop's displacement from its seeded pose can be told at any time. */
+const seeded = poses.slice();
+
+/** How far a prop's centre may drift from its seeded spot, in world units, before it counts as displaced. */
+const DISPLACED_POS = 0.02;
+
+/** How far a prop's rotation may differ from its seeded one before it counts as displaced: 1 minus |q . seed|, about 0.014 rad. */
+const DISPLACED_TURN = 1e-4;
+
+/**
+ * True when a prop's current pose differs from its seeded pose (moved, tipped or turned). A displaced prop may
+ * be somewhere its home chunk does not cover, so culling must not hide it by that chunk.
+ */
+export function isDisplaced(uid: number): boolean {
+  const o = uid * POSE_STRIDE;
+  let dot = 0;
+  for (let k = 0; k < POSE_STRIDE; k++) {
+    const [now, seed] = [poses[o + k]!, seeded[o + k]!];
+    if (k < 3 && Math.abs(now - seed) > DISPLACED_POS) return true;
+    if (k >= 3) dot += now * seed;
+  }
+  return 1 - Math.abs(dot) > DISPLACED_TURN;
+}
+
 /** Props swallowed so far; kept by markGone and resetProps so the round-end check never scans the city. */
 let goneCount = 0;
 
