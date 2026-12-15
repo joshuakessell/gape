@@ -6,7 +6,8 @@ import { getHud } from '../game/store';
 import { holeState } from '../holeState';
 import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, poses } from '../game/propsRuntime';
-import { debugTeleport, physicsStats } from '../physics/world';
+import { debugTeleport } from '../physics/debug';
+import { physicsStats } from '../physics/world';
 import { bootPhysics, byIsolation, frames, poseY, velY } from './physicsKit';
 
 const points = (defId: string): number => MANIFEST.props.find((d) => d.id === defId)!.points;

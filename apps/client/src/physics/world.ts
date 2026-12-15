@@ -15,7 +15,7 @@ import { type HoleBody, createHoleBody, moveHoleBody, placeHoleBody, resizeHoleB
 import type { Rapier } from './rapierLoader';
 import { type HoleVelocity, controlPit, holeVelocity, resetPitControl, retireLost } from './pitControl';
 import { readTiming, recordInit, recordStep } from './physicsTiming';
-import { kick, resetWobble } from './wobble';
+import { resetWobble } from './wobble';
 import { addGround, addWalls } from './worldStatic';
 
 interface PhysicsState {
@@ -154,27 +154,14 @@ export function resetPhysics(hole: { x: number; z: number; radius: number }): vo
   settleSleep(world, props); // modified bodies wake on the next step, so step once then sleep (Pitfall 1)
 }
 
-/** Give one prop a wobble kick on side 1 or -1 (tests and DEV tuning); does nothing before the engine is ready. */
-export function kickProp(uid: number, side: number): void {
-  if (state.props) kick(state.props, uid, side);
-}
-
 /** Engine init time and the mean and max step time over the last 60 frames (zeros before boot). */
 export function physicsTiming(): { initMs: number; stepMeanMs: number; stepMaxMs: number } {
   return readTiming();
 }
 
-/** A body's vertical speed (tests); 0 before the engine is ready. */
-export function bodyVelocityY(uid: number): number {
-  return state.props?.bodies[uid]?.linvel().y ?? 0;
-}
-
-/** Set a body's height and wake it (tests only); does nothing before the engine is ready. */
-export function debugTeleport(uid: number, y: number): void {
-  const body = state.props?.bodies[uid];
-  if (!body) return;
-  const t = body.translation();
-  body.setTranslation({ x: t.x, y, z: t.z }, true);
+/** The prop bodies, or null before the engine is ready (for physics/debug.ts). */
+export function propBodiesOrNull(): PropBodies | null {
+  return state.props;
 }
 
 function driftOf(props: PropBodies, uid: number): number {

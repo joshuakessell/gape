@@ -4,7 +4,8 @@ import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, placedProps, poses } from '../game/propsRuntime';
 import { ensurePhysics } from '../game/physicsBoot';
 import type { HoleView } from '../physics/propBodies';
-import { bodyVelocityY, stepPhysics } from '../physics/world';
+import { bodyVelocityY } from '../physics/debug';
+import { stepPhysics } from '../physics/world';
 
 const FRAME = 1 / 60;
 

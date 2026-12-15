@@ -3,7 +3,8 @@ import { stepGame } from '../game/gameLoop';
 import { propPhases } from '../game/propsRuntime';
 import { resetGame, round, startRound } from '../game/session';
 import { holeState } from '../holeState';
-import { kickProp, physicsStats } from '../physics/world';
+import { kickProp } from '../physics/debug';
+import { physicsStats } from '../physics/world';
 import { bootPhysics, byIsolation, frames, lowestY, tiltDegrees } from './physicsKit';
 
 beforeAll(bootPhysics);

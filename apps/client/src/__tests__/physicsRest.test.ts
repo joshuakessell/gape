@@ -5,7 +5,8 @@ import { resetGame, startRound } from '../game/session';
 import { getHud } from '../game/store';
 import { holeState } from '../holeState';
 import { MANIFEST } from '../content/manifest';
-import { kickProp, physicsStats, physicsTiming } from '../physics/world';
+import { kickProp } from '../physics/debug';
+import { physicsStats, physicsTiming } from '../physics/world';
 import { bootPhysics, byIsolation, frames, lowestY, tiltDegrees } from './physicsKit';
 
 const points = (defId: string): number => MANIFEST.props.find((d) => d.id === defId)!.points;
