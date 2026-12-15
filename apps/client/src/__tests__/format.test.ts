@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { RIVAL_NAMES } from '../content/rivals';
 import { INITIAL_HUD } from '../game/store';
 import {
   LOW_TIME_SECONDS,
@@ -118,5 +119,19 @@ describe('live-region cues as events', () => {
   it('stays silent when the cue was cleared, or while paused', () => {
     expect(liveMessage({ ...goal, extensionSeq: 2, lastCue: null })).toBe('');
     expect(liveMessage({ ...goal, extensionSeq: 2, screen: 'paused' })).toBe('');
+  });
+});
+
+describe('RIVAL_NAMES', () => {
+  it('has seven unique Title Case names of 4 to 8 letters with no spaces', () => {
+    expect(RIVAL_NAMES).toHaveLength(7);
+    expect(new Set(RIVAL_NAMES).size).toBe(7);
+    for (const name of RIVAL_NAMES) expect(name).toMatch(/^[A-Z][a-z]{3,7}$/);
+  });
+
+  it('never repeats a stage name, so "Swallowed by X" cannot read as a hole type', () => {
+    const stages = Array.from({ length: 12 }, (_, tier) => stageName(tier)).filter(Boolean);
+    expect(stages.length).toBeGreaterThan(0);
+    for (const name of RIVAL_NAMES) expect(stages).not.toContain(name);
   });
 });

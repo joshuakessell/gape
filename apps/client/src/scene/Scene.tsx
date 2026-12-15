@@ -3,7 +3,7 @@ import { stepGame } from '../game/gameLoop';
 import { useHoleControls } from '../input/useHoleControls';
 import { CameraRig } from './CameraRig';
 import { Ground } from './Ground';
-import { Hole } from './Hole';
+import { Holes } from './Hole';
 import { Props } from './Props';
 
 // Props use Lambert shading, so the scene now has a hemisphere fill + key light.
@@ -20,7 +20,7 @@ export function Scene() {
       <CameraRig />
       <Ground />
       <Props />
-      <Hole />
+      <Holes />
     </>
   );
 }
