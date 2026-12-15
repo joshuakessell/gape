@@ -42,8 +42,30 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. Reaching the benchmark extends the timer and shows a higher next benchmark; letting the timer hit zero ends the round and shows a results screen with final score, stage reached and time survived.
   4. The player can pause and resume mid-round with the timer frozen while paused, and Play Again on the results screen starts a clean round (hole size, score, timer, benchmark and all props back to their start state) with no page reload, repeatedly.
   5. Opening a pull request automatically runs lint, typecheck, unit tests and build, and the round rules (timer lengths, benchmark curve, extensions) are covered by unit tests in `@gape/shared`.
-**Plans**: TBD
+**Plans**: 9 plans
 **UI hint**: yes
+
+Plans:
+**Wave 1**
+- [ ] 01-01-PLAN.md — Round loop tracer: round rules in `@gape/shared`, session, one gated game step, Title / HUD / Results
+- [ ] 01-08-PLAN.md — Lint passes from a clean checkout; CI runs lint, typecheck, tests, coverage and build on every PR
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 01-02-PLAN.md — One hole size source and a full reset so Play Again matches the first round
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 01-03-PLAN.md — Points benchmarks that add time, a bigger map, and the "City cleared!" ending
+- [ ] 01-04-PLAN.md — Floating-stick steering model that feeds the same game step as the keyboard
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 01-05-PLAN.md — Pause and resume: corner button, auto-pause when hidden, guarded Quit to Title
+- [ ] 01-09-PLAN.md — Touch layer: the floating virtual stick on screen replaces tap-to-move
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 01-06-PLAN.md — Real HUD in the bold, playful style, plus phone fit (safe areas, zoom)
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 01-07-PLAN.md — Title, Results and Pause screens, and a fallback when WebGL is missing
 
 ### Phase 2: Physical Swallowing & Size Stages
 **Goal**: Props behave like real objects that tip, tumble and fall into the hole, and the hole grows through distinct size stages that decide what it can swallow, so bigger things visibly resist until the hole is ready.
