@@ -27,10 +27,13 @@ function measure(index: number): void {
   size.height = inner.offsetHeight;
 }
 
-/** Remember (or with null forget) the chip node for a hole id and measure its size. */
+/**
+ * Remember (or with null forget) the chip node for a hole id and measure its size. Registering the
+ * node already held is a no-op, so a re-render never clears the on-screen flag or forces a layout read.
+ */
 export function registerChip(id: string, el: HTMLElement | null): void {
   const index = idIndex(id);
-  if (index < 0 || index >= MAX_HOLES) return;
+  if (index < 0 || index >= MAX_HOLES || nodes[index] === el) return;
   nodes[index] = el;
   seen[index] = false;
   if (el) measure(index);
