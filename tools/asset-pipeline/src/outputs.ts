@@ -89,11 +89,13 @@ export const OUTPUT_NAME = /^[a-z0-9-]+\.[0-9a-f]{8}\.glb$/;
 /**
  * Delete stale outputs: direct children of the models directory named like pipeline
  * outputs that no index entry references. Never recurses, never touches other names.
+ * Files of `protectedIds` (rows that are in the list but have no index entry) are never deleted:
+ * deleting them would turn a missing index entry into lost data.
  */
-export async function pruneOutputs(modelsDir: string, models: readonly ModelEntry[]): Promise<string[]> {
+export async function pruneOutputs(modelsDir: string, models: readonly ModelEntry[], protectedIds: ReadonlySet<string> = new Set()): Promise<string[]> {
   const keep = new Set(models.map((m) => m.file));
   const stale = (await readdir(modelsDir, { withFileTypes: true }))
-    .filter((e) => e.isFile() && OUTPUT_NAME.test(e.name) && !keep.has(e.name))
+    .filter((e) => e.isFile() && OUTPUT_NAME.test(e.name) && !keep.has(e.name) && !protectedIds.has(e.name.split('.')[0] ?? ''))
     .map((e) => e.name);
   await Promise.all(stale.map((name) => unlink(insideDir(modelsDir, name))));
   return stale;

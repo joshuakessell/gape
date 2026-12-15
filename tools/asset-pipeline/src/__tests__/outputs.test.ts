@@ -1,4 +1,4 @@
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { AssetRow } from '../assetList.js';
@@ -91,6 +91,24 @@ describe('pruning', () => {
     expect(names).not.toContain('old-thing.0123abcd.glb');
     expect(names).toEqual(expect.arrayContaining(['notes.txt', 'README.md', 'sub', 'dirlike.01234567.glb']));
     expect((await readdir(join(fx.modelsDir, 'sub')))).toEqual(['inner.01234567.glb']);
+  });
+
+  it('--only with a missing index fails and deletes nothing', async () => {
+    const fx = await twoModels();
+    const before = await readdir(fx.modelsDir);
+    await rm(fx.indexFile);
+    await expect(runConvert(runOptions(fx, { only: ['blob'] }))).rejects.toThrow(/--only needs the existing index/);
+    expect(await readdir(fx.modelsDir)).toEqual(before);
+  });
+
+  it('never deletes the file of a row that is in the list but has no index entry', async () => {
+    const fx = await twoModels();
+    const { models } = await readIndex(fx.indexFile);
+    await writeFile(fx.indexFile, JSON.stringify({ version: 1, models: [models[0]] }));
+    const run = await runConvert(runOptions(fx, { only: ['blob'] }));
+    expect(run.pruned).toBe(0);
+    expect(await readdir(fx.modelsDir)).toContain(models[1]!.file);
+    expect(run.lines.some((l) => l.includes('no existing entry'))).toBe(true);
   });
 
   it('removes the entry and the file of a row dropped from the list', async () => {

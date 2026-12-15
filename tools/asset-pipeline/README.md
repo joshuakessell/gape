@@ -16,7 +16,8 @@ index of them that the client reads. The raw models never enter this repo.
    triangles, brightness and the bounding box. The game reads the archetype-to-model mapping only from this index.
 
 Runs are incremental: a row whose raw file, row and pipeline version are unchanged is skipped. Files in
-`public/models` that no index entry references are deleted.
+`public/models` that no index entry references are deleted, except files of a row that is in `assets.json` but has
+no entry (never lost to a partial run). `--only` edits the existing index, so it stops if the index file is missing.
 
 ## Budgets
 

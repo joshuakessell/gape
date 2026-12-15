@@ -72,10 +72,24 @@ async function processRow(row: AssetRow, ctx: Context): Promise<Outcome> {
   return { entry, line: describe(entry), converted: true };
 }
 
+/** A partial run edits the existing index; with none (a mistyped --index) it would drop every other row. */
+async function requireIndexForOnly(only: ReadonlySet<string> | null, indexFile: string): Promise<void> {
+  if (only && !(await exists(indexFile))) {
+    throw new Error(`--only needs the existing index, but ${indexFile} does not exist (check --index, or run convert without --only first)`);
+  }
+}
+
+/** Prune unreferenced outputs, but never the files of a listed row that has no entry. */
+function pruneStale(list: AssetList, models: readonly ModelEntry[], modelsDir: string): Promise<string[]> {
+  const indexed = new Set(models.map((m) => m.id));
+  return pruneOutputs(modelsDir, models, new Set(list.assets.map((r) => r.id).filter((id) => !indexed.has(id))));
+}
+
 /** The convert command: validate the list, convert what changed, write outputs, the index and prune. */
 export async function runConvert(options: RunOptions): Promise<RunResult> {
   const list = await readAssetList(options.listFile);
   const only = selection(list, options.only);
+  await requireIndexForOnly(only, options.indexFile);
   const previous = new Map((await readIndex(options.indexFile)).models.map((m) => [m.id, m]));
   await mkdir(options.modelsDir, { recursive: true });
   const ctx: Context = { options, only, previous };
@@ -83,7 +97,7 @@ export async function runConvert(options: RunOptions): Promise<RunResult> {
   for (const row of list.assets) outcomes.push(await processRow(row, ctx));
   const models = outcomes.flatMap((o) => (o.entry ? [o.entry] : []));
   await writeIndex(options.indexFile, models);
-  const pruned = await pruneOutputs(options.modelsDir, models);
+  const pruned = await pruneStale(list, models, options.modelsDir);
   const converted = outcomes.filter((o) => o.converted).length;
   const lines = [...outcomes.map((o) => o.line), ...pruned.map((name) => `${name}: pruned`)];
   const totalBytes = models.reduce((sum, m) => sum + m.bytes, 0);
