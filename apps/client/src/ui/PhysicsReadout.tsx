@@ -1,5 +1,7 @@
 import { type CSSProperties, useEffect, useState } from 'react';
 import { physicsStats, physicsTiming } from '../physics/world';
+import { drawStats } from '../scene/propCulling';
+import { formatReadout } from './readoutText';
 
 const REFRESH_MS = 500;
 
@@ -15,13 +17,12 @@ const STYLE: CSSProperties = {
 };
 
 function line(): string {
-  const { initMs, stepMeanMs, stepMaxMs } = physicsTiming();
-  const ms = (n: number): string => n.toFixed(1);
-  return `physics step ${ms(stepMeanMs)} / ${ms(stepMaxMs)} ms · init ${ms(initMs)} ms · awake ${physicsStats().awake}`;
+  const { enabled, awake } = physicsStats();
+  return formatReadout(physicsTiming(), { live: enabled, awake }, drawStats());
 }
 
 /**
- * DEV-only engine timing, fixed bottom-left. Refreshes twice a second from a timer, never per
+ * DEV-only engine timing and draw counts, fixed bottom-left. Refreshes twice a second from a timer, never per
  * frame, so React does not re-render in the render loop. It is a tool, not player UI, so it
  * uses inline styles and sits outside the type scale.
  */
