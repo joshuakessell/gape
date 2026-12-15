@@ -4,6 +4,7 @@ import type { ShaderMaterial } from 'three';
 import { stageFx } from '../game/stageFx';
 import { holeState, PLAY_BOUNDS } from '../holeState';
 import { GROUND_MARGIN } from './cameraConfig';
+import { REDUCED_MOTION } from './reducedMotion';
 import { type HoleUniforms, holeFragmentShader, holeVertexShader, makeHoleUniforms } from './holeShader';
 
 const SIZE = (Math.max(PLAY_BOUNDS.halfW, PLAY_BOUNDS.halfH) + GROUND_MARGIN) * 2;
@@ -20,7 +21,7 @@ function syncUniforms(mat: ShaderMaterial | null): void {
 
 export function Ground() {
   const matRef = useRef<ShaderMaterial>(null);
-  const initialUniforms = useMemo(makeHoleUniforms, []); // seeds the material once
+  const initialUniforms = useMemo(() => makeHoleUniforms(REDUCED_MOTION), []); // seeds the material once
   useFrame(() => syncUniforms(matRef.current));
 
   return (

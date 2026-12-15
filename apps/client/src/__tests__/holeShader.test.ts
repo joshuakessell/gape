@@ -15,10 +15,21 @@ describe('hole fragment shader', () => {
   });
 
   it('builds the rim as an inverted rising ramp', () => {
-    expect(holeFragmentShader).toContain('1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * uPulse), abs(d - r))');
+    expect(holeFragmentShader).toContain(
+      '1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * uPulse * uRimWiden), abs(d - r))',
+    );
   });
 
   it('draws the shader rim in the shared rim colour, so the lip mesh can match it', () => {
     expect(makeHoleUniforms().uRimColor.value.equals(new Color(RIM_COLOR))).toBe(true);
+  });
+
+  it('widens the rim band by default and holds it fixed under reduced motion', () => {
+    expect(makeHoleUniforms().uRimWiden.value).toBe(1);
+    expect(makeHoleUniforms(true).uRimWiden.value).toBe(0);
+  });
+
+  it('still lets the pulse brighten the rim colour under reduced motion', () => {
+    expect(holeFragmentShader).toContain('mix(uRimColor, vec3(1.0), 0.5 * uPulse)');
   });
 });

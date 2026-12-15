@@ -4,13 +4,10 @@ import type { Mesh } from 'three';
 import { decayPulse, stageFx } from '../game/stageFx';
 import { holeState } from '../holeState';
 import { RIM_COLOR } from './holeShader';
+import { REDUCED_MOTION } from './reducedMotion';
 
-// The lip scale pop is motion, so players who ask for reduced motion skip it
-// (the shader brightening stays: it is one non-repeating colour decay).
-const REDUCED_MOTION =
-  typeof window !== 'undefined' &&
-  typeof window.matchMedia === 'function' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// The lip scale pop is motion, so players who ask for reduced motion skip it (the
+// rim colour decay stays, and the ground shader's rim stops widening).
 
 /** The rim lip grows by at most this fraction at the peak of a stage-up pulse. */
 const LIP_POP = 0.12;

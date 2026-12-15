@@ -23,6 +23,7 @@ export const holeFragmentShader = /* glsl */ `
   uniform vec3 uRimColor;
   uniform vec3 uHoleColor;
   uniform float uPulse;
+  uniform float uRimWiden;
   varying vec2 vWorldXZ;
 
   float gridFactor(vec2 p) {
@@ -35,9 +36,9 @@ export const holeFragmentShader = /* glsl */ `
     float r = max(uHoleRadius, 0.0001);
     vec3 ground = mix(uGroundColor, uGroundColor + 0.06, gridFactor(vWorldXZ));
     vec3 hole = mix(vec3(0.0), uHoleColor, smoothstep(0.0, r, d));
-    // A stage-up pulse widens the rim band and brightens it toward white.
+    // A stage-up pulse brightens the rim toward white and, unless uRimWiden is 0 (reduced motion), widens its band.
     // Edges in order (edge0 < edge1): reversed edges are undefined in GLSL and differ across phone GPUs.
-    float rim = 1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * uPulse), abs(d - r));
+    float rim = 1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * uPulse * uRimWiden), abs(d - r));
     vec3 rimColor = mix(uRimColor, vec3(1.0), 0.5 * uPulse);
     vec3 col = mix(d < r ? hole : ground, rimColor, rim * 0.9);
     gl_FragColor = vec4(col, 1.0);
@@ -57,9 +58,11 @@ export interface HoleUniforms {
   uRimColor: IUniform<Color>;
   uHoleColor: IUniform<Color>;
   uPulse: IUniform<number>;
+  /** 1 lets a stage-up pulse widen the rim band; 0 keeps the band fixed (reduced motion). */
+  uRimWiden: IUniform<number>;
 }
 
-export function makeHoleUniforms(): HoleUniforms {
+export function makeHoleUniforms(reducedMotion = false): HoleUniforms {
   return {
     uHoleCenter: { value: new Vector2(0, 0) },
     uHoleRadius: { value: 1.5 },
@@ -67,5 +70,6 @@ export function makeHoleUniforms(): HoleUniforms {
     uRimColor: { value: new Color(RIM_COLOR) },
     uHoleColor: { value: new Color('#11161f') },
     uPulse: { value: 0 },
+    uRimWiden: { value: reducedMotion ? 0 : 1 },
   };
 }
