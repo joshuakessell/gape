@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Dense City
 status: executing
-stopped_at: Completed 03-01-PLAN.md
-last_updated: "2026-12-15T03:41:45.747Z"
+stopped_at: Completed 03-02-PLAN.md
+last_updated: "2026-12-15T03:47:21.613Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 03 execution started
-state_head: 10a26b342e02d4aa0ec804b8f74351bc35c51fc0
+state_head: 9613fb6b2013d32b98e43abfecdc8e90ef41d9d7
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 24
-  completed_plans: 17
+  completed_plans: 18
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 03 (Dense City) — EXECUTING
-Plan: 2 of 8
+Plan: 3 of 8
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 03 execution started
 
@@ -66,6 +66,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 02 P04 | 25min | 3 tasks | 18 files |
 | Phase 02 P05 | 15min | 2 tasks | 13 files |
 | Phase 03 P01 | 8 min | 3 tasks | 18 files |
+| Phase 03 P02 | 6 min | 2 tasks | 19 files |
 
 ## Accumulated Context
 
@@ -92,6 +93,7 @@ Recent decisions affecting current work:
 - [Phase 03]: City zones are half-open rects from one seeded stream; quadrant uses shuffled per 2x2 quadrant
 - [Phase 03]: Ground slab half extent = groundHalfExtent(PLAY_BOUNDS) (64.5 for the 118-wide city)
 - [Phase 03]: Dark rim outline #11161f in hole shader; world grid and park paths dropped
+- [Phase 03]: 03-02: hull drives gating, parts drive colliders and look; circumscribedRadius keeps footprint*SQRT2 for squares so the seeded scatter does not move; scoring depth uses the hull half diagonal
 
 ### Pending Todos
 
@@ -116,8 +118,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T03:41:45.613Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-12-15T03:47:21.489Z
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None
 
 ## Deferred Verification
