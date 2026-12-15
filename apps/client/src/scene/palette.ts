@@ -51,3 +51,10 @@ export const RIVAL_RIM_COLORS: readonly string[] = [
   '#ff5252', // red
   '#6f93ff', // periwinkle
 ];
+
+/**
+ * Brightness gain on every model's base colour map (UI-SPEC Lighting and shading): the Lambert models read
+ * darker than the primitives they replace, so the material colour is white times this, one value for the
+ * whole set. Tune it in the phone pass; never per model (a dark model gets its own texture gain in the pipeline).
+ */
+export const MODEL_ALBEDO_GAIN = 1.2;
