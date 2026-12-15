@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { holeFragmentShader } from '../scene/holeShader';
+import { Color } from 'three';
+import { RIM_COLOR, holeFragmentShader, makeHoleUniforms } from '../scene/holeShader';
 
 // Every smoothstep call in the fragment shader, as [edge0, edge1] source text.
 function smoothstepEdges(): [string, string][] {
@@ -15,5 +16,9 @@ describe('hole fragment shader', () => {
 
   it('builds the rim as an inverted rising ramp', () => {
     expect(holeFragmentShader).toContain('1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * uPulse), abs(d - r))');
+  });
+
+  it('draws the shader rim in the shared rim colour, so the lip mesh can match it', () => {
+    expect(makeHoleUniforms().uRimColor.value.equals(new Color(RIM_COLOR))).toBe(true);
   });
 });

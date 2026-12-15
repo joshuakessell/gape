@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import type { Mesh } from 'three';
 import { decayPulse, stageFx } from '../game/stageFx';
 import { holeState } from '../holeState';
+import { RIM_COLOR } from './holeShader';
 
 // The lip scale pop is motion, so players who ask for reduced motion skip it
 // (the shader brightening stays: it is one non-repeating colour decay).
@@ -14,8 +15,8 @@ const REDUCED_MOTION =
 /** The rim lip grows by at most this fraction at the peak of a stage-up pulse. */
 const LIP_POP = 0.12;
 
-// A thin torus "rim lip" that rides the hole, sitting just above the ground to
-// read as a raised edge. Scaled by the hole radius each frame.
+// A thin torus "rim lip" in the rim colour that rides the hole, sitting just above
+// the ground to read as a raised edge. Scaled by the hole radius each frame.
 export function Hole() {
   const ref = useRef<Mesh>(null);
 
@@ -32,7 +33,7 @@ export function Hole() {
   return (
     <mesh ref={ref} rotation-x={-Math.PI / 2}>
       <torusGeometry args={[1, 0.06, 12, 48]} />
-      <meshBasicMaterial color="#0a0d12" />
+      <meshBasicMaterial color={RIM_COLOR} />
     </mesh>
   );
 }

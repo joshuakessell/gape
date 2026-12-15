@@ -4,6 +4,9 @@ import { Color, type IUniform, Vector2 } from 'three';
 // interior, a bright rim ring, and a faint world-space grid. This is purely
 // visual — the real swallow math lives in @gape/shared. No CSG / boolean geo.
 
+/** The rim colour, shared by the ground shader's rim ring and the raised lip mesh. */
+export const RIM_COLOR = '#e7d9a8';
+
 export const holeVertexShader = /* glsl */ `
   varying vec2 vWorldXZ;
   void main() {
@@ -61,7 +64,7 @@ export function makeHoleUniforms(): HoleUniforms {
     uHoleCenter: { value: new Vector2(0, 0) },
     uHoleRadius: { value: 1.5 },
     uGroundColor: { value: new Color('#3a7d44') },
-    uRimColor: { value: new Color('#e7d9a8') },
+    uRimColor: { value: new Color(RIM_COLOR) },
     uHoleColor: { value: new Color('#11161f') },
     uPulse: { value: 0 },
   };
