@@ -9,7 +9,7 @@ import {
   startTier,
   stepGovernor,
   type Governor,
-} from '../scene/quality';
+} from '../scene/dprGovernor';
 
 interface Burst {
   frames: number;

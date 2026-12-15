@@ -1,6 +1,6 @@
 // The one live DPR governor and the glue around it: start ratio from the device, the transition hook
 // and the suppression rule. The pure policy lives in quality.ts.
-import { disturbGovernor, makeGovernor, parseStoredTier, recoveredStartTier, type Governor, type Sample, startTier, stepGovernor } from './quality';
+import { disturbGovernor, makeGovernor, parseStoredTier, recoveredStartTier, type Governor, type Sample, startTier, stepGovernor } from './dprGovernor';
 import type { Screen } from '../game/store';
 
 /** The two Storage methods used here, so tests can pass plain fakes. */

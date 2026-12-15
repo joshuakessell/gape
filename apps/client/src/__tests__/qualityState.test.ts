@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DPR_RECOVER_WINDOWS, parseStoredTier, type Sample } from '../scene/quality';
+import { DPR_RECOVER_WINDOWS, parseStoredTier, type Sample } from '../scene/dprGovernor';
 import {
   DPR_STORAGE_KEY,
   disturbQuality,
