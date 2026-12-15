@@ -1,5 +1,6 @@
 // What a rival can see: the best prop it could swallow right now, within its sense circle.
-// Reads only the chunks under the circle and each prop's live pose, so a shoved prop is found where it lies.
+// Reads only the chunks under the circle (each prop belongs to its seeded home chunk) and judges each prop at its live
+// pose, so a prop is found by its home chunk and measured where it lies now. A prop shoved into the circle from outside its home chunk's range is missed.
 import {
   type Chunk,
   type HoleCore,

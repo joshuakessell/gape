@@ -3,7 +3,7 @@
 // cue counters; session.ts publishes it and resets it. Kept out of session.ts for file size.
 import { type HoleSwallow, type Place, type RoundStatus, placeOf } from '@gape/shared';
 import { PLAYER_ID } from '../holeState';
-import { wasOnScreen } from '../ui/chipRegistry';
+import { resetChipState, wasOnScreen } from '../ui/chipRegistry';
 import { allHoles, rivalById } from './holes';
 
 export type { Place };
@@ -89,6 +89,7 @@ export function resetHoleEvents(): void {
   place = null;
   rivals = 0;
   lastYouAt = -Infinity;
+  resetChipState();
 }
 
 /** The name of the rival that swallowed the player this round, or null. */

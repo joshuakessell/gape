@@ -2,6 +2,7 @@
 import { act } from 'react';
 import { type Root, createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { resetHoleEvents } from '../game/holeEvents';
 import { clearRivals, makeRival, setRivals } from '../game/holes';
 import { RivalLabels } from '../ui/RivalLabels';
 import { noteOnScreen, registerChip, resetChipState, wasOnScreen } from '../ui/chipRegistry';
@@ -54,6 +55,15 @@ describe('registerChip', () => {
     expect(wasOnScreen('1')).toBe(false);
     noteOnScreen('1', true);
     registerChip('1', null);
+    expect(wasOnScreen('1')).toBe(false);
+  });
+});
+
+describe('a round reset', () => {
+  it('clears the on-screen flags, which survive re-renders now that chips keep their node', () => {
+    act(() => root.render(<RivalLabels />));
+    noteOnScreen('1', true);
+    resetHoleEvents();
     expect(wasOnScreen('1')).toBe(false);
   });
 });

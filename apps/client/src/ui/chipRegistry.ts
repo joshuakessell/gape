@@ -80,7 +80,7 @@ export function wasOnScreen(id: string): boolean {
   return seen[idIndex(id)] ?? false;
 }
 
-/** Forget every on-screen flag (a new round, or a test). */
+/** Forget every on-screen flag; a round reset calls it, since the chip nodes outlive a round. */
 export function resetChipState(): void {
   seen.fill(false);
 }

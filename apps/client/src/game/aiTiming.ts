@@ -25,7 +25,7 @@ export function readAiTiming(): { meanMs: number; maxMs: number; frames: number 
   return { meanMs: filled > 0 ? sum / filled : 0, maxMs: max, frames: total };
 }
 
-/** Forget every sample (a fresh measurement). */
+/** Test hook: forget every sample (a fresh measurement). Nothing in the game calls it. */
 export function resetAiTiming(): void {
   aiMs.fill(0);
   filled = 0;
