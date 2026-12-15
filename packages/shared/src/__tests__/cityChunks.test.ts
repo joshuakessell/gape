@@ -25,8 +25,6 @@ const def = (id: string, shape: PropDef['shape'], r: number, height: number): Pr
   height,
   points: 1,
   color: '#fff',
-  spawnCount: 0,
-  maxInstances: 0,
 });
 
 const CONTENT: CityContent = {

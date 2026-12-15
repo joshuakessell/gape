@@ -18,7 +18,7 @@ const PARAMS: CityParams = {
 };
 
 function def(over: Partial<PropDef> & Pick<PropDef, 'id' | 'shape' | 'footprintRadius' | 'height'>): PropDef {
-  return { class: 'medium', points: 1, color: '#fff', spawnCount: 0, maxInstances: 0, ...over };
+  return { class: 'medium', points: 1, color: '#fff', ...over };
 }
 
 const LAMP = def({ id: 'lamp', shape: 'cylinder', footprintRadius: 0.25, height: 3.2 });

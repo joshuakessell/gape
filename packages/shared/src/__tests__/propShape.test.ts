@@ -7,7 +7,7 @@ const S = Math.SQRT1_2;
 const AT = (x: number, y: number, z = 0) => ({ x, y, z });
 
 function def(over: Partial<PropDef>): PropDef {
-  return { id: 'x', shape: 'box', class: 'large', footprintRadius: 1, height: 1, points: 1, color: '#fff', spawnCount: 1, maxInstances: 1, ...over };
+  return { id: 'x', shape: 'box', class: 'large', footprintRadius: 1, height: 1, points: 1, color: '#fff', ...over };
 }
 
 const body: PropPart = { shape: 'box', halfX: 1.5, halfZ: 0.75, height: 0.8, offset: AT(0, -0.3), color: '#d1495b' };

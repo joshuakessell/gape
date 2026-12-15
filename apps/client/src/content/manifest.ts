@@ -10,15 +10,15 @@ const CAR_TINTS = ['#d1495b', '#3d7dca', '#f2c14e', '#e8e8e8'];
 // behind this shape.
 export const MANIFEST: ContentManifest = {
   props: [
-    { id: 'pebble', shape: 'box', class: 'small', footprintRadius: 0.35, height: 0.4, points: 1, color: '#9aa0a6', spawnCount: 100, maxInstances: 100 },
-    { id: 'cone', shape: 'cone', class: 'small', footprintRadius: 0.4, height: 1.0, points: 2, color: '#f4a259', spawnCount: 60, maxInstances: 60 },
-    { id: 'bin', shape: 'cylinder', class: 'medium', footprintRadius: 0.55, height: 1.1, points: 4, color: '#4c6e5d', spawnCount: 40, maxInstances: 40 },
-    { id: 'lamp', shape: 'cylinder', class: 'medium', footprintRadius: 0.25, height: 3.2, points: 6, color: '#cdd3df', spawnCount: 30, maxInstances: 30 },
-    { id: 'crate', shape: 'box', class: 'large', footprintRadius: 1.0, height: 1.8, points: 12, color: '#b5651d', spawnCount: 20, maxInstances: 20 },
-    { id: 'kiosk', shape: 'box', class: 'huge', footprintRadius: 1.8, height: 3.0, points: 25, color: '#6d6875', spawnCount: 10, maxInstances: 10 },
+    { id: 'pebble', shape: 'box', class: 'small', footprintRadius: 0.35, height: 0.4, points: 1, color: '#9aa0a6' },
+    { id: 'cone', shape: 'cone', class: 'small', footprintRadius: 0.4, height: 1.0, points: 2, color: '#f4a259' },
+    { id: 'bin', shape: 'cylinder', class: 'medium', footprintRadius: 0.55, height: 1.1, points: 4, color: '#4c6e5d' },
+    { id: 'lamp', shape: 'cylinder', class: 'medium', footprintRadius: 0.25, height: 3.2, points: 6, color: '#cdd3df' },
+    { id: 'crate', shape: 'box', class: 'large', footprintRadius: 1.0, height: 1.8, points: 12, color: '#b5651d' },
+    { id: 'kiosk', shape: 'box', class: 'huge', footprintRadius: 1.8, height: 3.0, points: 25, color: '#6d6875' },
     // Multi-part archetypes: the hull (shape, footprint, height) gates and scores, the parts are what you see and collide with.
     {
-      id: 'car', shape: 'box', class: 'large', footprintRadius: 1.5, halfDepth: 0.75, height: 1.4, points: 14, color: '#d1495b', spawnCount: 10, maxInstances: 10,
+      id: 'car', shape: 'box', class: 'large', footprintRadius: 1.5, halfDepth: 0.75, height: 1.4, points: 14, color: '#d1495b',
       tints: CAR_TINTS,
       parts: [
         { shape: 'box', halfX: 1.5, halfZ: 0.75, height: 0.8, offset: { x: 0, y: -0.3, z: 0 }, color: '#ffffff' },
@@ -26,7 +26,7 @@ export const MANIFEST: ContentManifest = {
       ],
     },
     {
-      id: 'tree', shape: 'cylinder', class: 'large', footprintRadius: 1.4, height: 4.0, points: 12, color: '#2f7d3b', spawnCount: 10, maxInstances: 10,
+      id: 'tree', shape: 'cylinder', class: 'large', footprintRadius: 1.4, height: 4.0, points: 12, color: '#2f7d3b',
       parts: [
         { shape: 'cylinder', halfX: 0.25, height: 1.6, offset: { x: 0, y: -1.2, z: 0 }, color: '#7a5230' },
         { shape: 'cone', halfX: 1.4, height: 2.4, offset: { x: 0, y: 0.8, z: 0 }, color: '#2f7d3b' },

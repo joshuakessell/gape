@@ -24,7 +24,7 @@ const aboutX = (deg: number): Quat => ({ x: Math.sin((deg * Math.PI) / 360), y: 
 const ABOUT_Z_90: Quat = { x: 0, y: 0, z: S, w: S };
 
 function def(over: Partial<PropDef>): PropDef {
-  return { id: 'x', shape: 'box', class: 'small', footprintRadius: 1, height: 1, points: 1, color: '#fff', spawnCount: 1, maxInstances: 1, ...over };
+  return { id: 'x', shape: 'box', class: 'small', footprintRadius: 1, height: 1, points: 1, color: '#fff', ...over };
 }
 
 const CAR: PropDef = def({
