@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Dense City
 status: verifying
-stopped_at: Completed 03-08-PLAN.md
-last_updated: "2026-12-15T04:23:20.575Z"
+stopped_at: Completed 04-01-PLAN.md
+last_updated: "2026-12-15T05:30:14.294Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 03 execution started
-state_head: 327b2581e2db038593820d5770e16b491745c1e1
+state_head: c59170a3cf02d10a28faf317161ed9409c4216b8
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 24
-  completed_plans: 24
+  total_plans: 33
+  completed_plans: 25
   percent: 20
 ---
 
@@ -73,6 +73,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 03 P06 | 6 min | 3 tasks | 13 files |
 | Phase 03 P07 | 5 min | 3 tasks | 12 files |
 | Phase 03 P08 | 4 min | 3 tasks | 10 files |
+| Phase 4 P01 | 10min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -109,6 +110,8 @@ Recent decisions affecting current work:
 - [Phase 03]: 03-07: per-frame physics loops skip sleeping rest props clear of the hole (isIdleFar, opening radius + 0.5); Play Again resets only touched bodies
 - [Phase 03]: Chunk culling boxes are tight (member hull union plus 0.5 slack, capped at the rect padded by CHUNK_PAD) because the padded rectangle measured 23 visible chunks at Pothole against the bound of 16
 - [Phase 03]: Camera pulled back 3x along the iso direction with near 1 and far 300; depth range proven analytically for every stage and phone aspect
+- [Phase 4]: HOLE_SWALLOW_BONUS is 10; hole swallows resolve smallest victim first into smallest strictly larger containing hole
+- [Phase 4]: MAX_RIVALS 7, MAX_HOLES 8, rival speed clamped 0.1..1.25 of player speed
 
 ### Pending Todos
 
@@ -133,8 +136,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T04:23:20.453Z
-Stopped at: Completed 03-08-PLAN.md
+Last session: 2026-12-15T05:30:14.136Z
+Stopped at: Completed 04-01-PLAN.md
 Resume file: None
 
 ## Deferred Verification
