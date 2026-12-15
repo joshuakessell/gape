@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Physical Swallowing & Size Stages
 status: executing
-stopped_at: Phase 02 UI-SPEC approved
-last_updated: "2026-12-15T01:42:29.275Z"
+stopped_at: Completed 02-06-PLAN.md
+last_updated: "2026-12-15T01:45:48.592Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 02 execution started
-state_head: aae263cdf6848df0cb83034c337d263805c27bee
+state_head: 8733fbdfce2529558d91b3d22e26a2ed665cd6d2
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 10
+  completed_plans: 11
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 02 (Physical Swallowing & Size Stages) — EXECUTING
-Plan: 2 of 7
+Plan: 3 of 7
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 02 execution started
 
@@ -59,6 +59,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 02 P01 | 8min | 2 tasks | 26 files |
+| Phase 02 P06 | 12min | 2 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -73,6 +74,7 @@ Recent decisions affecting current work:
 - [Project]: Stay on the web stack (R3F); park the `phase-2` branch and build the demo client-side on main
 - [Phase 02]: Cone lowest point uses exact apex-or-base-rim form; syncPoses writes a body once more as it falls asleep
 - [Phase 02]: Rapier engine (@dimforge/rapier3d-compat 0.21.0) installed after automated npm view evidence gate; loaded only by dynamic import in its own chunk
+- [Phase 02]: 02-06: rim ring moves by interpolation across substeps and teleports only on jumps over RING_TELEPORT (2); reset reuses every body (no re-creation)
 
 ### Pending Todos
 
@@ -97,6 +99,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T01:42:29.194Z
-Stopped at: Phase 02 UI-SPEC approved
-Resume file: .planning/phases/02-physical-swallowing-size-stages/02-UI-SPEC.md
+Last session: 2026-12-15T01:45:48.521Z
+Stopped at: Completed 02-06-PLAN.md
+Resume file: None
