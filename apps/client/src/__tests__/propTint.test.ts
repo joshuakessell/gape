@@ -25,8 +25,13 @@ describe('tintFor', () => {
 });
 
 describe('the city variants', () => {
-  it('keeps every variant inside its archetype tint count', () => {
-    for (const p of CITY.props) expect(p.variant).toBeLessThan(Math.max(1, defOf(p.defId).tints?.length ?? 0));
+  it('keeps every variant inside its archetype variant count and tints it by variant mod tints', () => {
+    for (const p of CITY.props) {
+      const def = defOf(p.defId);
+      expect(p.variant).toBeLessThan(def.variants ?? 1);
+      const tints = def.tints;
+      if (tints) expect(tintFor(def, p.variant)).toBe(tints[p.variant % tints.length]);
+    }
   });
 
   it('gives the buildings at least two different variants', () => {

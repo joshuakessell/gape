@@ -1,4 +1,4 @@
-import { type FitMode, isFitMode } from '@gape/shared';
+import { type FitMode, type PropDef, isFitMode } from '@gape/shared';
 import modelIndex from './modelIndex.json';
 
 // The client's view of the generated model index (tools/asset-pipeline writes it, never edited by hand).
@@ -153,4 +153,23 @@ export function modelsFor(archetypeId: string): readonly ModelEntry[] {
 /** The model's URL under the app base; the file name was validated at load, so nothing else is joined in. */
 export function modelUrl(entry: ModelEntry): string {
   return `${import.meta.env.BASE_URL}models/${entry.file}`;
+}
+
+/** How many tints an archetype's variant cycles through (at least 1, so an untinted archetype has one). */
+function tintSpan(def: PropDef): number {
+  return Math.max(1, def.tints?.length ?? 0);
+}
+
+/**
+ * How many seeded variants an archetype draws from: its tints times its models, so one draw picks both
+ * (tint = variant mod tints, model = floor(variant / tints) mod models). An archetype with neither has 1.
+ */
+export function variantCount(def: PropDef): number {
+  return tintSpan(def) * Math.max(1, modelsFor(def.id).length);
+}
+
+/** Which of an archetype's models (index into `modelsFor`) a prop with this variant shows; 0 when it has none. */
+export function modelIndexFor(def: PropDef, variant: number): number {
+  const models = modelsFor(def.id).length;
+  return models === 0 ? 0 : Math.floor(variant / tintSpan(def)) % models;
 }
