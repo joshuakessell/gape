@@ -3,6 +3,7 @@ import { type HoleSwallow, applyEaten, resolveHoleSwallows } from '@gape/shared'
 import { PLAYER_ID } from '../holeState';
 import { disableHoleRing } from '../physics/rings';
 import { SWALLOWED_BUZZ_MS, SWALLOW_BUZZ_MS, buzz } from './haptics';
+import { noteHoleEvents } from './holeEvents';
 import { allHoles, bumpRoster, holeById, rivalById, rivals } from './holes';
 import { transferPitProps } from './propsRuntime';
 import { endBySwallow } from './session';
@@ -33,10 +34,14 @@ function buzzIfPlayerAte(events: readonly HoleSwallow[]): void {
   if (events.some((e) => e.killer === PLAYER_ID)) buzz(SWALLOW_BUZZ_MS);
 }
 
-/** Resolve and apply this frame's hole-vs-hole swallows; call after props are scored, before benchmarks. */
-export function applyHoleSwallows(): void {
-  if (rivals.length === 0) return; // a lone player has nobody to eat or be eaten by
+/**
+ * Resolve and apply this frame's hole-vs-hole swallows; call after props are scored, before benchmarks.
+ * Returns whether the frame produced a HUD event (see noteHoleEvents).
+ */
+export function applyHoleSwallows(): boolean {
+  if (rivals.length === 0) return false; // a lone player has nobody to eat or be eaten by
   const events = resolveHoleSwallows(allHoles());
   for (const e of events) applyOne(e);
   if (!endIfPlayerEaten(events)) buzzIfPlayerAte(events);
+  return noteHoleEvents(events);
 }

@@ -16,7 +16,8 @@ import { holeById, holeViews } from './holes';
 import { applyHoleSwallows } from './holeSwallow';
 import { allPropsGone } from './propsRuntime';
 import { stepRivals } from './rivalSystem';
-import { noteExtension, noteStageUp, publishHud, round } from './session';
+import { notePlaceIfEnded } from './holeEvents';
+import { noteExtension, noteHoleCue, noteStageUp, publishHud, round } from './session';
 
 // The drawn and physical opening glides to its stage's radius; a new object only when it moved.
 function easeHoleRadius(dt: number): void {
@@ -43,7 +44,7 @@ function applyBenchmarks(): void {
   if (allPropsGone()) round.state = endRound(round.state, 'cleared');
 }
 
-/** The one simulation step per frame: move, rivals, physics, grow, benchmarks, tick, publish. Runs only mid-round. */
+/** The one simulation step per frame: move, rivals, physics, grow, hole swallows, benchmarks, tick, place, publish. Runs only mid-round. */
 export function stepGame(rawDt: number): void {
   if (round.state.status !== 'running') return;
   const dt = clampDt(rawDt, MAX_DT);
@@ -52,9 +53,11 @@ export function stepGame(rawDt: number): void {
   stepRivals(dt);
   easeHoleRadius(dt);
   applyPoints(stepPhysics(holeViews(dt)));
-  applyHoleSwallows();
+  const swallowed = applyHoleSwallows();
   applyBenchmarks();
+  if (swallowed) noteHoleCue();
   noteStageUp(holeState.growth.tier);
   round.state = tickRound(round.state, dt);
+  notePlaceIfEnded(round.state.status);
   publishHud();
 }

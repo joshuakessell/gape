@@ -3,6 +3,7 @@
 // the snapshot object only changes (and listeners only fire) when some field
 // actually differs, so the per-frame game loop never forces React re-renders.
 import type { RoundEndReason } from '@gape/shared';
+import type { HoleEvent, Place } from './holeEvents';
 
 type Listener = () => void;
 
@@ -15,8 +16,8 @@ export type PhysicsStatus = 'idle' | 'loading' | 'ready' | 'error';
 /** Which overlay is showing; always derived from the round status. */
 export type Screen = 'title' | 'playing' | 'paused' | 'results';
 
-/** The last HUD cue that fired: a benchmark goal or a stage-up. */
-export type Cue = 'goal' | 'stage';
+/** The last HUD cue that fired: a benchmark goal, a hole swallow or a stage-up (priority: stage, hole, goal). */
+export type Cue = 'goal' | 'hole' | 'stage';
 
 export interface HudSnapshot {
   screen: Screen;
@@ -38,6 +39,14 @@ export interface HudSnapshot {
   playPending: boolean;
   /** Name of the rival that swallowed the player this round, or null. */
   swallowedBy: string | null;
+  /** Counts frames with a swallow event this round; keys the toast. */
+  eventSeq: number;
+  /** The latest swallow event, or null before any. */
+  holeEvent: HoleEvent | null;
+  /** The player's final place once the round has ended with rivals in it. */
+  place: Readonly<Place> | null;
+  /** How many rivals started this round. */
+  rivalCount: number;
 }
 
 export const INITIAL_HUD: HudSnapshot = {
@@ -57,6 +66,10 @@ export const INITIAL_HUD: HudSnapshot = {
   physics: 'idle',
   playPending: false,
   swallowedBy: null,
+  eventSeq: 0,
+  holeEvent: null,
+  place: null,
+  rivalCount: 0,
 };
 
 let snapshot: HudSnapshot = INITIAL_HUD;

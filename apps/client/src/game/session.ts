@@ -17,7 +17,17 @@ import {
 import { holeState, resetHole } from '../holeState';
 import { resetPhysics } from '../physics/world';
 import { STAGE_UP_BUZZ_MS, buzz } from './haptics';
-import { noteSwallowedBy, resetHoleEvents, swallowedBy } from './holeEvents';
+import {
+  eventSeq,
+  finalPlace,
+  lastHoleEvent,
+  noteRivalCount,
+  noteSwallowedBy,
+  resetHoleEvents,
+  rivalCount,
+  swallowedBy,
+} from './holeEvents';
+import { rivals } from './holes';
 import { resetProps } from './propsRuntime';
 import { startRivals, stopRivals } from './rivalSystem';
 import { currentRivalConfig } from './rivalTuning';
@@ -51,6 +61,11 @@ export function noteExtension(count: number): void {
   lastCue = 'goal';
 }
 
+/** A swallow frame outranks a goal reached on the same frame; noteStageUp, called after, outranks both. */
+export function noteHoleCue(): void {
+  lastCue = 'hole';
+}
+
 /** One cue per stage increase, however many thresholds one frame crossed. */
 export function noteStageUp(tier: number): void {
   if (tier <= announcedTier) return;
@@ -79,6 +94,17 @@ function screenFor(status: RoundStatus): Screen {
   return SCREENS[status];
 }
 
+// The hole-vs-hole part of the snapshot: who ate the player, the latest event, the place, the rival count.
+function holeFields() {
+  return {
+    swallowedBy: swallowedBy(),
+    eventSeq: eventSeq(),
+    holeEvent: lastHoleEvent(),
+    place: finalPlace(),
+    rivalCount: rivalCount(),
+  };
+}
+
 /** Push the current round and growth numbers to the HUD store. */
 export function publishHud(): void {
   setHud({
@@ -97,7 +123,7 @@ export function publishHud(): void {
     pauseReason,
     physics: physicsStatus,
     playPending,
-    swallowedBy: swallowedBy(),
+    ...holeFields(),
   });
 }
 
@@ -138,6 +164,7 @@ export function startRound(): void {
   if (status !== 'ready' && status !== 'ended') return;
   resetGame();
   startRivals(currentRivalConfig());
+  noteRivalCount(rivals.length);
   round.state = beginRound(round.state);
   publishHud();
 }
