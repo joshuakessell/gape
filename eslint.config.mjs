@@ -24,6 +24,10 @@ export default tseslint.config(
       '**/node_modules/**',
       '**/coverage/**',
       '**/.turbo/**',
+      // Playwright output and the E2E-only client build (packages/e2e).
+      '**/.build/**',
+      '**/test-results/**',
+      '**/playwright-report/**',
       '**/*.config.*',
       '**/*.d.ts',
       // GSD tooling is tracked in git but is not project source.
