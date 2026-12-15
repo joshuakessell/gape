@@ -98,7 +98,34 @@ describe('checkOutputs', () => {
       `${m.id}: luma 0.25 is outside 0.3 to 0.85 (add a lumaException to the row)`,
     ]);
     m.lumaException = 'too dark by design';
+    m.gain = 1.6;
     expect(checkOutputs({ list: c.list, index: c.index, modelsDir: c.dir, limits })).toEqual([]);
+  });
+
+  it('rejects a luma exception on a texture that is dark below the gain cap', () => {
+    const c = copyThree();
+    const m = c.index.models[1]!;
+    Object.assign(m, { luma: 0.298, gain: 1.2, lumaException: 'luma 0.298 at the 1.6 gain cap' });
+    const problems = checkOutputs({ list: c.list, index: c.index, modelsDir: c.dir });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(new RegExp(`^${m.id}: lumaException .* did not converge`));
+  });
+
+  it('names an entry whose row was edited after the last convert', () => {
+    const c = copyThree();
+    const row = c.list.assets[1]!;
+    row.yaw = row.yaw === 90 ? 180 : 90;
+    expect(checkOutputs({ list: c.list, index: c.index, modelsDir: c.dir })).toEqual([
+      `${row.id}: row changed since the last convert (run convert)`,
+    ]);
+  });
+
+  it('says so when the models directory does not exist instead of throwing', () => {
+    const c = copyThree();
+    const missing = join(c.dir, 'nowhere');
+    const problems = checkOutputs({ list: c.list, index: c.index, modelsDir: missing });
+    expect(problems[0]).toBe(`models directory ${missing} does not exist`);
+    expect(problems.some((p) => p.endsWith('is missing'))).toBe(true);
   });
 });
 

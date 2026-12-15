@@ -3,12 +3,13 @@ import type { AssetList } from './assetList.js';
 import {
   CLASS_BUDGETS,
   MEAN_BYTES_MAX,
+  TEXTURE_GAIN_MAX,
   type ClassName,
   TEXTURE_LUMA_MAX,
   TEXTURE_LUMA_MIN,
   TOTAL_BYTES_MAX,
 } from './budgets.js';
-import { type ModelEntry, type ModelIndex, OUTPUT_NAME, sha256 } from './outputs.js';
+import { type ModelEntry, type ModelIndex, OUTPUT_NAME, rowSha, sha256 } from './outputs.js';
 import { insideDir } from './paths.js';
 
 export interface CheckLimits {
@@ -41,6 +42,15 @@ function checkSets(list: AssetList, entries: readonly ModelEntry[]): string[] {
   ];
 }
 
+/** An entry whose row was edited after the last convert still serves the old settings. */
+function checkStale(list: AssetList, entries: readonly ModelEntry[]): string[] {
+  const rows = new Map(list.assets.map((r) => [r.id, r]));
+  return entries.flatMap((e) => {
+    const row = rows.get(e.id);
+    return row && rowSha(row) !== e.rowSha ? [`${e.id}: row changed since the last convert (run convert)`] : [];
+  });
+}
+
 function checkFile(entry: ModelEntry, modelsDir: string): string[] {
   if (!OUTPUT_NAME.test(entry.file)) return [`${entry.id}: file name "${entry.file}" is not <id>.<sha8>.glb`];
   const path = insideDir(modelsDir, entry.file);
@@ -62,11 +72,19 @@ function checkBudgets(entry: ModelEntry, limits: CheckLimits): string[] {
   if (outside && entry.lumaException === null) {
     problems.push(`${entry.id}: luma ${entry.luma} is outside ${limits.lumaMin} to ${limits.lumaMax} (add a lumaException to the row)`);
   }
+  problems.push(...checkLumaException(entry));
   return problems;
+}
+
+/** A luma exception must be earned: the gain really sits at its cap. */
+function checkLumaException(entry: ModelEntry): string[] {
+  if (entry.lumaException === null || entry.luma >= TEXTURE_LUMA_MIN || entry.gain >= TEXTURE_GAIN_MAX - 0.01) return [];
+  return [`${entry.id}: lumaException on a texture that is dark at gain ${entry.gain}, below the ${TEXTURE_GAIN_MAX} cap (the brightening did not converge)`];
 }
 
 function checkOrphans(entries: readonly ModelEntry[], modelsDir: string): string[] {
   const referenced = new Set(entries.map((e) => e.file));
+  if (!existsSync(modelsDir)) return [];
   return readdirSync(modelsDir)
     .filter((name) => OUTPUT_NAME.test(name) && !referenced.has(name))
     .map((name) => `${name}: orphan file, no index entry references it`);
@@ -86,8 +104,11 @@ function checkTotals(entries: readonly ModelEntry[], limits: CheckLimits): strin
 export function checkOutputs(input: CheckInput): string[] {
   const limits = { ...DEFAULT_LIMITS, ...input.limits };
   const entries = input.index.models;
+  const missing = existsSync(input.modelsDir) ? [] : [`models directory ${input.modelsDir} does not exist`];
   return [
+    ...missing,
     ...checkSets(input.list, entries),
+    ...checkStale(input.list, entries),
     ...entries.flatMap((e) => [...checkFile(e, input.modelsDir), ...checkBudgets(e, limits)]),
     ...checkOrphans(entries, input.modelsDir),
     ...checkTotals(entries, limits),
