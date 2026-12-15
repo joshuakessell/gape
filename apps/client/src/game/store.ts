@@ -36,6 +36,8 @@ export interface HudSnapshot {
   physics: PhysicsStatus;
   /** A Play tap is waiting for the engine; the round starts by itself when it is ready. */
   playPending: boolean;
+  /** Name of the rival that swallowed the player this round, or null. */
+  swallowedBy: string | null;
 }
 
 export const INITIAL_HUD: HudSnapshot = {
@@ -54,6 +56,7 @@ export const INITIAL_HUD: HudSnapshot = {
   pauseReason: null,
   physics: 'idle',
   playPending: false,
+  swallowedBy: null,
 };
 
 let snapshot: HudSnapshot = INITIAL_HUD;

@@ -39,13 +39,23 @@ export function stageUpText(tier: number): string {
   return `Stage up! ${stageName(tier)}`;
 }
 
+/** Results heading when a rival swallowed the player, e.g. "Swallowed by Rusty!". */
+export function swallowedByHeading(name: string): string {
+  return `Swallowed by ${name}!`;
+}
+
+// True when the round ended by a rival swallowing the player and the swallower's name is known.
+function swallowedEnd(hud: HudSnapshot): boolean {
+  return hud.endReason === 'swallowed' && !!hud.swallowedBy;
+}
+
 /**
  * Polite live-region text: stage-ups, goals and the round ending, never the ticking
  * timer. Cues are events: the session clears the last cue on resume, so a resume
  * never speaks an old one.
  */
 export function liveMessage(hud: HudSnapshot): string {
-  if (hud.screen === 'results') return 'Round over';
+  if (hud.screen === 'results') return swallowedEnd(hud) ? `${swallowedByHeading(hud.swallowedBy!)} Round over` : 'Round over';
   if (hud.screen !== 'playing') return '';
   if (hud.lastCue === 'stage' && hud.stageSeq > 0) return stageUpText(hud.tier);
   if (hud.lastCue === 'goal' && hud.extensionSeq > 0) {
@@ -72,6 +82,7 @@ export function stageLabel(tier: number): string {
 }
 
 export function resultsHeading(hud: HudSnapshot): string {
+  if (swallowedEnd(hud)) return swallowedByHeading(hud.swallowedBy!);
   if (hud.score === 0) return 'Nothing swallowed!';
   return hud.endReason === 'cleared' ? 'City cleared!' : "Time's up!";
 }

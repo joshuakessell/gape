@@ -13,6 +13,7 @@ import { MAX_DT, PLAY_BOUNDS, holeState, speedForRadius } from '../holeState';
 import { readMoveInput } from '../input/useHoleControls';
 import { stepPhysics } from '../physics/world';
 import { holeById, holeViews } from './holes';
+import { applyHoleSwallows } from './holeSwallow';
 import { allPropsGone } from './propsRuntime';
 import { stepRivals } from './rivalSystem';
 import { noteExtension, noteStageUp, publishHud, round } from './session';
@@ -51,6 +52,7 @@ export function stepGame(rawDt: number): void {
   stepRivals(dt);
   easeHoleRadius(dt);
   applyPoints(stepPhysics(holeViews(dt)));
+  applyHoleSwallows();
   applyBenchmarks();
   noteStageUp(holeState.growth.tier);
   round.state = tickRound(round.state, dt);

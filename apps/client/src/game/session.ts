@@ -7,6 +7,7 @@ import {
   beginRound,
   benchmarkAt,
   elapsedSecondsOf,
+  endRound,
   initialRound,
   pauseRound,
   previousBenchmark,
@@ -16,6 +17,7 @@ import {
 import { holeState, resetHole } from '../holeState';
 import { resetPhysics } from '../physics/world';
 import { STAGE_UP_BUZZ_MS, buzz } from './haptics';
+import { noteSwallowedBy, resetHoleEvents, swallowedBy } from './holeEvents';
 import { resetProps } from './propsRuntime';
 import { startRivals, stopRivals } from './rivalSystem';
 import { currentRivalConfig } from './rivalTuning';
@@ -59,6 +61,13 @@ export function noteStageUp(tier: number): void {
   buzz(STAGE_UP_BUZZ_MS);
 }
 
+/** The player was swallowed by this rival: the round ends now, with the swallower's name for Results. */
+export function endBySwallow(name: string): void {
+  if (round.state.status !== 'running') return;
+  noteSwallowedBy(name);
+  round.state = endRound(round.state, 'swallowed');
+}
+
 const SCREENS: Record<RoundStatus, Screen> = {
   ready: 'title',
   running: 'playing',
@@ -88,6 +97,7 @@ export function publishHud(): void {
     pauseReason,
     physics: physicsStatus,
     playPending,
+    swallowedBy: swallowedBy(),
   });
 }
 
@@ -105,6 +115,7 @@ export function isPlayPending(): boolean {
 
 /** The single reset list: everything a new round starts from. */
 export function resetGame(): void {
+  resetHoleEvents();
   stopRivals(); // before the physics reset, which then leaves only the player's ring on
   resetHole();
   resetProps();

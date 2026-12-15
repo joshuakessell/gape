@@ -15,6 +15,7 @@ import {
   stageLabel,
   stageName,
   stageUpText,
+  swallowedByHeading,
 } from '../ui/format';
 
 describe('formatClock', () => {
@@ -63,6 +64,16 @@ describe('liveMessage', () => {
 
 describe('results copy', () => {
   const ended = { ...INITIAL_HUD, screen: 'results' as const, endReason: 'timeout' as const };
+
+  it('names the swallower first, whatever the score', () => {
+    const eaten = { ...ended, endReason: 'swallowed' as const, swallowedBy: 'Rusty' };
+    expect(swallowedByHeading('Gobbler')).toBe('Swallowed by Gobbler!');
+    expect(resultsHeading(eaten)).toBe('Swallowed by Rusty!');
+    expect(resultsHeading({ ...eaten, score: 42 })).toBe('Swallowed by Rusty!');
+    expect(liveMessage(eaten)).toBe('Swallowed by Rusty! Round over');
+    expect(liveMessage(ended)).toBe('Round over');
+    expect(resultsHeading({ ...ended, score: 42 })).toBe("Time's up!");
+  });
 
   it('says how many points short, singular for one', () => {
     expect(pointsShortLine(50, 51)).toBe('You were 1 point short of 51.');
