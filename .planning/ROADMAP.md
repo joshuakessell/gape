@@ -78,11 +78,11 @@ Plans:
   3. The hole advances through distinct size stages as it scores, each prop belongs to a size class, and the hole only swallows classes its current stage allows.
   4. A prop that is too big for the current stage visibly resists (wobbles or blocks) instead of falling in, and the same prop can be swallowed after the hole reaches the right stage.
   5. Reaching a new stage gives clear, noticeable feedback (a visual cue plus the stage change in the HUD).
-**Plans**: 7 plans
+**Plans**: 1/7 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 02-01-PLAN.md — Physics tracer: Rapier rigid-body props drawn from body poses, fall-in scoring through the opening, lazy engine load, a city that sleeps until touched
+- [x] 02-01-PLAN.md — Physics tracer: Rapier rigid-body props drawn from body poses, fall-in scoring through the opening, lazy engine load, a city that sleeps until touched
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 02-06-PLAN.md — Rim and reset: wider props catch on the kinematic rim ring, and Play Again puts every body back exactly
@@ -143,7 +143,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
-| 2. Physical Swallowing & Size Stages | 0/0 | Not started | - |
+| 2. Physical Swallowing & Size Stages | 1/7 | In Progress | - |
 | 3. Dense City | 0/0 | Not started | - |
 | 4. Rival Holes | 0/0 | Not started | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |

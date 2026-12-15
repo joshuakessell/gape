@@ -30,8 +30,8 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 
 ### Physics
 
-- [ ] **PHY-01**: Props are rigid bodies that rest, tip and tumble realistically
-- [ ] **PHY-02**: Props over the hole's opening fall into it under physics; props larger than the opening catch on the rim
+- [x] **PHY-01**: Props are rigid bodies that rest, tip and tumble realistically
+- [x] **PHY-02**: Props over the hole's opening fall into it under physics; props larger than the opening catch on the rim
 - [ ] **PHY-03**: Physics stays smooth on a mid-range phone with the full city loaded (sleeping/culling for distant bodies)
 
 ### City & Content
@@ -109,8 +109,8 @@ Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the a
 | UI-04 | Phase 1 | Complete |
 | MOB-01 | Phase 1 | Complete |
 | MOB-02 | Phase 1 | Complete |
-| PHY-01 | Phase 2 | Pending |
-| PHY-02 | Phase 2 | Pending |
+| PHY-01 | Phase 2 | Complete |
+| PHY-02 | Phase 2 | Complete |
 | GRW-01 | Phase 2 | Pending |
 | GRW-02 | Phase 2 | Pending |
 | GRW-03 | Phase 2 | Pending |

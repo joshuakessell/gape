@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Physical Swallowing & Size Stages
 status: executing
-stopped_at: Phase 1 complete, ready to plan Phase 2
-last_updated: "2026-12-15T01:30:07.460Z"
+stopped_at: Completed 02-01-PLAN.md
+last_updated: "2026-12-15T01:37:01.252Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 02 execution started
-state_head: bf30f586687318bc77d5bf6c62a209a5984e6fb5
+state_head: b394f57d6d071297012d6b8e4dca34e2155c1077
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 9
+  completed_plans: 10
   percent: 20
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 02 (Physical Swallowing & Size Stages) — EXECUTING
-Plan: 1 of 7
-Status: Executing Phase 02
+Plan: 2 of 7
+Status: Ready to execute
 Last activity: 2026-12-15 — Phase 02 execution started
 
 Progress: [██░░░░░░░░] 20%
@@ -54,6 +54,11 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 - Trend: n/a
 
 *Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 02 P01 | 8min | 2 tasks | 26 files |
 
 ## Accumulated Context
 
@@ -66,6 +71,8 @@ Recent decisions affecting current work:
 - [Roadmap]: Reset and a single hole-size source come first (Phase 1) because restart, stages and rivals all depend on them
 - [Roadmap]: Physics before size-gated rim behaviour, so both sit in Phase 2 in that order
 - [Project]: Stay on the web stack (R3F); park the `phase-2` branch and build the demo client-side on main
+- [Phase 02]: Cone lowest point uses exact apex-or-base-rim form; syncPoses writes a body once more as it falls asleep
+- [Phase 02]: Rapier engine (@dimforge/rapier3d-compat 0.21.0) installed after automated npm view evidence gate; loaded only by dynamic import in its own chunk
 
 ### Pending Todos
 
@@ -90,6 +97,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-06T11:31:47.765Z
-Stopped at: Phase 1 complete, ready to plan Phase 2
-Resume file: .planning/phases/01-playable-round-loop/01-UI-SPEC.md
+Last session: 2026-12-15T01:37:01.175Z
+Stopped at: Completed 02-01-PLAN.md
+Resume file: None
