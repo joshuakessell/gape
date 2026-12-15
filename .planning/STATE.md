@@ -115,3 +115,9 @@ Items acknowledged and deferred at milestone close, most recent first:
 Last session: 2026-12-15T02:06:29.319Z
 Stopped at: Completed 02-05-PLAN.md
 Resume file: None
+
+## Deferred Verification
+
+| Phase | State | Resume |
+|-------|-------|--------|
+| 02 | verification_deferred_human | /gsd-verify-work 02 (phone checks batched for the end of the autopilot run) |
