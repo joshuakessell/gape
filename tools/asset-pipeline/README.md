@@ -33,6 +33,13 @@ Across the whole set: at most 8 MB in total and a mean under 100 KB per model. A
 ceiling) and `tex` (128, 256 or 512). Textures must have a mean brightness (luma) from 0.30 to 0.85 unless the
 row carries a `lumaException`.
 
+Brightening only scales the channels up (it never changes hue or desaturates), repeating until the encoded
+texture reaches the floor or the 1.6 gain cap. If a texture is too loud for its prop, set the row's
+`saturation` (the loudest red, blue and pink props use 0.6 to 0.9; the fire hydrant and traffic cone keep
+the default). The six car textures are beige and grey in the raw models (saturation 0.04 to 0.06, gain 1), so
+the cars read as one family because the source says so, not because of the pipeline; give a car row a
+different source or tint it in the game if more variety is wanted.
+
 ## Prerequisites
 
 - Node 22 and `pnpm install` from the repo root.
