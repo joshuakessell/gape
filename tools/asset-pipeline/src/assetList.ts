@@ -1,0 +1,110 @@
+import { readFile } from 'node:fs/promises';
+import { CLASS_NAMES, type ClassName, YAWS } from './budgets.js';
+
+export interface AssetRow {
+  id: string;
+  src: string;
+  archetype: string;
+  class: ClassName;
+  yaw: number;
+  tris?: number;
+  tex?: number;
+  fit?: 'contain' | 'height';
+  anchor?: 'bbox' | 'base';
+  alsoFor?: string[];
+  doubleSided?: boolean;
+  lumaException?: string;
+}
+
+export interface AssetList {
+  version: 1;
+  assets: AssetRow[];
+}
+
+/** Every problem found in the list, reported together. */
+export class AssetListError extends Error {
+  readonly problems: readonly string[];
+
+  constructor(problems: readonly string[]) {
+    super(`asset list is invalid:\n${problems.map((p) => `  - ${p}`).join('\n')}`);
+    this.name = 'AssetListError';
+    this.problems = problems;
+  }
+}
+
+type Raw = Record<string, unknown>;
+/** Returns a problem message ("<field>: ...") or nothing. */
+type Check = (row: Raw) => string | undefined;
+
+const ID_PATTERN = /^[a-z0-9-]+$/;
+
+const isString = (v: unknown): v is string => typeof v === 'string';
+
+function checkId(row: Raw): string | undefined {
+  const ok = isString(row.id) && ID_PATTERN.test(row.id);
+  return ok ? undefined : 'id: must match ^[a-z0-9-]+$';
+}
+
+function checkSrc(row: Raw): string | undefined {
+  const src = row.src;
+  const plain = isString(src) && src.endsWith('.glb') && !/[\\/]/.test(src) && !src.includes('..');
+  return plain ? undefined : 'src: must be a plain .glb file name (no slash, backslash or "..")';
+}
+
+function checkArchetype(row: Raw): string | undefined {
+  const ok = isString(row.archetype) && ID_PATTERN.test(row.archetype);
+  return ok ? undefined : 'archetype: must be a non-empty id (^[a-z0-9-]+$)';
+}
+
+function checkClass(row: Raw): string | undefined {
+  const ok = isString(row.class) && (CLASS_NAMES as string[]).includes(row.class);
+  return ok ? undefined : `class: must be one of ${CLASS_NAMES.join(', ')}`;
+}
+
+function checkYaw(row: Raw): string | undefined {
+  const ok = typeof row.yaw === 'number' && YAWS.includes(row.yaw);
+  return ok ? undefined : `yaw: must be one of ${YAWS.join(', ')}`;
+}
+
+const CHECKS: readonly Check[] = [checkId, checkSrc, checkArchetype, checkClass, checkYaw];
+
+function rowLabel(row: unknown, index: number): string {
+  const id = (row as Raw | null)?.id;
+  return isString(id) && id !== '' ? `row "${id}"` : `row #${index + 1}`;
+}
+
+function checkRow(row: unknown, index: number): string[] {
+  const label = rowLabel(row, index);
+  if (typeof row !== 'object' || row === null || Array.isArray(row)) return [`${label}: must be an object`];
+  return CHECKS.map((check) => check(row as Raw))
+    .filter((msg): msg is string => msg !== undefined)
+    .map((msg) => `${label} ${msg}`);
+}
+
+function checkShape(raw: unknown): string[] {
+  if (typeof raw !== 'object' || raw === null) return ['list: must be an object'];
+  const list = raw as Raw;
+  const problems: string[] = [];
+  if (list.version !== 1) problems.push('list version: must be 1');
+  if (!Array.isArray(list.assets)) problems.push('list assets: must be an array');
+  return problems;
+}
+
+/** Validate the list shape and every row; throws one AssetListError naming each bad row and field. */
+export function validateAssetList(raw: unknown): AssetList {
+  const problems = checkShape(raw);
+  const assets = (raw as Raw | null)?.assets;
+  if (Array.isArray(assets)) problems.push(...assets.flatMap(checkRow));
+  if (problems.length > 0) throw new AssetListError(problems);
+  return raw as AssetList;
+}
+
+export async function readAssetList(file: string): Promise<AssetList> {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(await readFile(file, 'utf8'));
+  } catch (err) {
+    throw new AssetListError([`${file}: ${(err as Error).message}`]);
+  }
+  return validateAssetList(raw);
+}

@@ -43,6 +43,11 @@ export default tseslint.config(
     files: ['apps/**/src/**/*.{ts,tsx}'],
     rules: softGates,
   },
+  // Asset pipeline tooling — same gates as the game source (warnings).
+  {
+    files: ['tools/**/src/**/*.ts'],
+    rules: softGates,
+  },
   // Tests — length gates relaxed.
   {
     files: ['**/__tests__/**', '**/*.test.ts'],

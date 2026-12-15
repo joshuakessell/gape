@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "assets": [
+    { "id": "traffic-cone", "src": "traffic-cone.glb", "archetype": "cone", "class": "small", "yaw": 0 }
+  ]
+}
