@@ -1,7 +1,9 @@
 import { type CSSProperties, useEffect, useState } from 'react';
 import { readAiTiming } from '../game/aiTiming';
+import { modelCounts } from '../models/store';
 import { physicsStats, physicsTiming } from '../physics/world';
 import { drawStats } from '../scene/propCulling';
+import { currentDpr } from '../scene/qualityState';
 import { formatReadout } from './readoutText';
 
 const REFRESH_MS = 500;
@@ -19,7 +21,9 @@ const STYLE: CSSProperties = {
 
 function line(): string {
   const { enabled, awake } = physicsStats();
-  return formatReadout({ ...physicsTiming(), aiMeanMs: readAiTiming().meanMs }, { live: enabled, awake }, drawStats());
+  const { ready, total } = modelCounts();
+  const draw = { ...drawStats(), models: { ready, total }, dpr: currentDpr() };
+  return formatReadout({ ...physicsTiming(), aiMeanMs: readAiTiming().meanMs }, { live: enabled, awake }, draw);
 }
 
 /**
