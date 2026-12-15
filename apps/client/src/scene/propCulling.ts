@@ -5,21 +5,25 @@ import { MANIFEST } from '../content/manifest';
 import { isDisplaced, propPhases, remaining } from '../game/propsRuntime';
 
 /**
- * The most a chunk box may reach past its rectangle. It covers the largest circumscribed prop radius (3.54 for
- * a tower), so a prop whose centre is in the chunk but whose hull pokes out is still inside the box.
+ * The most a chunk's hulls may reach past its rectangle: the largest circumscribed prop radius in the manifest
+ * (3.54 for a tower), so a prop whose centre is in the chunk but whose hull pokes out is still inside the cap.
+ * Derived, so a bigger archetype widens it instead of being silently clipped.
  */
-export const CHUNK_PAD = 4;
+export const CHUNK_PAD = Math.max(...MANIFEST.props.map(circumscribedRadius));
 
-/** Extra reach on every side of a chunk's props, for one frame of camera movement (about 0.5 units at Abyss speed). */
-const CAMERA_SLACK = 0.5;
+/**
+ * Extra reach on every side of a chunk's hulls, added after the cap so it is never clipped away. It is
+ * insurance in case the camera matrix is a frame old; CameraRig updates the mask before Props reads it.
+ */
+export const CAMERA_SLACK = 0.5;
 
 const CHUNKS = CITY.chunks;
 const DEFS = new Map(MANIFEST.props.map((d) => [d.id, d]));
 
 /**
  * One 3D box per chunk: the union of its props' upright hull boxes (ground to top, centre plus or minus the
- * circumscribed radius) plus the camera slack, never past the chunk rectangle padded by CHUNK_PAD and from just
- * under the ground to its tallest prop plus 1. It is tighter than the padded rectangle (a road chunk holds
+ * circumscribed radius) held inside the chunk rectangle padded by CHUNK_PAD and from just under the ground to
+ * its tallest prop plus 1, then grown by the camera slack. It is tighter than the padded rectangle (a road chunk holds
  * only small props) and still contains every hull, so culling by it never hides a prop that is on screen.
  * An empty chunk has no box: it has nothing to draw.
  */
@@ -38,7 +42,7 @@ function chunkBox(chunk: Chunk): Box3 | null {
     new Vector3(rect.x0 - CHUNK_PAD, -1, rect.z0 - CHUNK_PAD),
     new Vector3(rect.x1 + CHUNK_PAD, top + 1, rect.z1 + CHUNK_PAD),
   );
-  return hulls.expandByScalar(CAMERA_SLACK).intersect(cap);
+  return hulls.intersect(cap).expandByScalar(CAMERA_SLACK);
 }
 
 const BOXES: readonly (Box3 | null)[] = CHUNKS.map(chunkBox);

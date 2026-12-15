@@ -5,7 +5,7 @@ import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, isDisplaced, poseState, poses, propPhases, propsByDef, resetProps } from '../game/propsRuntime';
 import { CAMERA_FAR, CAMERA_NEAR, CAMERA_OFFSET, CAMERA_PULLBACK, zoomForViewport } from '../scene/cameraConfig';
-import { CHUNK_PAD, chunkBoxOf, cullState, drawStats, noteDrawn, updateVisibleChunks, visibleSlice } from '../scene/propCulling';
+import { CAMERA_SLACK, CHUNK_PAD, chunkBoxOf, cullState, drawStats, noteDrawn, updateVisibleChunks, visibleSlice } from '../scene/propCulling';
 
 
 /** A camera built like drei's OrthographicCamera on a w x h canvas, following a hole at (x, z) at a radius. */
@@ -55,9 +55,9 @@ describe('updateVisibleChunks', () => {
     expect(cullState.version).toBeGreaterThan(v);
   });
 
-  it('pads chunk boxes by at least the largest circumscribed prop radius', () => {
+  it('derives the chunk pad from the largest circumscribed prop radius in the manifest', () => {
     const widest = Math.max(...MANIFEST.props.map(circumscribedRadius));
-    expect(CHUNK_PAD).toBeGreaterThanOrEqual(widest);
+    expect(CHUNK_PAD).toBe(widest);
   });
 });
 
@@ -80,6 +80,16 @@ describe('chunk boxes', () => {
     for (const p of CITY.props) {
       const box = chunkBoxOf(p.chunk)!;
       for (const c of hullCorners(p)) expect(box.containsPoint(c), `prop ${p.uid}`).toBe(true);
+    }
+  });
+
+  it('keep the full camera slack beyond every hull, even for the widest props at a chunk edge', () => {
+    for (const p of CITY.props) {
+      const box = chunkBoxOf(p.chunk)!;
+      for (const c of hullCorners(p)) {
+        const grown = new Vector3(c.x + Math.sign(c.x - p.pos.x) * CAMERA_SLACK, c.y, c.z + Math.sign(c.z - p.pos.z) * CAMERA_SLACK);
+        expect(box.containsPoint(grown), `prop ${p.uid}`).toBe(true);
+      }
     }
   });
 
