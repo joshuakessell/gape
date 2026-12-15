@@ -28,3 +28,22 @@ describe('ground palette against the hole rim', () => {
     });
   }
 });
+
+describe('outside the map', () => {
+  const channels = (hex: string): number[] => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+
+  it('is blue-dominant, so it cannot be mistaken for park grass or concrete', () => {
+    const [r, g, b] = channels(OUTSIDE_COLOR);
+    expect(b).toBeGreaterThan(g);
+    expect(g).toBeGreaterThan(r);
+    expect(b - r).toBeGreaterThanOrEqual(40);
+  });
+
+  it('is never close to a zone colour by channel distance', () => {
+    const out = channels(OUTSIDE_COLOR);
+    for (const [kind, hex] of Object.entries(ZONE_COLORS)) {
+      const dist = Math.hypot(...channels(hex).map((c, i) => c - out[i]!));
+      expect(dist, kind).toBeGreaterThanOrEqual(40);
+    }
+  });
+});

@@ -78,6 +78,10 @@ describe('ground margin', () => {
     expect(GROUND_MARGIN).toBeGreaterThan(viewReach(abyss, 16 / 9));
   });
 
+  it.each(STAGES.map((st) => st.radius))('covers the whole view at stage radius %s from any spot in the play area', (r) => {
+    expect(GROUND_MARGIN).toBeGreaterThanOrEqual(viewReach(r));
+  });
+
   it('needs less ground at smaller radii and narrower screens', () => {
     expect(viewReach(1.5)).toBeLessThan(viewReach(abyss));
     expect(viewReach(abyss, 1.5)).toBeLessThan(viewReach(abyss));

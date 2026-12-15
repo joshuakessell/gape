@@ -30,7 +30,7 @@ inherits: "../02-physical-swallowing-size-stages/02-UI-SPEC.md"
 | Building lot | `#8d8a84` | Under buildings |
 | Park grass | `#5fa35a` | Paths `#d8c9a0` optional |
 | Plaza / parking | `#b7b2a6` | Parking lines `#f2efe6` |
-| Outside the map | existing ground colour | Never visible at Abyss zoom (GROUND_MARGIN) |
+| Outside the map | `#2f6a82` (muted water blue, never grass-like) | Ground reaches GROUND_MARGIN past the city, so no clear colour shows at any stage; the blue reads as the city edge |
 | Hole rim outline | `#11161f` | Thin dark band just outside the rim, drawn by the ground shader (the hole interior colour) |
 
 Buildings use muted, varied body colours (for example `#d98c5f`, `#7fa7c9`, `#c9b46a`, `#9a8fb3`) with a darker roof band; prop colours stay saturated and readable against every zone (contrast against asphalt and grass checked by eye in the UI audit).

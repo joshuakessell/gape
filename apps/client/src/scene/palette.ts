@@ -12,8 +12,11 @@ export const ZONE_COLORS: Record<ZoneKind, string> = {
   plaza: '#b7b2a6',
 };
 
-/** The ground outside the map: the Phase 2 ground colour. */
-export const OUTSIDE_COLOR = '#3a7d44';
+/**
+ * The ground outside the map: a muted deep-water blue. It must never read as extra park, so it shares no hue
+ * with the grass, and it is lighter and bluer than the road so the city edge is unmistakable.
+ */
+export const OUTSIDE_COLOR = '#2f6a82';
 
 /** Kerb, dashed lane and plaza parking-line colours, drawn on the same ground mesh. */
 export const MARK_COLORS = {
