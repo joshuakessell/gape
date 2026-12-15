@@ -4,9 +4,9 @@ export interface Tier {
   name: string;
 }
 
-// growth.ts advances tier by item count and uses growth.state.tier as the index
-// into this list; the HUD reads TIERS[tier].name. (No radius thresholds here —
-// the hole's radius is a continuous value owned by GrowthState.)
+// growth.ts advances tier on score thresholds from stages.ts, and growth.state.tier
+// indexes this list; the HUD reads TIERS[tier].name. Each stage's opening radius
+// lives in STAGES (stages.ts); the hole's drawn radius is eased toward it.
 export const TIERS: readonly Tier[] = [
   { index: 0, name: 'pothole' },
   { index: 1, name: 'manhole' },

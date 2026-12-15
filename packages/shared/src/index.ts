@@ -7,6 +7,7 @@ export * from './manifest.js';
 export * from './layout.js';
 export * from './physicsConfig.js';
 export * from './swallowRules.js';
+export * from './stages.js';
 export * from './growth.js';
 export * from './round.js';
 export * from './stick.js';

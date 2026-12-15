@@ -11,6 +11,7 @@ import {
   lowestPointY,
   nextPhase,
   scoreDepth,
+  stageAllows,
 } from '@gape/shared';
 import type { Collider, RigidBody, World } from '@dimforge/rapier3d-compat';
 import { MANIFEST } from '../content/manifest';
@@ -100,7 +101,7 @@ function phaseFor(pb: PropBodies, uid: number, view: HoleView): 'rest' | 'pit' {
   const t = body.translation();
   const dist = Math.hypot(t.x - view.x, t.z - view.z);
   const lowestY = lowestPointY(pb.dims[uid]!, t.y, body.rotation());
-  return nextPhase({ phase, classAllowed: true, dist, holeRadius: view.radius, lowestY });
+  return nextPhase({ phase, classAllowed: stageAllows(view.tier, pb.defs[uid]!.class), dist, holeRadius: view.radius, lowestY });
 }
 
 /** Move props between rest and pit by where their centre sits relative to the opening. */

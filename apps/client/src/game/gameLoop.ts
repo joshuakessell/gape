@@ -1,4 +1,14 @@
-import { DEFAULT_ROUND_CONFIG, applyEaten, applyScore, clampDt, endRound, stepHole, tickRound } from '@gape/shared';
+import {
+  DEFAULT_ROUND_CONFIG,
+  applyEaten,
+  applyScore,
+  clampDt,
+  easeRadius,
+  endRound,
+  stageRadius,
+  stepHole,
+  tickRound,
+} from '@gape/shared';
 import { MAX_DT, PLAY_BOUNDS, holeState, speedForRadius } from '../holeState';
 import { readMoveInput } from '../input/useHoleControls';
 import type { HoleView } from '../physics/propBodies';
@@ -9,6 +19,13 @@ import { noteExtension, publishHud, round } from './session';
 function holeView(dt: number): HoleView {
   const { pos, growth } = holeState;
   return { x: pos.x, z: pos.z, radius: growth.radius, tier: growth.tier, dt };
+}
+
+// The drawn and physical opening glides to its stage's radius; a new object only when it moved.
+function easeHoleRadius(dt: number): void {
+  const { growth } = holeState;
+  const radius = easeRadius(growth.radius, stageRadius(growth.tier), dt);
+  if (radius !== growth.radius) holeState.growth = { ...growth, radius };
 }
 
 // Checked every running frame (one comparison when nothing is reached), and
@@ -26,6 +43,7 @@ export function stepGame(rawDt: number): void {
   const dt = clampDt(rawDt, MAX_DT);
   const speed = speedForRadius(holeState.growth.radius);
   holeState.pos = stepHole(holeState.pos, readMoveInput(), { speed, dt, bounds: PLAY_BOUNDS });
+  easeHoleRadius(dt);
   for (const points of stepPhysics(holeView(dt))) holeState.growth = applyEaten(holeState.growth, points);
   applyBenchmarks();
   round.state = tickRound(round.state, dt);
