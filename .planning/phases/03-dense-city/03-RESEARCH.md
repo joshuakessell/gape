@@ -578,19 +578,23 @@ export const geometryFor = (def: PropDef) => mergeGeometries((def.parts ?? [hull
 | A7 | Class point values and density targets in the archetype table are starting values | Archetype budget, Rebalancing | Tuning test results decide; no external dependency |
 | A8 | Dropping the faint world grid is acceptable to the Phase 1/2 look | Pattern 4 | A UI-audit call; low risk |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Should `tower` footprints be larger than 5.2 × 5.2 to look like buildings?**
    - What we know: the locked 1.4× rule caps a swallowable Abyss prop at circumradius 3.71.
    - What's unclear: whether Joshua accepts toy-scale buildings.
    - Recommendation: ship 5.2 × 5.2 towers (height 9-12); revisit only as an explicit rule change.
+   - RESOLVED (orchestrator, autopilot): toy-scale towers accepted; plan 03-05 ships tower 5×5×11.
 2. **Is a faint outline around the rim acceptable under the UI-SPEC?**
    - What we know: the rim contrast on sidewalks is 1.23.
    - Recommendation: add a dark outline in the shader (reuse `uHoleColor`), covered by a palette contrast test; mark as a by-eye check on a phone.
+   - RESOLVED (orchestrator, autopilot): outline accepted; plan 03-01 Task 3 adds it with `palette.test.ts` and updates 03-UI-SPEC.md.
 3. **Does `lowestPointY`'s per-part version need a dedicated perf look?**
    - What we know: it runs per visited prop per frame; with the active-set filter only a handful are visited.
    - Recommendation: measure in the budget test, no pre-optimisation.
+   - RESOLVED: measured by the 03-07 budget test.
 4. **Chunk size.** Half a block (about 14 units, 64 chunks) is the recommendation; the planner may pick the block itself (16 chunks) if the visibility test shows it is enough.
+   - RESOLVED: half a block (8×8 chunks), plans 03-03 and 03-08.
 
 ## Environment Availability
 
