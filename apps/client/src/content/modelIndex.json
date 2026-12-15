@@ -1744,6 +1744,64 @@
       "color": "#983942",
       "srcSha": "916dbd835f9df0bb4a781ccf664e3ec69f4c49729fcf01715ca9b8e0e156282f",
       "pipeline": 1
+    },
+    {
+      "id": "orchard-cluster",
+      "archetype": "shrub",
+      "alsoFor": [],
+      "class": "medium",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "fdef1ee9976663fd32120439967ab707745b926403edeb463dbb6704876fac13",
+      "file": "orchard-cluster.c475cb80.glb",
+      "bytes": 20136,
+      "tris": 396,
+      "verts": 352,
+      "tex": 256,
+      "bbox": [
+        1,
+        0.4892,
+        0.7884
+      ],
+      "reach": 0.5409,
+      "simplifyError": 0.1708,
+      "luma": 0.3,
+      "gain": 1.072,
+      "color": "#4a521c",
+      "srcSha": "337d5440a5363eefc5cb3b0a17db914a64c294a6206e0ac8036894c6303e223c",
+      "pipeline": 1
+    },
+    {
+      "id": "small-tree-grove",
+      "archetype": "shrub",
+      "alsoFor": [],
+      "class": "medium",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "d3d5b7f70a4f6b5a6f1be6408a04604857622fba1571e7d292faccd5cf3db80b",
+      "file": "small-tree-grove.37f278a6.glb",
+      "bytes": 14044,
+      "tris": 398,
+      "verts": 424,
+      "tex": 256,
+      "bbox": [
+        1,
+        0.4914,
+        0.6146
+      ],
+      "reach": 0.535,
+      "simplifyError": 0.1261,
+      "luma": 0.399,
+      "gain": 1,
+      "color": "#387c12",
+      "srcSha": "80e25849475d27c207dfb15c48ca49b83a2e233e5aaec537bbd82c8f2574fb3e",
+      "pipeline": 1
     }
   ]
 }
