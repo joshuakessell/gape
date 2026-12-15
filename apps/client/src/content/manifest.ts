@@ -3,7 +3,7 @@ import type { ContentManifest } from '@gape/shared';
 // Body colours picked per prop by its seeded variant. Instance colour multiplies the part colour, so the white
 // body parts show the tint exactly and the grey roof band or dark cabin shows a darker shade of it.
 const BUILDING_TINTS = ['#d98c5f', '#7fa7c9', '#c9b46a', '#9a8fb3'];
-const CAR_TINTS = ['#d1495b', '#3d7dca', '#f2c14e', '#e8e8e8'];
+const CAR_TINTS = ['#ee6275', '#5b9ae6', '#f2c14e', '#e8e8e8'];
 
 // The city's seventeen archetypes across five size classes, all primitive geometry; the placement rules live in
 // city.ts. Footprints range from tiny (swallowable at once) to towers (Abyss only). Real assets swap in later
@@ -13,9 +13,9 @@ export const MANIFEST: ContentManifest = {
     { id: 'pebble', shape: 'box', class: 'small', footprintRadius: 0.35, height: 0.4, points: 1, color: '#9aa0a6' },
     { id: 'cone', shape: 'cone', class: 'small', footprintRadius: 0.4, height: 1.0, points: 2, color: '#f4a259' },
     { id: 'bin', shape: 'cylinder', class: 'medium', footprintRadius: 0.55, height: 1.1, points: 4, color: '#4c6e5d' },
-    { id: 'lamp', shape: 'cylinder', class: 'medium', footprintRadius: 0.25, height: 3.2, points: 6, color: '#cdd3df' },
-    { id: 'crate', shape: 'box', class: 'large', footprintRadius: 1.0, height: 1.8, points: 12, color: '#b5651d' },
-    { id: 'kiosk', shape: 'box', class: 'huge', footprintRadius: 1.8, height: 3.0, points: 25, color: '#6d6875' },
+    { id: 'lamp', shape: 'cylinder', class: 'medium', footprintRadius: 0.25, height: 3.2, points: 6, color: '#4b5563' },
+    { id: 'crate', shape: 'box', class: 'large', footprintRadius: 1.0, height: 1.8, points: 12, color: '#6e3d0f' },
+    { id: 'kiosk', shape: 'box', class: 'huge', footprintRadius: 1.8, height: 3.0, points: 25, color: '#4a4552' },
     // Multi-part archetypes: the hull (shape, footprint, height) gates and scores, the parts are what you see and collide with.
     {
       id: 'car', shape: 'box', class: 'large', footprintRadius: 1.5, halfDepth: 0.75, height: 1.4, points: 14, color: '#d1495b',
@@ -26,15 +26,15 @@ export const MANIFEST: ContentManifest = {
       ],
     },
     {
-      id: 'tree', shape: 'cylinder', class: 'large', footprintRadius: 1.4, height: 4.0, points: 12, color: '#2f7d3b',
+      id: 'tree', shape: 'cylinder', class: 'large', footprintRadius: 1.4, height: 4.0, points: 12, color: '#1a4d24',
       parts: [
         { shape: 'cylinder', halfX: 0.25, height: 1.6, offset: { x: 0, y: -1.2, z: 0 }, color: '#7a5230' },
-        { shape: 'cone', halfX: 1.4, height: 2.4, offset: { x: 0, y: 0.8, z: 0 }, color: '#2f7d3b' },
+        { shape: 'cone', halfX: 1.4, height: 2.4, offset: { x: 0, y: 0.8, z: 0 }, color: '#1a4d24' },
       ],
     },
     // Street furniture and litter. Hulls are the gating shape; parts are what you see and collide with.
     { id: 'can', shape: 'cylinder', class: 'small', footprintRadius: 0.15, height: 0.35, points: 1, color: '#c0392b' },
-    { id: 'litter', shape: 'cylinder', class: 'small', footprintRadius: 0.45, height: 0.5, points: 1, color: '#2f3e46' },
+    { id: 'litter', shape: 'cylinder', class: 'small', footprintRadius: 0.45, height: 0.5, points: 1, color: '#a9bcc4' },
     {
       id: 'hydrant', shape: 'cylinder', class: 'medium', footprintRadius: 0.3, height: 0.9, points: 4, color: '#d64545',
       parts: [
@@ -54,7 +54,7 @@ export const MANIFEST: ContentManifest = {
       id: 'sign', shape: 'cylinder', class: 'medium', footprintRadius: 0.3, height: 2.6, points: 5, color: '#9aa0a6',
       parts: [
         { shape: 'cylinder', halfX: 0.06, height: 2.0, offset: { x: 0, y: -0.3, z: 0 }, color: '#9aa0a6' },
-        { shape: 'box', halfX: 0.28, halfZ: 0.04, height: 0.6, offset: { x: 0, y: 1.0, z: 0 }, color: '#2a6fdb' },
+        { shape: 'box', halfX: 0.28, halfZ: 0.04, height: 0.6, offset: { x: 0, y: 1.0, z: 0 }, color: '#1f55b0' },
       ],
     },
     // A bus is a huge-class vehicle: Crater swallows it. The window band is visual only.
@@ -66,10 +66,10 @@ export const MANIFEST: ContentManifest = {
       ],
     },
     {
-      id: 'bigtree', shape: 'cylinder', class: 'huge', footprintRadius: 2.4, height: 6, points: 28, color: '#2a6b34',
+      id: 'bigtree', shape: 'cylinder', class: 'huge', footprintRadius: 2.4, height: 6, points: 28, color: '#1b4a25',
       parts: [
         { shape: 'cylinder', halfX: 0.4, height: 2.4, offset: { x: 0, y: -1.8, z: 0 }, color: '#6b4423' },
-        { shape: 'cone', halfX: 2.4, height: 3.6, offset: { x: 0, y: 1.2, z: 0 }, color: '#2a6b34' },
+        { shape: 'cone', halfX: 2.4, height: 3.6, offset: { x: 0, y: 1.2, z: 0 }, color: '#1b4a25' },
       ],
     },
     // Buildings fill the city's lots: a small one (huge class, so Crater swallows it) and a tower (its own class, Abyss only).
