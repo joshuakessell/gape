@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { speedForRadius } from '../holeState';
-import { viewUnitsForRadius, zoomForViewport } from '../scene/cameraConfig';
+import { STAGES } from '@gape/shared';
+import { GROUND_MARGIN, MAX_ASPECT, viewReach, viewUnitsForRadius, zoomForViewport } from '../scene/cameraConfig';
 
 describe('zoomForViewport', () => {
   it('keeps 18 world units on the short side in both orientations', () => {
@@ -39,5 +40,23 @@ describe('speedForRadius', () => {
 
   it.each([2.0, 2.7, 3.8, 5.2])('scales with the view at radius %s', (r) => {
     expect(speedForRadius(r) / 12).toBeCloseTo(viewUnitsForRadius(r) / 18, 10);
+  });
+});
+
+describe('ground margin', () => {
+  const abyss = STAGES[STAGES.length - 1]!.radius;
+
+  it('reaches about 62 units for an Abyss view on a 2.2:1 phone', () => {
+    expect(viewReach(abyss, MAX_ASPECT)).toBeCloseTo(62.0, 0);
+  });
+
+  it('covers the Abyss view on the widest aspect, with headroom for camera lag', () => {
+    expect(GROUND_MARGIN).toBeGreaterThanOrEqual(viewReach(abyss) * 1.1);
+    expect(GROUND_MARGIN).toBeGreaterThan(viewReach(abyss, 16 / 9));
+  });
+
+  it('needs less ground at smaller radii and narrower screens', () => {
+    expect(viewReach(1.5)).toBeLessThan(viewReach(abyss));
+    expect(viewReach(abyss, 1.5)).toBeLessThan(viewReach(abyss));
   });
 });
