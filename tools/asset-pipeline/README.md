@@ -9,7 +9,7 @@ index of them that the client reads. The raw models never enter this repo.
 
 1. Welds vertices and simplifies the mesh to the row's triangle target (attribute-aware, so UVs and shading survive).
 2. Bakes the yaw fix, anchors the model, scales it so its larger horizontal extent is 1 and puts its base at y = 0.
-3. Resizes the base colour texture, brightens dark ones (never changes hue) and encodes it as WebP.
+3. Resizes the base colour texture, brightens dark ones (never changes hue), sets its saturation (the row's `saturation`, default 1.15) and encodes it as WebP.
 4. Compresses with meshopt (quantised) and writes `apps/client/public/models/<id>.<sha8>.glb`; the 8 hex are the
    start of the file's SHA-256, so a changed file always has a new name and can be cached forever.
 5. Writes `apps/client/src/content/modelIndex.json`: one entry per row with the archetype it serves, sizes,
@@ -56,8 +56,10 @@ row carries a `lumaException`.
    - Optional: `tris` and `tex` (budget overrides), `fit` (`contain`, the default, keeps the model inside the
      archetype's hull box; `height` matches only the hull height, for slender props that may overhang),
      `anchor` (`bbox`, the default, centres the footprint; `base` centres on the bottom 6 percent, for a lamp
-     whose arm sticks out), `alsoFor` (extra archetypes that reuse the file), `doubleSided` (draw both faces)
-     and `lumaException` (a reason a dark texture may stay dark).
+     whose arm sticks out), `alsoFor` (extra archetypes that reuse the file), `doubleSided` (draw both faces),
+     `lumaException` (a reason a dark texture may stay dark) and `saturation` (0 to 2, default 1.15; lower it for
+     a texture whose generated colour is too loud for the prop, for example 0.12 turns a bright red rock into
+     grey stone).
 
    The order of rows is the order of variants: for an archetype with several models, the seeded variant picks
    by position in this list, so inserting a row in the middle changes which prop draws which model.

@@ -25,7 +25,7 @@ describe('validateAssetList', () => {
   });
 
   it('accepts a row using every optional field', () => {
-    const full = { ...GOOD, tris: 1000, tex: 128, fit: 'height', anchor: 'base', alsoFor: ['taxi'], doubleSided: true, lumaException: 'darkest texture' };
+    const full = { ...GOOD, tris: 1000, tex: 128, fit: 'height', anchor: 'base', alsoFor: ['taxi'], doubleSided: true, lumaException: 'darkest texture', saturation: 0.2 };
     expect(problemsOf(list(full))).toEqual([]);
   });
 
@@ -50,6 +50,9 @@ describe('validateAssetList', () => {
     ['an empty lumaException', { lumaException: '' }, 'lumaException'],
     ['a non-string lumaException', { lumaException: true }, 'lumaException'],
     ['a non-boolean doubleSided', { doubleSided: 'yes' }, 'doubleSided'],
+    ['a negative saturation', { saturation: -0.1 }, 'saturation'],
+    ['a saturation above 2', { saturation: 2.5 }, 'saturation'],
+    ['a non-number saturation', { saturation: 'grey' }, 'saturation'],
   ];
 
   it.each(bad)('rejects %s, naming the row and the field', (_name, patch, field) => {

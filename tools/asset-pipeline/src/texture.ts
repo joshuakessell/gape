@@ -26,6 +26,8 @@ export interface TextureInput {
   size: number;
   /** A non-empty reason lets a texture stay outside the luma band. */
   lumaException?: string | undefined;
+  /** Colour intensity multiplier for this row: 1 keeps the colour, 0 is grey. Default TEXTURE_SATURATION. */
+  saturation?: number | undefined;
 }
 
 /** Mean sRGB luma (0..1) from 0..255 channel means. */
@@ -50,10 +52,10 @@ function toHex(means: Rgb): string {
   return `#${part(means[0])}${part(means[1])}${part(means[2])}`;
 }
 
-function encode(resized: Buffer, gain: number): Promise<Buffer> {
+function encode(resized: Buffer, gain: number, saturation: number): Promise<Buffer> {
   return sharp(resized)
     .linear(gain, 0)
-    .modulate({ saturation: TEXTURE_SATURATION })
+    .modulate({ saturation })
     .webp({ quality: WEBP_QUALITY, effort: WEBP_EFFORT })
     .toBuffer();
 }
@@ -63,7 +65,7 @@ async function measure(webp: Buffer): Promise<{ luma: number; color: string }> {
   return { luma: lumaOf(means), color: toHex(means) };
 }
 
-/** Resize, brighten (never hue-shift) and encode a base colour texture as WebP. */
+/** Resize, brighten, set the saturation (the row's, else the pipeline default) and encode a base colour texture as WebP. */
 export async function processTexture(input: TextureInput): Promise<TextureResult> {
   const resized = await sharp(input.png)
     .resize(input.size, input.size, { kernel: 'lanczos3', fit: 'fill' })
@@ -71,12 +73,13 @@ export async function processTexture(input: TextureInput): Promise<TextureResult
     .png()
     .toBuffer();
   let gain = lumaGain(lumaOf(await channelMeans(resized)));
-  let webp = await encode(resized, gain);
+  const saturation = input.saturation ?? TEXTURE_SATURATION;
+  let webp = await encode(resized, gain, saturation);
   let seen = await measure(webp);
   for (let pass = 1; pass < TEXTURE_MAX_PASSES; pass++) {
     if (seen.luma >= TEXTURE_LUMA_MIN || gain >= TEXTURE_GAIN_MAX) break;
     gain = Math.min(TEXTURE_GAIN_MAX, gain * (TEXTURE_LUMA_MIN / Math.max(seen.luma, 1e-3)));
-    webp = await encode(resized, gain);
+    webp = await encode(resized, gain, saturation);
     seen = await measure(webp);
   }
   assertLumaBand(seen.luma, input.lumaException);

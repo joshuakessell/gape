@@ -47,4 +47,19 @@ describe('processTexture', () => {
   it('never brightens above the ceiling and fails a texture that starts there', async () => {
     await expect(processTexture({ png: await flat(250), size: 64 })).rejects.toThrow(/above/);
   });
+
+  it('desaturates with the row saturation and keeps the default colour intensity without one', async () => {
+    const png = await sharp({ create: { width: 32, height: 32, channels: 3, background: { r: 254, g: 0, b: 37 } } }).png().toBuffer();
+    const spread = (hex: string): number => {
+      const ch = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      return Math.max(...ch) - Math.min(...ch);
+    };
+    const normal = await processTexture({ png, size: 64, lumaException: 'test' });
+    const grey = await processTexture({ png, size: 64, lumaException: 'test', saturation: 0 });
+    const stone = await processTexture({ png, size: 64, lumaException: 'test', saturation: 0.15 });
+    expect(spread(grey.color)).toBeLessThanOrEqual(4);
+    expect(spread(normal.color)).toBeGreaterThan(150);
+    expect(spread(stone.color)).toBeGreaterThan(spread(grey.color));
+    expect(spread(stone.color)).toBeLessThan(spread(normal.color) / 3);
+  });
 });

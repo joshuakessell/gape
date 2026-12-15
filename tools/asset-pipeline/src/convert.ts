@@ -103,7 +103,7 @@ async function textureStage(doc: Document, prim: Primitive, row: AssetRow): Prom
   const image = texture?.getImage();
   if (!texture || !image) throw new Error(`${row.id}: the base colour texture has no image data`);
   const size = row.tex ?? CLASS_BUDGETS[row.class].tex;
-  const result = await processTexture({ png: image, size, lumaException: row.lumaException });
+  const result = await processTexture({ png: image, size, lumaException: row.lumaException, saturation: row.saturation });
   texture.setImage(result.webp).setMimeType('image/webp').setURI('basecolor.webp');
   doc.createExtension(EXTTextureWebP).setRequired(true);
   return { ...result, size };

@@ -14,6 +14,7 @@ export interface AssetRow {
   alsoFor?: string[];
   doubleSided?: boolean;
   lumaException?: string;
+  saturation?: number;
 }
 
 export interface AssetList {
@@ -105,6 +106,12 @@ function checkLumaException(row: Raw): string | undefined {
   return ok ? undefined : 'lumaException: must be a non-empty reason string';
 }
 
+function checkSaturation(row: Raw): string | undefined {
+  if (row.saturation === undefined) return undefined;
+  const v = row.saturation;
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 2 ? undefined : 'saturation: must be a number from 0 (grey) to 2';
+}
+
 const CHECKS: readonly Check[] = [
   checkId,
   checkSrc,
@@ -118,6 +125,7 @@ const CHECKS: readonly Check[] = [
   checkAlsoFor,
   checkDoubleSided,
   checkLumaException,
+  checkSaturation,
 ];
 
 function rowLabel(row: unknown, index: number): string {
