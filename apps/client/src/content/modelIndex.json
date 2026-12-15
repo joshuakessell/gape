@@ -1831,6 +1831,35 @@
       "color": "#a07e70",
       "srcSha": "2d63b23e27056169f1abf4827a630fef67ca53fa027ca3e26f68a018783f0b0d",
       "pipeline": 1
+    },
+    {
+      "id": "fountain",
+      "archetype": "fountain",
+      "alsoFor": [],
+      "class": "huge",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "aac1af4167b694fae72d9af7c87f22b1464e112ce716e32d52496d0ce25ebb24",
+      "file": "fountain.7e4f1da6.glb",
+      "bytes": 19856,
+      "tris": 298,
+      "verts": 306,
+      "tex": 512,
+      "bbox": [
+        1,
+        0.886,
+        0.9984
+      ],
+      "reach": 0.5027,
+      "simplifyError": 0.1312,
+      "luma": 0.733,
+      "gain": 1,
+      "color": "#b1bebf",
+      "srcSha": "7c7f881755ebb08eaf3836e7ab74585090a2aa915bdb3b5a3fda8a9d78db2874",
+      "pipeline": 1
     }
   ]
 }

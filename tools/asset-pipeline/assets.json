@@ -63,6 +63,7 @@
     { "id": "flower-planter", "src": "flower-planter.glb", "archetype": "planter", "class": "medium", "yaw": 0, "tris": 400 },
     { "id": "orchard-cluster", "src": "orchard-cluster.glb", "archetype": "shrub", "class": "medium", "yaw": 0, "tris": 400 },
     { "id": "small-tree-grove", "src": "small-tree-grove.glb", "archetype": "shrub", "class": "medium", "yaw": 0, "tris": 400 },
-    { "id": "picnic-table", "src": "picnic-table.glb", "archetype": "picnic", "class": "medium", "yaw": 0, "tris": 300 }
+    { "id": "picnic-table", "src": "picnic-table.glb", "archetype": "picnic", "class": "medium", "yaw": 0, "tris": 300 },
+    { "id": "fountain", "src": "fountain.glb", "archetype": "fountain", "class": "huge", "yaw": 0, "tris": 300 }
   ]
 }

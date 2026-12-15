@@ -39,6 +39,7 @@ const ALLOWED: Record<string, ZoneKind[]> = {
   planter: ['plaza'],
   shrub: ['park'],
   picnic: ['park'],
+  fountain: ['plaza'],
 };
 
 const DEFS = new Map<string, PropDef>(MANIFEST.props.map((d) => [d.id, d]));

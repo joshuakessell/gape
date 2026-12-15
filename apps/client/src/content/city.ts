@@ -61,6 +61,8 @@ export const PROP_RULES: readonly PropRule[] = [
   { defId: 'planter', zone: 'plaza', pattern: { kind: 'scatter', perArea: 0.02 } },
   { defId: 'shrub', zone: 'park', pattern: { kind: 'scatter', perArea: 0.02 } },
   { defId: 'picnic', zone: 'park', pattern: { kind: 'scatter', perArea: 0.005 }, yaw: 'axis' },
+  // The plazas are full by now, so a fill at the centre never fits; a dense scatter finds the one free spot.
+  { defId: 'fountain', zone: 'plaza', pattern: { kind: 'scatter', perArea: 0.06 } },
 ];
 
 /** The generated city and its props; invalid params or rules throw when this module loads. */

@@ -97,6 +97,7 @@ const DEFS: PropDef[] = [
   { id: 'planter', shape: 'cylinder', class: 'medium', footprintRadius: 0.5, height: 1.0, points: 4, color: '#7c2d12' },
   { id: 'shrub', shape: 'cylinder', class: 'medium', footprintRadius: 0.6, height: 0.7, points: 4, color: '#0f3d22' },
   { id: 'picnic', shape: 'box', class: 'medium', footprintRadius: 0.85, height: 0.8, points: 5, color: '#7c2d12' },
+  { id: 'fountain', shape: 'cylinder', class: 'huge', footprintRadius: 1.8, height: 3.2, points: 28, color: '#44403c' },
 ];
 
 export const MANIFEST: ContentManifest = { props: DEFS.map((def) => ({ ...def, variants: variantCount(def) })) };
