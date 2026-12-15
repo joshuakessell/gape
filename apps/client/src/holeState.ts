@@ -1,4 +1,5 @@
 import { type Bounds, type GrowthState, type Vec2, initialGrowth } from '@gape/shared';
+import { CITY } from './content/city';
 
 /**
  * Mutable singleton driving the scene. This is deliberately NOT React state:
@@ -33,8 +34,8 @@ export function resetHole(): void {
   holeState.target = null;
 }
 
-/** Play-area half-extents (centered on origin); the hole clamps to these. */
-export const PLAY_BOUNDS: Bounds = { halfW: 36, halfH: 36 };
+/** Play-area half-extents (centered on origin): the city's bounds. The hole clamps to these and the walls and ground slab follow. */
+export const PLAY_BOUNDS: Bounds = CITY.bounds;
 
 /** Hole travel speed in world units per second at the starting radius. */
 export const HOLE_SPEED = 12;

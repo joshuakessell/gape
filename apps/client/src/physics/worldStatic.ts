@@ -1,11 +1,11 @@
 import {
   GROUND_FRICTION,
   GROUND_GROUPS,
-  GROUND_HALF_EXTENT,
   WALL_GROUPS,
   WALL_HALF_HEIGHT,
   WALL_HALF_THICKNESS,
   WALL_MARGIN,
+  groundHalfExtent,
 } from '@gape/shared';
 import type { World } from '@dimforge/rapier3d-compat';
 import { PLAY_BOUNDS } from '../holeState';
@@ -14,7 +14,8 @@ import type { Rapier } from './rapierLoader';
 /** The fixed ground slab, top at y 0. */
 export function addGround(R: Rapier, world: World): void {
   const body = world.createRigidBody(R.RigidBodyDesc.fixed());
-  const desc = R.ColliderDesc.cuboid(GROUND_HALF_EXTENT, 0.5, GROUND_HALF_EXTENT)
+  const half = groundHalfExtent(PLAY_BOUNDS);
+  const desc = R.ColliderDesc.cuboid(half, 0.5, half)
     .setTranslation(0, -0.5, 0)
     .setCollisionGroups(GROUND_GROUPS)
     .setFriction(GROUND_FRICTION);

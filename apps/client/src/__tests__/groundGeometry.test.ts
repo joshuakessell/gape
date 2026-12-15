@@ -56,3 +56,11 @@ describe('buildGroundGeometry (zones and outside ring)', () => {
     ]);
   });
 });
+
+describe('play bounds', () => {
+  it('are the city bounds, half extents 59', async () => {
+    const { PLAY_BOUNDS } = await import('../holeState');
+    expect(PLAY_BOUNDS).toEqual({ halfW: 59, halfH: 59 });
+    expect(PLAY_BOUNDS).toBe(CITY.bounds);
+  });
+});

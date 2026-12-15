@@ -8,6 +8,9 @@ import {
   REST_GROUPS,
   RIM_GROUPS,
   WALL_GROUPS,
+  WALL_HALF_THICKNESS,
+  WALL_MARGIN,
+  groundHalfExtent,
   groupsInteract,
   interactionGroups,
 } from '../physicsConfig.js';
@@ -39,5 +42,22 @@ describe('CLASS_MATERIAL', () => {
       expect(CLASS_MATERIAL[cls].density).toBeGreaterThanOrEqual(1);
       expect(CLASS_MATERIAL[cls].restitution).toBeLessThanOrEqual(0.1);
     }
+  });
+});
+
+describe('groundHalfExtent', () => {
+  it('pads the walls out by 4 for the old and the city bounds', () => {
+    expect(groundHalfExtent({ halfW: 36, halfH: 36 })).toBe(41.5);
+    expect(groundHalfExtent({ halfW: 59, halfH: 59 })).toBe(64.5);
+  });
+
+  it('follows the larger half extent', () => {
+    expect(groundHalfExtent({ halfW: 59, halfH: 20 })).toBe(64.5);
+    expect(groundHalfExtent({ halfW: 20, halfH: 59 })).toBe(64.5);
+  });
+
+  it('always reaches past the outer face of the walls', () => {
+    const bounds = { halfW: 59, halfH: 30 };
+    expect(groundHalfExtent(bounds)).toBeGreaterThan(59 + WALL_MARGIN + 2 * WALL_HALF_THICKNESS);
   });
 });
