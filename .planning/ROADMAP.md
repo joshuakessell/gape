@@ -78,7 +78,7 @@ Plans:
   3. The hole advances through distinct size stages as it scores, each prop belongs to a size class, and the hole only swallows classes its current stage allows.
   4. A prop that is too big for the current stage visibly resists (wobbles or blocks) instead of falling in, and the same prop can be swallowed after the hole reaches the right stage.
   5. Reaching a new stage gives clear, noticeable feedback (a visual cue plus the stage change in the HUD).
-**Plans**: 5/7 plans executed
+**Plans**: 6/7 plans executed
 
 Plans:
 **Wave 1**
@@ -93,7 +93,7 @@ Plans:
 - [x] 02-03-PLAN.md — Play waits for the physics engine (Loading...), retry on a failed load, guard against static imports
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 02-04-PLAN.md — Robust physics: carry and clamps for props in the opening, backstops, non-overlapping layout, settle tests, a driven tip-in check, DEV timing readout
+- [x] 02-04-PLAN.md — Robust physics: carry and clamps for props in the opening, backstops, non-overlapping layout, settle tests, a driven tip-in check, DEV timing readout
 - [ ] 02-05-PLAN.md — Stage-up feedback: banner and live text, rim pulse and haptic
 
 ### Phase 3: Dense City
@@ -143,7 +143,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
-| 2. Physical Swallowing & Size Stages | 5/7 | In Progress | - |
+| 2. Physical Swallowing & Size Stages | 6/7 | In Progress | - |
 | 3. Dense City | 0/0 | Not started | - |
 | 4. Rival Holes | 0/0 | Not started | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |

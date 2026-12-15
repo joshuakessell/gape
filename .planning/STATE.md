@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Physical Swallowing & Size Stages
 status: executing
-stopped_at: Completed 02-03-PLAN.md
-last_updated: "2026-12-15T01:55:06.944Z"
+stopped_at: Completed 02-04-PLAN.md
+last_updated: "2026-12-15T02:03:28.180Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 02 execution started
-state_head: 2ef83ba89dbe0f990d38880222750bf9d06fbda2
+state_head: 7956cb2b4afd45d9cd2e41a1921db13e60ad7e91
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 14
+  completed_plans: 15
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 02 (Physical Swallowing & Size Stages) — EXECUTING
-Plan: 6 of 7
+Plan: 7 of 7
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 02 execution started
 
@@ -63,6 +63,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 02 P07 | 6min | 2 tasks | 6 files |
 | Phase 02 P02 | 6 min | 2 tasks | 15 files |
 | Phase 02 P03 | 12min | 2 tasks | 9 files |
+| Phase 02 P04 | 25min | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -83,6 +84,8 @@ Recent decisions affecting current work:
 - [Phase 02]: Stage never drops within a round: tier is max(current, stageForScore(score))
 - [Phase 02]: Too-big props wobble: upward impulse of mass x 2.0 at the base edge every 0.16 s, alternating sides, never blocks the hole
 - [Phase 02]: 02-03: Play stays focusable while Loading... shows; second tap joins the in-flight load
+- [Phase 02]: 02-04: carry weight scales with hole speed (0 parked, full from 4 u/s) so a lamp tipping over a parked rim is not pinned
+- [Phase 02]: 02-04: seeded layout separates props by circumscribed radius plus 0.1 with 2 units clear at the start point
 
 ### Pending Todos
 
@@ -107,6 +110,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T01:55:06.868Z
-Stopped at: Completed 02-03-PLAN.md
+Last session: 2026-12-15T02:03:28.108Z
+Stopped at: Completed 02-04-PLAN.md
 Resume file: None
