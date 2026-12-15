@@ -65,7 +65,9 @@ async function processRow(row: AssetRow, ctx: Context): Promise<Outcome> {
     return { entry: prev, line: `${row.id}: not selected${prev ? '' : ' (no existing entry, left out of the index)'}`, converted: false };
   }
   if (await upToDate(prev, row, ctx)) return { entry: prev, line: `${row.id}: unchanged, skipped`, converted: false };
-  const { bytes, entry } = await convertModel({ row, srcDir: ctx.options.srcDir });
+  const { bytes, entry } = await convertModel({ row, srcDir: ctx.options.srcDir }).catch((err: unknown) => {
+    throw new Error(`row "${row.id}": ${err instanceof Error ? err.message : String(err)}`);
+  });
   await writeFile(insideDir(ctx.options.modelsDir, entry.file), bytes);
   return { entry, line: describe(entry), converted: true };
 }
