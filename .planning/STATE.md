@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Rival Holes
 status: executing
-stopped_at: Completed 04-04-PLAN.md
-last_updated: "2026-12-15T05:46:07.117Z"
+stopped_at: Completed 04-05-PLAN.md
+last_updated: "2026-12-15T05:51:53.131Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: 65927e47c36d8876d4d118f5eaebc05e080a94ba
+state_head: 393dceb66192393c277bc105d425041c2fc94d97
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 33
-  completed_plans: 28
+  completed_plans: 29
   percent: 20
 ---
 
@@ -23,14 +23,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** On a phone, a round of gape feels great: you swallow your way through a believable city, the hole grows through clear size stages, and the countdown pressure of hitting the next points benchmark keeps you playing.
-**Current focus:** Phase 03 — Dense City
+**Current focus:** Phase 04 — Rival Holes
 
 ## Current Position
 
-Phase: 03 (Dense City) — EXECUTING
-Plan: 8 of 8
-Status: Phase complete — ready for verification
-Last activity: 2026-12-15 — Phase 03 execution started
+Phase: 04 (Rival Holes) — EXECUTING
+Plan: 6 of 9 next (04-05 complete)
+Status: Executing Phase 04
+Last activity: 2026-12-15 — Completed 04-05 rivals play the round
 
 Progress: [██░░░░░░░░] 20%
 
@@ -77,6 +77,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 04 P02 | 12min | 3 tasks | 14 files |
 | Phase 04 P03 | 10min | 3 tasks | 8 files |
 | Phase 4 P04 | 20min | 2 tasks | 13 files |
+| Phase 04 P05 | 25min | 3 tasks | 12 files |
 
 ## Accumulated Context
 
@@ -120,6 +121,8 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-03: Decision.target is a string hole id or null; chunkSpan takes a Vec2 centre (max-params 3)
 - [Phase 4]: 04-04: PLAYER_ID is string '0' and rival ids String(index+1) because HoleCore.id is a string
 - [Phase 4]: 04-04: cut-out wins by painting holes smallest-first in one shader loop of MAX_HOLES
+- [Phase 04]: 04-05: startRound runs resetGame then startRivals; resetGame stops rivals first so Title and reset paths are rival-free
+- [Phase 04]: 04-05: rival tuning is snapshotted at startRivals; a config change shows on the next round only
 
 ### Pending Todos
 
@@ -144,8 +147,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T05:46:06.856Z
-Stopped at: Completed 04-04-PLAN.md
+Last session: 2026-12-15T05:51:52.928Z
+Stopped at: Completed 04-05-PLAN.md
 Resume file: None
 
 ## Deferred Verification
