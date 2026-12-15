@@ -1,6 +1,6 @@
 import { OrthographicCamera } from '@react-three/drei';
-import { useFrame, useThree } from '@react-three/fiber';
-import { useLayoutEffect, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
+import { useRef } from 'react';
 import { Vector3, type OrthographicCamera as ThreeOrthoCamera } from 'three';
 import { getEpoch } from '../game/session';
 import { holeState } from '../holeState';
@@ -27,15 +27,21 @@ function followHole(cam: ThreeOrthoCamera, dt: number, epochRef: { current: numb
   cam.lookAt(focus);
 }
 
+/** Ease the view out with the hole; also picks up a rotation (the short side changed) on the next frame. */
+function applyZoom(cam: ThreeOrthoCamera, width: number, height: number): void {
+  const zoom = zoomForViewport(width, height, holeState.growth.radius);
+  if (Math.abs(zoom - cam.zoom) <= 1e-4) return;
+  cam.zoom = zoom;
+  cam.updateProjectionMatrix();
+}
+
 export function CameraRig() {
   const camRef = useRef<ThreeOrthoCamera>(null);
   const epochRef = useRef<number>(getEpoch());
-  const size = useThree((s) => s.size);
-  const zoom = zoomForViewport(size.width, size.height);
-  // Rotation changes the short side; apply the new zoom on the next frame.
-  useLayoutEffect(() => camRef.current?.updateProjectionMatrix(), [zoom]);
-  useFrame((_, dt) => {
-    if (camRef.current) followHole(camRef.current, dt, epochRef);
+  useFrame((state, dt) => {
+    if (!camRef.current) return;
+    applyZoom(camRef.current, state.size.width, state.size.height);
+    followHole(camRef.current, dt, epochRef);
   });
 
   return (
@@ -43,7 +49,6 @@ export function CameraRig() {
       ref={camRef}
       makeDefault
       position={[CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z]}
-      zoom={zoom}
       near={0.1}
       far={200}
     />

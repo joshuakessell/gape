@@ -4,7 +4,9 @@ import type { ShaderMaterial } from 'three';
 import { holeState, PLAY_BOUNDS } from '../holeState';
 import { type HoleUniforms, holeFragmentShader, holeVertexShader, makeHoleUniforms } from './holeShader';
 
-const SIZE = (Math.max(PLAY_BOUNDS.halfW, PLAY_BOUNDS.halfH) + 8) * 2;
+// Extra ground past the play area so its edge stays off screen at Abyss zoom.
+const GROUND_MARGIN = 32;
+const SIZE = (Math.max(PLAY_BOUNDS.halfW, PLAY_BOUNDS.halfH) + GROUND_MARGIN) * 2;
 
 // Read uniforms straight off the material so updates reach the GPU regardless of
 // how R3F applies the initial `uniforms` prop.
