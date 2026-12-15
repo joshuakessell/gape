@@ -140,7 +140,27 @@ Plans:
   3. A hole that fully fits inside a larger hole is swallowed by it, whether the smaller hole is a rival or the player.
   4. Rival count, aggression and speed can be changed from one tuning config, and the next round reflects the new values.
   5. A round with several rivals running holds a smooth frame rate on a mid-range phone.
-**Plans**: TBD
+**Plans**: 9 plans
+
+Plans:
+**Wave 1**
+- [ ] 04-01-PLAN.md — Shared hole rules: a bigger hole swallows one fully inside it, round(score/2)+10 gain, smallest-first resolution, final place with ties, the 'swallowed' end reason, and one validated rival tuning config
+- [ ] 04-02-PLAN.md — Multi-hole physics: per-hole points, a pooled ring per hole, prop ownership and one capture pass so a prop one hole eats is gone for every other, per-hole pit control, active set across all holes
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 04-03-PLAN.md — Rival brains in @gape/shared: seek, wander, flee and chase on a staggered 5 Hz seeded schedule, wall-safe flee goals, quadrant spawn points, chunk span for sensing
+- [ ] 04-04-PLAN.md — Rivals on screen: hole registry, radius-sorted draw list, 8-slot cut-out shader, one lip per hole in its rim colour, rival palette and names held to the UI-SPEC rules
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 04-05-PLAN.md — Rivals play the round: tuning read at round start with a DEV URL override, spawns, 5 Hz brains, steering and per-hole scoring in the frame loop, swallowable-only sensing, and a vitest setup that keeps every legacy test rival-free
+- [ ] 04-06-PLAN.md — Rival name chips that follow each rival on screen, projected once per frame after the camera, written only on change
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 04-07-PLAN.md — Holes swallow holes in play: a bigger rival ends the round as 'swallowed', the player and rivals eat rivals with gains and pit handover, one event per frame, final place
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 04-08-PLAN.md — Swallow toasts and live text with on-screen and no-replace rules, and the Results Place row with ordinals
+- [ ] 04-09-PLAN.md — Rivals stay cheap: AI timing hook, stepGame budget with the default 3 and a stress 6 rivals, direct physics budget with rival views, AI time on the DEV readout
 
 ### Phase 5: Real Assets & Phone Hardening
 **Goal**: The city is built from Joshua's real 3D models instead of primitives, new generated assets can be added through a documented pipeline, and a complete round with rivals and physics loads quickly and plays smoothly on a mid-range phone.
@@ -166,5 +186,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
 | 3. Dense City | 8/8 | In Progress | - |
-| 4. Rival Holes | 0/0 | Not started | - |
+| 4. Rival Holes | 0/9 | Planned | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |
