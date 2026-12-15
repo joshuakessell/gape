@@ -1657,6 +1657,64 @@
       "color": "#64836c",
       "srcSha": "7c24e72a28d4373caeef93c403b7f06a4945ea9ced2c2c04bcca992bbb4b4793",
       "pipeline": 1
+    },
+    {
+      "id": "parked-bicycle",
+      "archetype": "bicycle",
+      "alsoFor": [],
+      "class": "medium",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "12a59eb1f64411c615854f7ee48d4fe3a89a29eec4fd628e7a0ec50c8fe5306c",
+      "file": "parked-bicycle.82e6cf61.glb",
+      "bytes": 19164,
+      "tris": 500,
+      "verts": 489,
+      "tex": 256,
+      "bbox": [
+        1,
+        0.6758,
+        0.4367
+      ],
+      "reach": 0.5013,
+      "simplifyError": 0.0866,
+      "luma": 0.427,
+      "gain": 1,
+      "color": "#567371",
+      "srcSha": "139bb5c549c45b8435e7b60c2c224e8e6dbc21219072aa04728ff3106d309d0a",
+      "pipeline": 1
+    },
+    {
+      "id": "e-scooter",
+      "archetype": "bicycle",
+      "alsoFor": [],
+      "class": "medium",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "8879b49d6d25ead4942e63febd345c5e67f8614e61f3fbc70d1baa61892a109b",
+      "file": "e-scooter.c3743e8d.glb",
+      "bytes": 7376,
+      "tris": 300,
+      "verts": 289,
+      "tex": 256,
+      "bbox": [
+        1,
+        0.7598,
+        0.5245
+      ],
+      "reach": 0.5033,
+      "simplifyError": 0.0611,
+      "luma": 0.301,
+      "gain": 1.178,
+      "color": "#0f54bb",
+      "srcSha": "6f6f955c6b2096cd01345926c787959dd5fc601fadaa38515a17c1fe29c00bfc",
+      "pipeline": 1
     }
   ]
 }

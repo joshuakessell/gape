@@ -57,6 +57,8 @@
     { "id": "supertall-skyscraper", "src": "supertall-skyscraper.glb", "archetype": "tower", "class": "tower", "yaw": 0 },
     { "id": "sit-down-restaurant", "src": "sit-down-restaurant.glb", "archetype": "tower", "class": "tower", "yaw": 0 },
     { "id": "mailbox", "src": "mailbox.glb", "archetype": "mailbox", "class": "medium", "yaw": 0, "tris": 400 },
-    { "id": "newspaper-vending-box", "src": "newspaper-vending-box.glb", "archetype": "mailbox", "class": "medium", "yaw": 0, "tris": 400 }
+    { "id": "newspaper-vending-box", "src": "newspaper-vending-box.glb", "archetype": "mailbox", "class": "medium", "yaw": 0, "tris": 400 },
+    { "id": "parked-bicycle", "src": "parked-bicycle.glb", "archetype": "bicycle", "class": "medium", "yaw": 0, "tris": 500 },
+    { "id": "e-scooter", "src": "e-scooter.glb", "archetype": "bicycle", "class": "medium", "yaw": 0, "tris": 300 }
   ]
 }
