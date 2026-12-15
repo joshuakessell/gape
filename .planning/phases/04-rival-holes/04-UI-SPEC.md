@@ -404,4 +404,4 @@ None block execution. Carried forward to the end-of-phase phone pass:
 - [x] Dimension 6 Registry Safety
 - [x] Dimension 7 Inventory Provenance (not applicable, `Tool: none`)
 
-**Approval:** pending (status: draft)
+**Approval:** approved 2026-12-15 (gsd-ui-checker: 0 BLOCK, 1 FLAG on spacing labels, non-blocking)
