@@ -140,7 +140,7 @@ Plans:
   3. A hole that fully fits inside a larger hole is swallowed by it, whether the smaller hole is a rival or the player.
   4. Rival count, aggression and speed can be changed from one tuning config, and the next round reflects the new values.
   5. A round with several rivals running holds a smooth frame rate on a mid-range phone.
-**Plans**: 2/9 plans executed
+**Plans**: 3/9 plans executed
 
 Plans:
 **Wave 1**
@@ -148,7 +148,7 @@ Plans:
 - [x] 04-02-PLAN.md — Multi-hole physics: per-hole points, a pooled ring per hole, prop ownership and one capture pass so a prop one hole eats is gone for every other, per-hole pit control, active set across all holes
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 04-03-PLAN.md — Rival brains in @gape/shared: seek, wander, flee and chase on a staggered 5 Hz seeded schedule, wall-safe flee goals, quadrant spawn points, chunk span for sensing
+- [x] 04-03-PLAN.md — Rival brains in @gape/shared: seek, wander, flee and chase on a staggered 5 Hz seeded schedule, wall-safe flee goals, quadrant spawn points, chunk span for sensing
 - [ ] 04-04-PLAN.md — Rivals on screen: hole registry, radius-sorted draw list, 8-slot cut-out shader, one lip per hole in its rim colour, rival palette and names held to the UI-SPEC rules
 
 **Wave 3** *(blocked on Wave 2 completion)*
@@ -186,5 +186,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
 | 3. Dense City | 8/8 | In Progress | - |
-| 4. Rival Holes | 2/9 | In Progress | - |
+| 4. Rival Holes | 3/9 | In Progress | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |

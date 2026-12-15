@@ -44,7 +44,7 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 
 ### Rival AI
 
-- [ ] **AI-01**: Several rival holes roam the city, seek props they can swallow and grow through stages
+- [x] **AI-01**: Several rival holes roam the city, seek props they can swallow and grow through stages
 - [x] **AI-02**: Rival holes compete for the same props as the player
 - [x] **AI-03**: A larger hole can swallow a smaller hole that fits inside it (player or rival)
 - [x] **AI-04**: Rival behaviour is tunable (count, aggression, speed) and runs cheaply on a phone
@@ -119,7 +119,7 @@ Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the a
 | CITY-02 | Phase 3 | Complete |
 | CITY-03 | Phase 3 | Complete |
 | PHY-03 | Phase 3 | Complete |
-| AI-01 | Phase 4 | Pending |
+| AI-01 | Phase 4 | Complete |
 | AI-02 | Phase 4 | Complete |
 | AI-03 | Phase 4 | Complete |
 | AI-04 | Phase 4 | Complete |
