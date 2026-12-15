@@ -60,6 +60,7 @@ export const PROP_RULES: readonly PropRule[] = [
   { defId: 'bicycle', zone: 'sidewalk', pattern: { kind: 'line', offset: 0, spacing: 14, start: 11 }, chance: 0.3, yaw: 'axis' },
   { defId: 'planter', zone: 'plaza', pattern: { kind: 'scatter', perArea: 0.02 } },
   { defId: 'shrub', zone: 'park', pattern: { kind: 'scatter', perArea: 0.02 } },
+  { defId: 'picnic', zone: 'park', pattern: { kind: 'scatter', perArea: 0.005 }, yaw: 'axis' },
 ];
 
 /** The generated city and its props; invalid params or rules throw when this module loads. */

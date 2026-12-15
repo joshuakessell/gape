@@ -1802,6 +1802,35 @@
       "color": "#387c12",
       "srcSha": "80e25849475d27c207dfb15c48ca49b83a2e233e5aaec537bbd82c8f2574fb3e",
       "pipeline": 1
+    },
+    {
+      "id": "picnic-table",
+      "archetype": "picnic",
+      "alsoFor": [],
+      "class": "medium",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "1e814aa0617ae2df8eedde1a251a95aacee46eb604a3c473925181ec160a052b",
+      "file": "picnic-table.dda88e18.glb",
+      "bytes": 13976,
+      "tris": 300,
+      "verts": 328,
+      "tex": 256,
+      "bbox": [
+        0.9601,
+        0.417,
+        1
+      ],
+      "reach": 0.6841,
+      "simplifyError": 0.1164,
+      "luma": 0.52,
+      "gain": 1,
+      "color": "#a07e70",
+      "srcSha": "2d63b23e27056169f1abf4827a630fef67ca53fa027ca3e26f68a018783f0b0d",
+      "pipeline": 1
     }
   ]
 }
