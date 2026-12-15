@@ -38,19 +38,30 @@ function settleSleep(world: World, props: PropBodies): void {
   for (const body of props.bodies) body.sleep();
 }
 
-/** Build the world, ground and prop bodies once; later calls do nothing. */
-export function createPhysics(R: Rapier): void {
-  if (state.world) return;
-  const began = performance.now();
-  const world = new R.World({ x: 0, y: GRAVITY_Y, z: 0 });
+// Everything that can throw, so createPhysics can free the world when it does.
+function buildWorld(R: Rapier, world: World): PropBodies {
   world.timestep = PHYSICS_STEP;
   addGround(R, world);
   addWalls(R, world);
   state.ring = createHoleBody(R, world, START_RADIUS);
   const props = createPropBodies(R, world);
   settleSleep(world, props);
-  state.props = props;
-  state.world = world;
+  return props;
+}
+
+/** Build the world, ground and prop bodies once; later calls do nothing. A failed build frees its half-made world before it rethrows. */
+export function createPhysics(R: Rapier): void {
+  if (state.world) return;
+  const began = performance.now();
+  const world = new R.World({ x: 0, y: GRAVITY_Y, z: 0 });
+  try {
+    state.props = buildWorld(R, world);
+    state.world = world;
+  } catch (e) {
+    state.ring = null;
+    world.free();
+    throw e;
+  }
   recordInit(performance.now() - began);
 }
 

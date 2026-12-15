@@ -5,6 +5,18 @@ import { isPlayPending, notePhysics, startRound } from './session';
 // One load at a time: concurrent callers share this promise. Cleared when it settles.
 let inflight: Promise<boolean> | null = null;
 
+// Start the round, turning a throw (the world steps while it resets) into the error
+// state instead of an unhandled rejection. The engine is ready, so Play retries.
+function tryStart(): void {
+  notePhysics('ready', false);
+  try {
+    startRound();
+  } catch (e) {
+    console.warn('[gape] could not start the round', e);
+    notePhysics('error', false);
+  }
+}
+
 async function load(): Promise<boolean> {
   notePhysics('loading', isPlayPending());
   try {
@@ -14,9 +26,8 @@ async function load(): Promise<boolean> {
     notePhysics('error', false);
     return false;
   }
-  const pending = isPlayPending();
-  notePhysics('ready', false);
-  if (pending) startRound();
+  if (isPlayPending()) tryStart();
+  else notePhysics('ready', false);
   return true;
 }
 
@@ -32,7 +43,7 @@ export function ensurePhysics(): Promise<boolean> {
 /** Play: start now when the engine is ready, otherwise wait for it and start by itself (no second tap). */
 export async function playWhenReady(): Promise<void> {
   if (isPhysicsReady()) {
-    startRound();
+    tryStart();
     return;
   }
   if (!isPlayPending()) notePhysics('loading', true);
