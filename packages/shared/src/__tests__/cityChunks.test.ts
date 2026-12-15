@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { mulberry32 } from '../layout.js';
 import type { PropDef } from '../manifest.js';
-import { assignChunks, chunkGrid, chunkOf } from '../city/chunks.js';
+import { assignChunks, chunkGrid, chunkOf, chunkSpan } from '../city/chunks.js';
 import { generateCity } from '../city/generate.js';
 import { placeRules } from '../city/place.js';
 import type { CityContent, CityParams, ZonedProp } from '../city/types.js';
@@ -126,5 +126,18 @@ describe('generated city chunks', () => {
     const empty = generateCity(PARAMS);
     expect(empty.chunks).toHaveLength(64);
     expect(empty.chunks.every((c) => c.count === 0 && c.top === 0)).toBe(true);
+  });
+});
+
+describe('chunkSpan', () => {
+  const grid = { perSide: 8, size: 14.75, half: 59 };
+
+  it('covers the chunks a sense circle overlaps', () => {
+    expect(chunkSpan(grid, { x: 0, z: 0 }, 14.5)).toEqual({ colMin: 3, colMax: 4, rowMin: 3, rowMax: 4 });
+  });
+
+  it('clamps to the grid at a corner and for a huge radius', () => {
+    expect(chunkSpan(grid, { x: 58, z: -58 }, 5)).toEqual({ colMin: 7, colMax: 7, rowMin: 0, rowMax: 0 });
+    expect(chunkSpan(grid, { x: 0, z: 0 }, 200)).toEqual({ colMin: 0, colMax: 7, rowMin: 0, rowMax: 7 });
   });
 });

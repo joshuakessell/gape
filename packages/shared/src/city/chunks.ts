@@ -1,4 +1,5 @@
 import type { ContentManifest } from '../manifest.js';
+import type { Vec2 } from '../vec2.js';
 import type { Chunk, ChunkedProp, CityParams, ZonedProp } from './types.js';
 import { halfExtent } from './zones.js';
 
@@ -23,6 +24,20 @@ export function chunkOf(grid: ChunkGrid, x: number, z: number): number {
   const col = clampIndex(Math.floor((x + grid.half) / grid.size), grid.perSide);
   const row = clampIndex(Math.floor((z + grid.half) / grid.size), grid.perSide);
   return col + grid.perSide * row;
+}
+
+/** The columns and rows a circle's bounding square overlaps, clamped to the grid. */
+export interface ChunkSpan {
+  colMin: number;
+  colMax: number;
+  rowMin: number;
+  rowMax: number;
+}
+
+/** The chunk columns and rows overlapping a circle: a bounded block to loop for a prop lookup. */
+export function chunkSpan(grid: ChunkGrid, center: Vec2, radius: number): ChunkSpan {
+  const at = (v: number) => clampIndex(Math.floor((v + grid.half) / grid.size), grid.perSide);
+  return { colMin: at(center.x - radius), colMax: at(center.x + radius), rowMin: at(center.z - radius), rowMax: at(center.z + radius) };
 }
 
 function emptyChunk(grid: ChunkGrid, index: number): Chunk {

@@ -23,3 +23,4 @@ export * from './holes.js';
 export * from './rivals.js';
 export * from './rivalGoals.js';
 export * from './rivalAi.js';
+export * from './rivalSpawn.js';
