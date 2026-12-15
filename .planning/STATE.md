@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Rival Holes
 status: executing
-stopped_at: Completed 04-06-PLAN.md
-last_updated: "2026-12-15T05:56:30.460Z"
+stopped_at: Completed 04-07-PLAN.md
+last_updated: "2026-12-15T06:02:49.683Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: 58f31dc46481e293167428c494a6d9532e7023cd
+state_head: 7ec186c8c4ccdebe8debffd37bbbc5e707ae4230
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 33
-  completed_plans: 30
+  completed_plans: 31
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 04 (Rival Holes) — EXECUTING
-Plan: 7 of 9 next (04-05 complete)
+Plan: 8 of 9 next (04-05 complete)
 Status: Ready to execute
 Last activity: 2026-12-15 — Completed 04-05 rivals play the round
 
@@ -79,6 +79,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 4 P04 | 20min | 2 tasks | 13 files |
 | Phase 04 P05 | 25min | 3 tasks | 12 files |
 | Phase 4 P06 | 15min | 2 tasks | 11 files |
+| Phase 4 P07 | 25min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -125,6 +126,7 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-05: startRound runs resetGame then startRivals; resetGame stops rivals first so Title and reset paths are rival-free
 - [Phase 04]: 04-05: rival tuning is snapshotted at startRivals; a config change shows on the next round only
 - [Phase 4]: 04-06: chip layer padding is the plain safe inset; projectChip adds the 96px HUD clearance
+- [Phase 4]: 04-07: lone player skips hole-swallow resolution; a frame where the player is eaten buzzes 80ms only; hole fields of the HUD snapshot published via holeFields()
 
 ### Pending Todos
 
@@ -149,8 +151,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T05:56:30.198Z
-Stopped at: Completed 04-06-PLAN.md
+Last session: 2026-12-15T06:02:49.449Z
+Stopped at: Completed 04-07-PLAN.md
 Resume file: None
 
 ## Deferred Verification
