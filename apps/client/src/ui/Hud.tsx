@@ -14,16 +14,17 @@ function PauseButton() {
   );
 }
 
-function Timer({ hud }: { hud: HudSnapshot }) {
+/** The clock and, after a time extension, its "+Ns" pop. The two are siblings, so each key needs its own prefix. */
+export function Timer({ hud }: { hud: HudSnapshot }) {
   const low = isLowTime(hud.secondsLeft) ? ' hud__timer--low' : '';
   return (
     <div className="hud__timer-wrap">
       {/* keyed so an extension replays the pop */}
-      <div key={hud.extensionSeq} className={`hud__timer${low}`}>
+      <div key={`timer-${hud.extensionSeq}`} className={`hud__timer${low}`}>
         {formatClock(hud.secondsLeft)}
       </div>
       {hud.extensionSeq > 0 && (
-        <span key={hud.extensionSeq} className="hud__extension">
+        <span key={`extension-${hud.extensionSeq}`} className="hud__extension">
           +{hud.extensionSeconds}s
         </span>
       )}
