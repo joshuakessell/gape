@@ -13,8 +13,14 @@ import { REDUCED_MOTION } from './reducedMotion';
 /** The rim lip grows by at most this fraction at the peak of a stage-up pulse. */
 const LIP_POP = 0.12;
 
-/** Lips draw after every other opaque object and ignore the depth test, so towers and buildings never hide a hole. Bigger holes draw later. */
+/** Lips draw after every other opaque object. Bigger holes draw later. */
 const LIP_ORDER = 10;
+
+/**
+ * The player's lip ignores the depth test, so towers and buildings never hide your own rim (Phase 3).
+ * A rival's lip is depth tested, so a rival under a building is hidden with it instead of floating on the roof.
+ */
+export const lipDepthTest = (slot: number): boolean => slot !== 0;
 
 /** Show a lip over a hole: position, pulse-scaled size, rim colour (only written when it changed) and draw order. */
 function placeLip(mesh: Mesh, hole: HoleDraw, slot: number): void {
@@ -40,7 +46,7 @@ function lipSlot(i: number, geometry: TorusGeometry, refs: (Mesh | null)[]) {
       geometry={geometry}
       visible={i === 0}
     >
-      <meshBasicMaterial color={RIM_COLOR} depthTest={false} />
+      <meshBasicMaterial color={RIM_COLOR} depthTest={lipDepthTest(i)} />
     </mesh>
   );
 }
