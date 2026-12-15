@@ -27,6 +27,17 @@ export const NO_OWNER = -1;
  */
 export const propOwners = new Int8Array(placedProps.length).fill(NO_OWNER);
 
+/** Hand every pit prop owned by one hole to another (a swallowed hole's pit goes to its swallower); returns how many moved. */
+export function transferPitProps(from: number, to: number): number {
+  let moved = 0;
+  for (let uid = 0; uid < propOwners.length; uid++) {
+    if (propOwners[uid] !== from) continue;
+    propOwners[uid] = to;
+    moved += 1;
+  }
+  return moved;
+}
+
 /** Placed props grouped by archetype, so each InstancedMesh owns its slice. */
 export const propsByDef: Map<string, CityProp[]> = groupByDef(placedProps);
 
