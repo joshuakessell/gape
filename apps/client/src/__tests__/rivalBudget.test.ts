@@ -108,7 +108,7 @@ describe('rival AI samples', () => {
 });
 
 describe('rival budget through real stepGame frames', () => {
-  it.each([3])('holds the physics, AI and frame budgets with %i rivals', (rivals) => {
+  it.each([3, 6])('holds the physics, AI and frame budgets with %i rivals', (rivals) => {
     const r = run(rivals);
     const half = placedProps.length / 2;
     expect(r.frames).toBe(MEASURED);

@@ -4,8 +4,10 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { placedProps } from '../game/propsRuntime';
 import { resetGame } from '../game/session';
-import { speedForRadius } from '../holeState';
+import { PLAY_BOUNDS, speedForRadius } from '../holeState';
 import { lastVisited, setActiveSetEnabled } from '../physics/activeSet';
+import type { HoleView } from '../physics/propBodies';
+import { setHoleRings } from '../physics/rings';
 import { physicsStats, physicsTiming, stepPhysics } from '../physics/world';
 import { AWAY, bootPhysics, frames } from './physicsKit';
 
@@ -16,6 +18,15 @@ const MAX_VISITED = 200;
 const MEAN_MS = 4;
 const P95_MS = 10;
 const INIT_MS = 1500;
+const RIVAL_RADIUS = 2.7;
+const RIVAL_POINTS = [
+  [28, 28],
+  [-28, 28],
+  [-28, -28],
+  [28, -28],
+  [0, 28],
+  [0, -28],
+] as const;
 const TIERS = [
   { tier: 0, radius: 1.5 },
   { tier: 2, radius: 2.7 },
@@ -52,6 +63,49 @@ function sweep(tier: number, radius: number): SweepResult {
   return { maxAwake, maxVisited, meanMs, p95Ms: times[Math.floor(times.length * 0.95)]! };
 }
 
+interface RivalView extends HoleView {
+  dir: number;
+}
+
+// Rival views at fixed points: odd ids stay parked, even ids move along x at their own z.
+function rivalViews(count: number): RivalView[] {
+  return RIVAL_POINTS.slice(0, count).map(([x, z], i) => ({ id: i + 1, x, z, radius: RIVAL_RADIUS, tier: 2, dt: DT, dir: 1 }));
+}
+
+// Move the moving rivals one frame along their road, reversing at the playable edge.
+function moveRivals(views: readonly RivalView[]): void {
+  const step = speedForRadius(RIVAL_RADIUS) * DT;
+  const edge = PLAY_BOUNDS.halfW - RIVAL_RADIUS;
+  for (const v of views) {
+    if (v.id % 2 === 1) continue;
+    if (Math.abs(v.x + v.dir * step) > edge) v.dir = -v.dir;
+    v.x += v.dir * step;
+  }
+}
+
+// The central-road sweep with rival views beside the player; every view goes to one stepPhysics call.
+function sweepWithRivals(rivals: number): SweepResult {
+  resetGame();
+  const player = { id: 0, x: 0, z: 0, radius: RIVAL_RADIUS, tier: 2, dt: DT };
+  const others = rivalViews(rivals);
+  const all = [player, ...others];
+  setHoleRings(all.map(({ id, x, z, radius }) => ({ id, x, z, radius })));
+  for (let i = 0; i < 60; i++) stepPhysics(all); // warm-up
+  const times: number[] = [];
+  const peak = { awake: 0, visited: 0 };
+  for (player.x = 0; player.x <= SWEEP_END_X; player.x += speedForRadius(RIVAL_RADIUS) * DT) {
+    moveRivals(others);
+    const began = performance.now();
+    stepPhysics(all);
+    times.push(performance.now() - began);
+    peak.awake = Math.max(peak.awake, physicsStats().awake);
+    peak.visited = Math.max(peak.visited, lastVisited());
+  }
+  times.sort((x, y) => x - y);
+  const meanMs = times.reduce((sum, t) => sum + t, 0) / times.length;
+  return { maxAwake: peak.awake, maxVisited: peak.visited, meanMs, p95Ms: times[Math.floor(times.length * 0.95)]! };
+}
+
 describe('physics budget on the full city', () => {
   it('has every body, asleep, at boot and after idle frames', () => {
     resetGame();
@@ -67,6 +121,16 @@ describe('physics budget on the full city', () => {
     expect(r.maxAwake).toBeLessThanOrEqual(MAX_AWAKE);
     expect(r.maxVisited).toBeLessThanOrEqual(MAX_VISITED);
     expect(r.maxVisited).toBeLessThan(placedProps.length / 4);
+    expect(r.meanMs).toBeLessThanOrEqual(MEAN_MS);
+    expect(r.p95Ms).toBeLessThanOrEqual(P95_MS);
+  }, 30_000);
+
+  it.each([3, 6])('keeps the budget with %i rival views, parked and moving, beside the sweeping player', (rivals) => {
+    const r = sweepWithRivals(rivals);
+    const half = placedProps.length / 2;
+    expect(r.maxAwake).toBeLessThanOrEqual(Math.min(MAX_AWAKE * (1 + rivals), half));
+    expect(r.maxVisited).toBeLessThanOrEqual(Math.min(MAX_VISITED * (1 + rivals), half));
+    expect(r.maxVisited).toBeLessThan(half);
     expect(r.meanMs).toBeLessThanOrEqual(MEAN_MS);
     expect(r.p95Ms).toBeLessThanOrEqual(P95_MS);
   }, 30_000);
