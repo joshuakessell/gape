@@ -49,17 +49,19 @@ export function seedPoses(): void {
 
 seedPoses(); // the Title shows the city before the engine exists
 
-/** Mark one prop swallowed. */
+/** Props swallowed so far; kept by markGone and resetProps so the round-end check never scans the city. */
+let goneCount = 0;
+
+/** Mark one prop swallowed (counted once, however often it is called). */
 export function markGone(uid: number): void {
+  if (propPhases.get(uid) !== 'gone') goneCount += 1;
   propPhases.set(uid, 'gone');
   poseState.version += 1; // redraw so the hidden instance shows
 }
 
 /** How many props are not yet swallowed. */
 export function remaining(): number {
-  let count = 0;
-  for (const phase of propPhases.values()) if (phase !== 'gone') count += 1;
-  return count;
+  return placedProps.length - goneCount;
 }
 
 /** True once every prop has been swallowed. */
@@ -73,5 +75,6 @@ export function allPropsGone(): boolean {
  */
 export function resetProps(): void {
   for (const uid of propPhases.keys()) propPhases.set(uid, 'rest');
+  goneCount = 0;
   seedPoses();
 }

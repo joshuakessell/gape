@@ -43,3 +43,8 @@ export function isolate(uid: number, radius = 6): number {
   }
   return cleared;
 }
+
+/** Put one body to sleep where it is (test hook); does nothing before the engine is ready. */
+export function sleepBody(uid: number): void {
+  propBodiesOrNull()?.bodies[uid]?.sleep();
+}

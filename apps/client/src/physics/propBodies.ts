@@ -103,14 +103,17 @@ function phaseInput(pb: PropBodies, uid: number, view: HoleView): PhaseInput {
   return { phase, classAllowed, dist, holeRadius: view.radius, lowestY };
 }
 
+/** What this frame's rules say about a live prop: the phase it moves to and whether it is a too-big prop under the hole. */
+export function phaseDecision(pb: PropBodies, uid: number, view: HoleView): { next: PropPhase; resists: boolean } {
+  const input = phaseInput(pb, uid, view);
+  return { next: nextPhase(input), resists: resists(input) };
+}
+
 // A too-big prop under the hole rocks; stepping off or growing resets its clock so a new approach kicks at once.
 function stepProp(pb: PropBodies, uid: number, view: HoleView): void {
-  const phase = propPhases.get(uid);
-  if (phase === undefined || phase === 'gone') return;
-  const input = phaseInput(pb, uid, view);
-  const next = nextPhase(input);
-  if (next !== phase) setPhase(pb, uid, next);
-  if (resists(input)) stepWobble(pb, uid, view.dt);
+  const { next, resists: rocks } = phaseDecision(pb, uid, view);
+  if (next !== propPhases.get(uid)) setPhase(pb, uid, next);
+  if (rocks) stepWobble(pb, uid, view.dt);
   else wobbleT[uid] = 0;
 }
 
