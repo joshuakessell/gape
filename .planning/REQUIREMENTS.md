@@ -39,7 +39,7 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 - [x] **CITY-01**: The play area is a city layout of roads, sidewalks, blocks, parks and buildings
 - [x] **CITY-02**: Props are placed where they belong (lamps and benches on sidewalks, cars on roads, trees in parks, buildings on lots)
 - [x] **CITY-03**: The city has wide prop variety across every size class, from litter up to buildings
-- [ ] **CITY-04**: Props use real 3D models from Joshua's generated asset packs, converted to web-ready, phone-sized assets
+- [x] **CITY-04**: Props use real 3D models from Joshua's generated asset packs, converted to web-ready, phone-sized assets
 - [x] **CITY-05**: A documented pipeline adds new generated assets to the manifest
 
 ### Rival AI
@@ -123,7 +123,7 @@ Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the a
 | AI-02 | Phase 4 | Complete |
 | AI-03 | Phase 4 | Complete |
 | AI-04 | Phase 4 | Complete |
-| CITY-04 | Phase 5 | Pending |
+| CITY-04 | Phase 5 | Complete |
 | CITY-05 | Phase 5 | Complete |
 | MOB-03 | Phase 5 | Pending |
 | MOB-04 | Phase 5 | Complete |
