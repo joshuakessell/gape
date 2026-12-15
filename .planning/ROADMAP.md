@@ -140,7 +140,7 @@ Plans:
   3. A hole that fully fits inside a larger hole is swallowed by it, whether the smaller hole is a rival or the player.
   4. Rival count, aggression and speed can be changed from one tuning config, and the next round reflects the new values.
   5. A round with several rivals running holds a smooth frame rate on a mid-range phone.
-**Plans**: 5/9 plans executed
+**Plans**: 6/9 plans executed
 
 Plans:
 **Wave 1**
@@ -153,7 +153,7 @@ Plans:
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [x] 04-05-PLAN.md — Rivals play the round: tuning read at round start with a DEV URL override, spawns, 5 Hz brains, steering and per-hole scoring in the frame loop, swallowable-only sensing, and a vitest setup that keeps every legacy test rival-free
-- [ ] 04-06-PLAN.md — Rival name chips that follow each rival on screen, projected once per frame after the camera, written only on change
+- [x] 04-06-PLAN.md — Rival name chips that follow each rival on screen, projected once per frame after the camera, written only on change
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 04-07-PLAN.md — Holes swallow holes in play: a bigger rival ends the round as 'swallowed', the player and rivals eat rivals with gains and pit handover, one event per frame, final place
@@ -186,5 +186,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
 | 3. Dense City | 8/8 | In Progress | - |
-| 4. Rival Holes | 5/9 | In Progress | - |
+| 4. Rival Holes | 6/9 | In Progress | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |

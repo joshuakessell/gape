@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Rival Holes
 status: executing
-stopped_at: Completed 04-05-PLAN.md
-last_updated: "2026-12-15T05:51:53.131Z"
+stopped_at: Completed 04-06-PLAN.md
+last_updated: "2026-12-15T05:56:30.460Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: 393dceb66192393c277bc105d425041c2fc94d97
+state_head: 58f31dc46481e293167428c494a6d9532e7023cd
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 33
-  completed_plans: 29
+  completed_plans: 30
   percent: 20
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 04 (Rival Holes) — EXECUTING
-Plan: 6 of 9 next (04-05 complete)
-Status: Executing Phase 04
+Plan: 7 of 9 next (04-05 complete)
+Status: Ready to execute
 Last activity: 2026-12-15 — Completed 04-05 rivals play the round
 
 Progress: [██░░░░░░░░] 20%
@@ -78,6 +78,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 04 P03 | 10min | 3 tasks | 8 files |
 | Phase 4 P04 | 20min | 2 tasks | 13 files |
 | Phase 04 P05 | 25min | 3 tasks | 12 files |
+| Phase 4 P06 | 15min | 2 tasks | 11 files |
 
 ## Accumulated Context
 
@@ -123,6 +124,7 @@ Recent decisions affecting current work:
 - [Phase 4]: 04-04: cut-out wins by painting holes smallest-first in one shader loop of MAX_HOLES
 - [Phase 04]: 04-05: startRound runs resetGame then startRivals; resetGame stops rivals first so Title and reset paths are rival-free
 - [Phase 04]: 04-05: rival tuning is snapshotted at startRivals; a config change shows on the next round only
+- [Phase 4]: 04-06: chip layer padding is the plain safe inset; projectChip adds the 96px HUD clearance
 
 ### Pending Todos
 
@@ -147,8 +149,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T05:51:52.928Z
-Stopped at: Completed 04-05-PLAN.md
+Last session: 2026-12-15T05:56:30.198Z
+Stopped at: Completed 04-06-PLAN.md
 Resume file: None
 
 ## Deferred Verification
