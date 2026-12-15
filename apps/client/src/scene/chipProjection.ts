@@ -72,14 +72,20 @@ function projectRim(camera: Camera, hole: HoleCore, viewport: ChipViewport): Rim
 
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
-/** True when any part of the rim's box is on screen. */
-function onScreen(rim: RimBox, viewport: ChipViewport): boolean {
-  return rim.maxX >= 0 && rim.minX <= viewport.width && rim.maxY >= 0 && rim.minY <= viewport.height;
+/** A chip shows only while at least this fraction of its rim's box is on screen; below that it labels nothing visible. */
+export const MIN_RIM_ON_SCREEN = 0.3;
+
+/** The fraction (0..1) of the rim's box that lies on screen. */
+function onScreenFraction(rim: RimBox, viewport: ChipViewport): number {
+  const w = Math.min(rim.maxX, viewport.width) - Math.max(rim.minX, 0);
+  const h = Math.min(rim.maxY, viewport.height) - Math.max(rim.minY, 0);
+  if (w <= 0 || h <= 0) return 0;
+  return (w * h) / ((rim.maxX - rim.minX) * (rim.maxY - rim.minY));
 }
 
 /**
  * Where a rival's name chip goes: centred on the hole, its bottom CHIP_GAP above the rim top, clamped
- * inside the safe rectangle (below the HUD) while any of the rim is on screen, hidden once none is.
+ * inside the safe rectangle (below the HUD) while at least MIN_RIM_ON_SCREEN of the rim is on screen, hidden below that.
  */
 export function projectChip(camera: Camera, hole: HoleCore, viewport: ChipViewport): ChipPlacement {
   const rim = projectRim(camera, hole, viewport);
@@ -87,5 +93,5 @@ export function projectChip(camera: Camera, hole: HoleCore, viewport: ChipViewpo
   const x = clamp(rim.cx, viewport.safeLeft + halfW, viewport.width - viewport.safeRight - halfW);
   const top = viewport.safeTop + HUD_CLEARANCE + viewport.chipHeight;
   const y = clamp(rim.minY - CHIP_GAP, top, viewport.height - viewport.safeBottom);
-  return { visible: onScreen(rim, viewport), x, y };
+  return { visible: onScreenFraction(rim, viewport) >= MIN_RIM_ON_SCREEN, x, y };
 }

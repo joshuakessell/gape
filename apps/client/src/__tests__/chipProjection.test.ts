@@ -3,7 +3,7 @@ import { OrthographicCamera, Vector3 } from 'three';
 import { STAGES, initialGrowth } from '@gape/shared';
 import type { HoleCore } from '@gape/shared';
 import { CAMERA_FAR, CAMERA_NEAR, CAMERA_OFFSET, CAMERA_PULLBACK, zoomForViewport } from '../scene/cameraConfig';
-import { CHIP_GAP, HUD_CLEARANCE, type ChipViewport, projectChip } from '../scene/chipProjection';
+import { CHIP_GAP, HUD_CLEARANCE, MIN_RIM_ON_SCREEN, type ChipViewport, projectChip } from '../scene/chipProjection';
 
 const W = 390;
 const H = 844;
@@ -90,5 +90,34 @@ describe('projectChip', () => {
     const low = projectChip(cam, holeAt(-up.x * 14, -up.z * 14, 1.5), VIEWPORT);
     expect(low.visible).toBe(true);
     expect(low.y).toBeLessThanOrEqual(H - VIEWPORT.safeBottom);
+  });
+});
+
+describe('the on-screen fraction rule', () => {
+  const cam = cameraAt(0, 0, 1.5);
+  const left = new Vector3(-1, 0, 1).normalize();
+
+  /** A hole whose centre sits at this screen x (walked along ground-left of the focus). */
+  function holeAtScreenX(targetX: number): HoleCore {
+    let d = 0;
+    while (pixel(cam, left.x * d, left.z * d).x > targetX) d += 0.01;
+    return holeAt(left.x * d, left.z * d, 1.5);
+  }
+
+  /** The rim box's width in pixels, from the eight rim extremes. */
+  const rimWidth = (h: HoleCore): number => {
+    const xs = [0, 45, 90, 135, 180, 225, 270, 315].map((deg) => pixel(cam, h.pos.x + Math.cos((deg * Math.PI) / 180) * 1.5, h.pos.z + Math.sin((deg * Math.PI) / 180) * 1.5).x);
+    return Math.max(...xs) - Math.min(...xs);
+  };
+
+  it('hides a chip whose rim is only a sliver on screen, instead of pinning it at the clamp', () => {
+    const half = rimWidth(holeAt(0, 0, 1.5)) / 2;
+    expect(projectChip(cam, holeAtScreenX(-half * 0.8), VIEWPORT).visible).toBe(false);
+  });
+
+  it('shows it again once at least the minimum fraction of the rim is on screen', () => {
+    const half = rimWidth(holeAt(0, 0, 1.5)) / 2;
+    expect(projectChip(cam, holeAtScreenX(-half * 0.2), VIEWPORT).visible).toBe(true);
+    expect(MIN_RIM_ON_SCREEN).toBe(0.3);
   });
 });
