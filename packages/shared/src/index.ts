@@ -19,3 +19,4 @@ export * from './city/place.js';
 export * from './city/chunks.js';
 export * from './city/variants.js';
 export * from './city/generate.js';
+export * from './holes.js';
