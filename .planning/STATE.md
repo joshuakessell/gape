@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Real Assets & Phone Hardening
 status: executing
-stopped_at: Completed 05-08-PLAN.md
-last_updated: "2026-12-15T09:12:00.471Z"
+stopped_at: Completed 05-09-PLAN.md
+last_updated: "2026-12-15T09:29:33.657Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: 7bf02fde02795ed91f756ae5927fc3828a898bd4
+state_head: 237c5350190f7b1951ed19dbce88e3559e48adf1
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 42
-  completed_plans: 41
+  completed_plans: 42
   percent: 20
 ---
 
@@ -90,6 +90,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 05 P06 | 10min | 2 tasks | 13 files |
 | Phase 5 P07 | 12min | 3 tasks | 9 files |
 | Phase 05 P08 | 60min | 2 tasks | 22 files |
+| Phase 05 P09 | 25min | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -147,6 +148,8 @@ Recent decisions affecting current work:
 - [Phase 05]: 05-06: load order nearest-to-spawn then class; pump uploads one model per frame and disturbs DPR governor
 - [Phase 5]: 05-07: model reach widens culling per prop (propReach); CHUNK_PAD unchanged at 3.54; stage 5 render budget headroom ~3% (436,158 of 450,000)
 - [Phase 05]: 05-08: all six optional archetypes kept (mailbox, bicycle, planter, shrub, picnic, fountain) with low-triangle models; stage 5 render budget now 449,485 of 450,000; per-row saturation option added and pebble desaturated
+- [Phase 05]: 05-09: model-fetch ceiling asserted at 30 s on SwiftShader; 15 s phone target reported, not asserted (E2E_MODELS_BUDGET_MS=15000 to enforce on real GPU)
+- [Phase 05]: 05-09: ModelWarmup idle callback has a 2 s timeout so shader warm-up runs even when the Title never idles
 
 ### Pending Todos
 
@@ -171,8 +174,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T09:12:00.220Z
-Stopped at: Completed 05-08-PLAN.md
+Last session: 2026-12-15T09:29:33.389Z
+Stopped at: Completed 05-09-PLAN.md
 Resume file: None
 
 ## Deferred Verification

@@ -173,7 +173,7 @@ Plans:
   3. On a throttled mobile connection (for example the DevTools Fast 4G profile) the title screen becomes interactive quickly while compressed city assets load progressively instead of blocking first load.
   4. A full round with real assets, physics and rivals holds a smooth frame rate on a mid-range phone from start to results (target 60 fps, no sustained dips below about 30).
   5. Moving between title, round, pause, results and Play Again shows no frame hitches, even with the full assets and physics loaded.
-**Plans**: 8/9 plans executed
+**Plans**: 9/9 plans executed
 
 Plans:
 **Wave 1**
@@ -195,7 +195,7 @@ Plans:
 - [x] 05-08-PLAN.md — Optional new archetypes (mailbox, bicycle, planter, shrub, picnic, fountain) through the README path, each kept only if the full suite stays green
 
 **Wave 6** *(blocked on Wave 5 completion)*
-- [ ] 05-09-PLAN.md — Measured on a throttled phone profile: pinned Playwright, gzip server, Fast 4G title-interactive and progressive-load spec, transition hitch smoke with E2E-only hooks, immutable caching for hashed files
+- [x] 05-09-PLAN.md — Measured on a throttled phone profile: pinned Playwright, gzip server, Fast 4G title-interactive and progressive-load spec, transition hitch smoke with E2E-only hooks, immutable caching for hashed files
 **UI hint**: yes
 
 ## Progress
@@ -209,4 +209,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
 | 3. Dense City | 8/8 | In Progress | - |
 | 4. Rival Holes | 9/9 | In Progress | - |
-| 5. Real Assets & Phone Hardening | 8/9 | In Progress | - |
+| 5. Real Assets & Phone Hardening | 9/9 | In Progress | - |
