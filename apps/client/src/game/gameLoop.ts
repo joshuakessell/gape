@@ -1,9 +1,15 @@
 import { DEFAULT_ROUND_CONFIG, applyEaten, applyScore, clampDt, endRound, stepHole, tickRound } from '@gape/shared';
 import { HOLE_SPEED, MAX_DT, PLAY_BOUNDS, holeState } from '../holeState';
 import { readMoveInput } from '../input/useHoleControls';
+import type { HoleView } from '../physics/propBodies';
+import { stepPhysics } from '../physics/world';
 import { allPropsGone } from './propsRuntime';
 import { noteExtension, publishHud, round } from './session';
-import { stepSwallow } from './swallowSystem';
+
+function holeView(dt: number): HoleView {
+  const { pos, growth } = holeState;
+  return { x: pos.x, z: pos.z, radius: growth.radius, tier: growth.tier, dt };
+}
 
 // Checked every running frame (one comparison when nothing is reached), and
 // before tickRound, so a goal reached on the buzzer frame still extends it.
@@ -14,12 +20,12 @@ function applyBenchmarks(): void {
   if (allPropsGone()) round.state = endRound(round.state, 'cleared');
 }
 
-/** The one simulation step per frame: move, swallow, grow, benchmarks, tick, publish. Runs only mid-round. */
+/** The one simulation step per frame: move, physics, grow, benchmarks, tick, publish. Runs only mid-round. */
 export function stepGame(rawDt: number): void {
   if (round.state.status !== 'running') return;
   const dt = clampDt(rawDt, MAX_DT);
   holeState.pos = stepHole(holeState.pos, readMoveInput(), { speed: HOLE_SPEED, dt, bounds: PLAY_BOUNDS });
-  for (const points of stepSwallow(dt)) holeState.growth = applyEaten(holeState.growth, points);
+  for (const points of stepPhysics(holeView(dt))) holeState.growth = applyEaten(holeState.growth, points);
   applyBenchmarks();
   round.state = tickRound(round.state, dt);
   publishHud();

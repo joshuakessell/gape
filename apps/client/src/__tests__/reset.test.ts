@@ -1,10 +1,9 @@
 import { applyEaten, initialGrowth } from '@gape/shared';
 import { describe, expect, it } from 'vitest';
 import { stepGame } from '../game/gameLoop';
-import { placedProps, propRuntime } from '../game/propsRuntime';
+import { markGone, placedProps, propPhases } from '../game/propsRuntime';
 import { getEpoch, publishHud, resetGame, round, startRound, toTitle } from '../game/session';
 import { getHud } from '../game/store';
-import { stepSwallow } from '../game/swallowSystem';
 import { START_RADIUS, holeState } from '../holeState';
 
 const DT = 1 / 32;
@@ -19,18 +18,15 @@ function stepUntilResults(): void {
   if (i >= CAP) throw new Error('round never ended');
 }
 
-function motions() {
-  return [...propRuntime.values()];
+function phases() {
+  return [...propPhases.values()];
 }
 
 function dirtyRoundToResults(): void {
   holeState.pos = { x: 5, z: -3 };
   holeState.pressed.add('KeyD');
   for (let i = 0; i < 8; i++) holeState.growth = applyEaten(holeState.growth, 1);
-  const [a, b, c] = motions();
-  Object.assign(a!, { phase: 'gone', t: 0 });
-  Object.assign(b!, { phase: 'sinking', t: 0.5 });
-  Object.assign(c!, { phase: 'settled', t: 1 });
+  for (const uid of [0, 1, 2]) markGone(uid);
   holeState.pressed.clear();
   stepUntilResults();
 }
@@ -39,7 +35,7 @@ function snapshot() {
   return structuredClone({
     pos: holeState.pos,
     growth: holeState.growth,
-    motions: motions().map((m) => ({ phase: m.phase, t: m.t })),
+    phases: phases(),
     round: round.state,
     hud: getHud(),
   });
@@ -59,24 +55,8 @@ describe('full reset', () => {
     expect(holeState.growth).toEqual(initialGrowth(START_RADIUS));
     expect(holeState.pressed.size).toBe(0);
     expect(holeState.target).toBeNull();
-    for (const m of motions()) expect(m).toEqual({ phase: 'idle', t: 0 });
+    for (const phase of phases()) expect(phase).toBe('rest');
     expect(getHud()).toMatchObject({ score: 0, tier: 0, secondsLeft: 60, screen: 'playing' });
-  });
-
-  it('stepSwallow reports a swallowed prop exactly once', () => {
-    resetGame();
-    const pebble = placedProps.find((p) => p.defId === 'pebble')!;
-    holeState.pos = { ...pebble.pos };
-    holeState.growth = { ...holeState.growth, radius: 3 };
-    let hits = 0;
-    for (let i = 0; i < 200 && propRuntime.get(pebble.uid)!.phase !== 'gone'; i++) {
-      const pts = stepSwallow(DT);
-      if (pts.length > 0) hits += 1;
-    }
-    expect(propRuntime.get(pebble.uid)!.phase).toBe('gone');
-    expect(hits).toBe(1);
-    expect(stepSwallow(DT)).toHaveLength(0);
-    resetGame();
   });
 
   it('three Play Again cycles are identical and keep the same objects', () => {
@@ -84,8 +64,7 @@ describe('full reset', () => {
     publishHud();
     startRound();
     const start = snapshot();
-    const map = propRuntime;
-    const firstMotion = motions()[0];
+    const map = propPhases;
     const props = placedProps;
     const pressed = holeState.pressed;
     for (let cycle = 0; cycle < 3; cycle++) {
@@ -93,8 +72,7 @@ describe('full reset', () => {
       startRound();
       expect(snapshot()).toEqual(start);
     }
-    expect(propRuntime).toBe(map);
-    expect(motions()[0]).toBe(firstMotion);
+    expect(propPhases).toBe(map);
     expect(placedProps).toBe(props);
     expect(holeState.pressed).toBe(pressed);
   });
