@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { speedForRadius } from '../holeState';
-import { STAGES } from '@gape/shared';
+import { MAX_DT, speedForRadius } from '../holeState';
+import { RING_TELEPORT, STAGES } from '@gape/shared';
 import { GROUND_MARGIN, MAX_ASPECT, viewReach, viewUnitsForRadius, zoomForViewport } from '../scene/cameraConfig';
 
 describe('zoomForViewport', () => {
@@ -18,6 +18,16 @@ describe('zoomForViewport', () => {
   it('zooms out with the hole radius', () => {
     expect(zoomForViewport(390, 844, 5.2)).toBeCloseTo(390 / viewUnitsForRadius(5.2), 10);
     expect(zoomForViewport(390, 844, 5.2)).toBeLessThan(zoomForViewport(390, 844));
+  });
+});
+
+describe('ring teleport threshold', () => {
+  it.each(STAGES.map((s) => s.radius))('is not reached by one worst-case frame of steering at radius %s', (r) => {
+    expect(speedForRadius(r) * MAX_DT).toBeLessThan(RING_TELEPORT);
+  });
+
+  it('leaves Abyss steering (about 1.43 units a frame) a clear margin under it', () => {
+    expect(speedForRadius(5.2) * MAX_DT).toBeCloseTo(1.43, 1);
   });
 });
 
