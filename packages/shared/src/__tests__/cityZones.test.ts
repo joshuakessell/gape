@@ -129,7 +129,7 @@ describe('generateCity determinism', () => {
       expectExactPartition(city);
       expectEveryQuadrantMixed(city);
     }
-  });
+  }, 30_000); // 20 full cities: ~1.5 s locally, ~7 s on the CI runner (over the 5 s default)
 
   it('shuffles the block uses differently for different seeds', () => {
     const uses = new Set<string>();
