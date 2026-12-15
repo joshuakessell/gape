@@ -2,11 +2,11 @@
 gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Real Assets & Phone Hardening
-status: executing
+status: verification_deferred_human
 stopped_at: Completed 05-09-PLAN.md
 last_updated: "2026-12-15T09:29:33.657Z"
 last_activity: 2026-12-15
-last_activity_desc: Phase 04 execution started
+last_activity_desc: Phase 05 verified (human_needed); all 5 phases built
 state_head: 237c5350190f7b1951ed19dbce88e3559e48adf1
 progress:
   total_phases: 5
@@ -23,16 +23,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-12-06)
 
 **Core value:** On a phone, a round of gape feels great: you swallow your way through a believable city, the hole grows through clear size stages, and the countdown pressure of hitting the next points benchmark keeps you playing.
-**Current focus:** Phase 04 — Rival Holes
+**Current focus:** Milestone built; real-phone checks for Phases 02-05 pending
 
 ## Current Position
 
-Phase: 04 (Rival Holes) — EXECUTING
-Plan: 9 of 9 next (04-05 complete)
-Status: Phase complete — ready for verification
-Last activity: 2026-12-15 — Completed 04-05 rivals play the round
+Phase: 05 (Real Assets & Phone Hardening) — BUILT, VERIFIED (human_needed)
+Plan: 9 of 9 complete
+Status: All 5 roadmap phases built and verified to human_needed; phone UAT batched (02-UAT..05-UAT)
+Last activity: 2026-12-15 — Phase 05 verification, security and validation complete
 
-Progress: [██░░░░░░░░] 20%
+Progress: [██████████] all plans complete (phases 02-05 awaiting phone checks)
 
 Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are already shipped on main and sit outside this roadmap. Roadmap phases restart at 1.
 
@@ -185,3 +185,4 @@ Resume file: None
 | 02 | verification_deferred_human | /gsd-verify-work 02 (phone checks batched for the end of the autopilot run) |
 | 03 | verification_deferred_human | /gsd-verify-work 03 (phone checks batched for the end of the autopilot run) |
 | 04 | verification_deferred_human | /gsd-verify-work 04 (phone checks batched for the end of the autopilot run) |
+| 05 | verification_deferred_human | /gsd-verify-work 05 (phone checks batched for the end of the autopilot run) |
