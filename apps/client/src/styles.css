@@ -460,7 +460,7 @@ canvas {
   background: var(--secondary-glass);
   border: 3px solid var(--ink);
   border-radius: var(--r-pill);
-  color: #fff;
+  color: var(--white);
   text-align: center;
   pointer-events: none;
 }
@@ -632,7 +632,7 @@ canvas {
   background: var(--secondary);
   border: 3px solid var(--ink);
   border-radius: var(--r-pill);
-  color: #fff;
+  color: var(--white);
   font-size: 14px;
   font-weight: 900;
   line-height: 1.5;
