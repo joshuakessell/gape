@@ -17,6 +17,7 @@ import {
 } from '@gape/shared';
 import { PLAY_BOUNDS, speedForRadius } from '../holeState';
 import { type Rival, allHoles, clearRivals, holeById, holeStarts, rivals, setRivals, spawnRivals } from './holes';
+import { recordAi } from './aiTiming';
 import { bestProp } from './rivalSense';
 import { setHoleRings } from '../physics/rings';
 
@@ -97,8 +98,7 @@ function ease(rival: Rival, dt: number): void {
   if (radius !== rival.growth.radius) rival.growth = { ...rival.growth, radius };
 }
 
-/** One frame of every alive rival: decide when due, steer, ease its opening. Called only mid-round. */
-export function stepRivals(dt: number): void {
+function runRivals(dt: number): void {
   clock += dt;
   for (const brain of brains) {
     if (!brain.rival.alive) continue;
@@ -106,4 +106,11 @@ export function stepRivals(dt: number): void {
     steer(brain, dt);
     ease(brain.rival, dt);
   }
+}
+
+/** One frame of every alive rival: decide when due, steer, ease its opening. Called only mid-round; times itself for the DEV readout. */
+export function stepRivals(dt: number): void {
+  const began = performance.now();
+  runRivals(dt);
+  recordAi(performance.now() - began);
 }
