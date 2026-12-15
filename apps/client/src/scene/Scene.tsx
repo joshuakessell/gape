@@ -4,6 +4,7 @@ import { useHoleControls } from '../input/useHoleControls';
 import { CameraRig } from './CameraRig';
 import { Ground } from './Ground';
 import { Holes } from './Hole';
+import { ModelPump } from './ModelPump';
 import { Props } from './Props';
 import { RivalLabelDriver } from './RivalLabelDriver';
 
@@ -22,6 +23,7 @@ export function Scene() {
       <RivalLabelDriver />
       <Ground />
       <Props />
+      <ModelPump />
       <Holes />
     </>
   );

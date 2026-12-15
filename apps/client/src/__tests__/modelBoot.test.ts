@@ -13,8 +13,14 @@ const fake = (id: string): LoadedModel => ({ id, material: {} as LoadedModel['ma
 async function fresh() {
   vi.resetModules();
   vi.doMock('../game/physicsBoot', () => ({ ensurePhysics: () => ensurePhysics() }));
-  const [boot, store, slots] = await Promise.all([import('../game/modelBoot'), import('../models/store'), import('../models/slots')]);
-  return { boot, store, ids: slots.slotModelIds() };
+  const [boot, store, slots, pump, order] = await Promise.all([
+    import('../game/modelBoot'),
+    import('../models/store'),
+    import('../models/slots'),
+    import('../models/pump'),
+    import('../models/order'),
+  ]);
+  return { boot, store, pump, ids: slots.slotModelIds(), order, slots };
 }
 
 beforeEach(() => {
@@ -39,23 +45,52 @@ describe('bootAssets', () => {
     expect(loadModel).toHaveBeenCalled();
   });
 
-  it.each([true, false])('loads every slot model once when physics settles %s, all ending ready', async (ok) => {
+  it.each([true, false])('loads every slot model once when physics settles %s, all ending decoded until the pump runs', async (ok) => {
     ensurePhysics.mockResolvedValue(ok);
-    const { boot, store, ids } = await fresh();
+    const { boot, store, pump, ids } = await fresh();
     await boot.bootAssets(loadModel);
     await settle();
     expect(loadModel).toHaveBeenCalledTimes(ids.length);
+    expect(ids.every((id) => store.statusOf(id) === 'decoded')).toBe(true);
+    while (pump.pumpOnce(() => undefined)) {
+      // one per call
+    }
     expect(ids.every((id) => store.statusOf(id) === 'ready')).toBe(true);
   });
 
-  it('marks a model whose load rejects failed and still readies the others', async () => {
+  it('asks for models in load order with no more than 6 pending at once', async () => {
+    ensurePhysics.mockResolvedValue(true);
+    const { boot, ids, order, slots } = await fresh();
+    const release: (() => void)[] = [];
+    let pending = 0;
+    let peak = 0;
+    const requested: string[] = [];
+    loadModel.mockImplementation((entry) => {
+      requested.push(entry.id);
+      peak = Math.max(peak, ++pending);
+      return new Promise((resolve) => release.push(() => { pending--; resolve(fake(entry.id)); }));
+    });
+    await boot.bootAssets(loadModel);
+    await settle();
+    while (release.length > 0) {
+      release.shift()!();
+      await settle();
+    }
+    const { MODELS } = await import('../content/models');
+    const wanted = new Set(ids);
+    const expected = order.loadOrder(MODELS.filter((m) => wanted.has(m.id)), order.nearestByModel(slots.SLOTS, order.PLAYER_SPAWN));
+    expect(requested).toEqual(expected);
+    expect(peak).toBeLessThanOrEqual(6);
+  });
+
+  it('marks a model whose load rejects twice failed and still loads the others', async () => {
     ensurePhysics.mockResolvedValue(true);
     const { boot, store, ids } = await fresh();
     loadModel.mockImplementation((entry) => (entry.id === ids[0] ? Promise.reject(new Error('corrupt')) : Promise.resolve(fake(entry.id))));
     await boot.bootAssets(loadModel);
     await settle();
     expect(store.statusOf(ids[0]!)).toBe('failed');
-    expect(ids.slice(1).every((id) => store.statusOf(id) === 'ready')).toBe(true);
+    expect(ids.slice(1).every((id) => store.statusOf(id) === 'decoded')).toBe(true);
     expect(console.warn).toHaveBeenCalledTimes(1);
   });
 
