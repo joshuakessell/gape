@@ -42,15 +42,50 @@ export function rotateYaw(data: Float32Array, deg: number): Float32Array {
   return out;
 }
 
-/** Apply a column-major 4x4 matrix to xyz points, or its linear part (renormalised) to normals. */
+type Mat3 = readonly [number, number, number, number, number, number, number, number, number];
+
+/** The 3x3 linear part of a column-major 4x4 matrix, as columns [c0, c1, c2]. */
+function linear(m: ArrayLike<number>): Mat3 {
+  return [m[0] ?? 0, m[1] ?? 0, m[2] ?? 0, m[4] ?? 0, m[5] ?? 0, m[6] ?? 0, m[8] ?? 0, m[9] ?? 0, m[10] ?? 0];
+}
+
+/** Determinant of the linear part; negative means the matrix mirrors the model and flips triangle winding. */
+export function determinant3(m: ArrayLike<number>): number {
+  const [a, b, c, d, e, f, g, h, i] = linear(m);
+  return a * (e * i - f * h) - d * (b * i - c * h) + g * (b * f - c * e);
+}
+
+/** Inverse transpose of the linear part (column-major), the matrix normals must use; the linear part itself if singular. */
+export function normalMatrix(m: ArrayLike<number>): Mat3 {
+  const [a, b, c, d, e, f, g, h, i] = linear(m);
+  const det = determinant3(m);
+  if (Math.abs(det) < 1e-12) return linear(m);
+  // Cofactors of a column-major matrix are the columns of the inverse transpose, times det.
+  const cof: number[] = [e * i - f * h, f * g - d * i, d * h - e * g, c * h - b * i, a * i - c * g, b * g - a * h, b * f - c * e, c * d - a * f, a * e - b * d];
+  return cof.map((v) => v / det) as unknown as Mat3;
+}
+
+/** Swap two indices of every triangle, reversing its winding. */
+export function flipWinding(indices: Uint32Array): Uint32Array {
+  const out = indices.slice();
+  for (let t = 0; t + 2 < out.length; t += 3) {
+    out[t + 1] = indices[t + 2] ?? 0;
+    out[t + 2] = indices[t + 1] ?? 0;
+  }
+  return out;
+}
+
+/** Apply a column-major 4x4 matrix to xyz points, or its inverse transpose (renormalised) to normals. */
 export function applyMatrix(data: Float32Array, m: ArrayLike<number>, kind: 'point' | 'normal'): Float32Array {
+  const use = kind === 'point' ? m : normalMatrix(m);
   const out = new Float32Array(data.length);
+  const stride = kind === 'point' ? 4 : 3;
   const t = kind === 'point' ? 1 : 0;
   for (let i = 0; i < data.length; i += 3) {
     const x = data[i] ?? 0;
     const y = data[i + 1] ?? 0;
     const z = data[i + 2] ?? 0;
-    const row = (r: number): number => (m[r] ?? 0) * x + (m[r + 4] ?? 0) * y + (m[r + 8] ?? 0) * z + (m[r + 12] ?? 0) * t;
+    const row = (r: number): number => (use[r] ?? 0) * x + (use[r + stride] ?? 0) * y + (use[r + 2 * stride] ?? 0) * z + (use[r + 3 * stride] ?? 0) * t;
     out[i] = row(0);
     out[i + 1] = row(1);
     out[i + 2] = row(2);

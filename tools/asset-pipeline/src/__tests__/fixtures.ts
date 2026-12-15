@@ -19,6 +19,8 @@ export interface GlbOptions {
   grey?: number;
   /** Translation of the mesh node, to prove the node matrix is baked. */
   nodeOffset?: [number, number, number];
+  /** Scale of the mesh node: non-uniform to test normals, negative to test mirroring. */
+  nodeScale?: [number, number, number];
 }
 
 const LON = 40;
@@ -80,7 +82,7 @@ export async function buildGlb(options: GlbOptions = {}): Promise<Uint8Array> {
     .setAttribute('TEXCOORD_0', accessor('VEC2', s.uvs))
     .setIndices(accessor('SCALAR', s.indices))
     .setMaterial(material);
-  const node = doc.createNode('mesh').setMesh(doc.createMesh().addPrimitive(prim)).setTranslation(options.nodeOffset ?? [0, 0, 0]);
+  const node = doc.createNode('mesh').setMesh(doc.createMesh().addPrimitive(prim)).setTranslation(options.nodeOffset ?? [0, 0, 0]).setScale(options.nodeScale ?? [1, 1, 1]);
   doc.createScene().addChild(doc.createNode('root').addChild(node));
   return new NodeIO().writeBinary(doc);
 }

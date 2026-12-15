@@ -8,9 +8,9 @@ import { readIndex } from '../outputs.js';
 import { runConvert } from '../run.js';
 import { type Fixture, ROW, makeFixture, runOptions, writeList, writeRaw } from './fixtures.js';
 
-async function convertOne(grey: number, nodeOffset?: [number, number, number]): Promise<{ fx: Fixture; doc: Document }> {
+async function convertOne(grey: number, nodeOffset?: [number, number, number], nodeScale?: [number, number, number]): Promise<{ fx: Fixture; doc: Document }> {
   const fx = await makeFixture();
-  await writeRaw(fx, ROW.src, nodeOffset ? { grey, nodeOffset } : { grey });
+  await writeRaw(fx, ROW.src, { grey, ...(nodeOffset ? { nodeOffset } : {}), ...(nodeScale ? { nodeScale } : {}) });
   await writeList(fx, [ROW]);
   await runConvert(runOptions(fx));
   const [entry] = (await readIndex(fx.indexFile)).models;
@@ -67,6 +67,36 @@ describe('convert (synthetic GLB, no raw files needed)', () => {
     expect(min[1]).toBeCloseTo(0, 3);
     expect((min[0]! + max[0]!) / 2).toBeCloseTo(0, 3);
     expect((min[2]! + max[2]!) / 2).toBeCloseTo(0, 3);
+  });
+
+  /** Fraction of triangles whose winding agrees with the mean of their vertex normals. */
+  function facingFraction(doc: Document): number {
+    const prim = doc.getRoot().listMeshes()[0]!.listPrimitives()[0]!;
+    const pos = prim.getAttribute('POSITION')!;
+    const nor = prim.getAttribute('NORMAL')!;
+    const idx = prim.getIndices()!;
+    let good = 0;
+    const tris = idx.getCount() / 3;
+    for (let t = 0; t < tris; t++) {
+      const [a, b, c] = [0, 1, 2].map((k) => idx.getScalar(t * 3 + k));
+      const p = [a, b, c].map((i) => pos.getElement(i!, [0, 0, 0]));
+      const e1 = [0, 1, 2].map((k) => p[1]![k]! - p[0]![k]!);
+      const e2 = [0, 1, 2].map((k) => p[2]![k]! - p[0]![k]!);
+      const face = [e1[1]! * e2[2]! - e1[2]! * e2[1]!, e1[2]! * e2[0]! - e1[0]! * e2[2]!, e1[0]! * e2[1]! - e1[1]! * e2[0]!];
+      const mean = [0, 1, 2].map((k) => [a, b, c].reduce((sum: number, i) => sum + nor.getElement(i!, [0, 0, 0])[k]!, 0));
+      if (face[0]! * mean[0]! + face[1]! * mean[1]! + face[2]! * mean[2]! > 0) good += 1;
+    }
+    return good / tris;
+  }
+
+  it('keeps winding consistent with the normals for a mirrored and for a non-uniformly scaled node', async () => {
+    const plain = await convertOne(128, undefined, [1, 1, 1]);
+    const reference = facingFraction(plain.doc);
+    // The synthetic sphere's own winding is whatever it is; the bake must not change how it agrees with its normals.
+    const mirrored = await convertOne(128, undefined, [1, 1, -1]);
+    expect(Math.abs(facingFraction(mirrored.doc) - reference)).toBeLessThan(0.05);
+    const stretched = await convertOne(128, undefined, [3, 1, 0.5]);
+    expect(Math.abs(facingFraction(stretched.doc) - reference)).toBeLessThan(0.05);
   });
 
   it('writes an index entry that matches the output file', async () => {

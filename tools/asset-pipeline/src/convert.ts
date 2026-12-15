@@ -5,7 +5,7 @@ import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import type { AssetRow } from './assetList.js';
 import { CLASS_BUDGETS, PIPELINE_VERSION } from './budgets.js';
-import { applyMatrix, compactVertices, normalise, type Normalised, rotateYaw } from './geometry.js';
+import { applyMatrix, compactVertices, determinant3, flipWinding, normalise, type Normalised, rotateYaw } from './geometry.js';
 import { type ModelEntry, contentName, rowSha, sha256 } from './outputs.js';
 import { insideDir } from './paths.js';
 import { simplifyToBudget } from './simplify.js';
@@ -86,6 +86,12 @@ function resetTransforms(prim: Primitive): void {
 
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
+/** A mirroring node matrix reverses every triangle; reverse them back so front faces stay front. */
+function restoreWinding(prim: Primitive, matrix: ArrayLike<number>): void {
+  const indices = prim.getIndices();
+  if (indices && determinant3(matrix) < 0) indices.setArray(flipWinding(new Uint32Array(indices.getArray() ?? [])));
+}
+
 /** Bake the node matrix and yaw into the vertices, then normalise to a unit footprint. */
 function bakeStage(prim: Primitive, row: AssetRow): Normalised {
   const matrix = meshNode(prim)?.getWorldMatrix() ?? IDENTITY;
@@ -94,6 +100,7 @@ function bakeStage(prim: Primitive, row: AssetRow): Normalised {
   const normals = rotateYaw(applyMatrix(floats(prim, 'NORMAL'), matrix, 'normal'), row.yaw);
   prim.getAttribute('POSITION')?.setArray(baked.positions);
   prim.getAttribute('NORMAL')?.setArray(normals);
+  restoreWinding(prim, matrix);
   resetTransforms(prim);
   return baked;
 }
