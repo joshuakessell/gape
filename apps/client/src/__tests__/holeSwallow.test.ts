@@ -50,7 +50,8 @@ describe('the player swallowed by a rival', () => {
     expect(rival.alive).toBe(true);
     expect(rival.growth.score).toBe(100 + swallowGain(0));
     expect(enabledRingCount()).toBe(1);
-    expect(ringSlot(Number(rival.id))).toBeDefined();
+    expect(ringSlot(Number(rival.id))!.body.isEnabled()).toBe(true);
+    expect(ringSlot(0)!.body.isEnabled()).toBe(false);
   });
 
   it('cannot swallow the player during the opening grace, then does', () => {
