@@ -62,6 +62,13 @@ describe('validateAssetList', () => {
     expect(problems[0]).toContain(`row "${(patch.id as string | undefined) ?? 'sedan'}"`);
   });
 
+  it.each(['doublesided', 'lumaexception', 'saturaton', 'alsofor', 'tri'])('rejects the misspelt field %s instead of ignoring it', (key) => {
+    const problems = problemsOf(list({ ...GOOD, [key]: true }));
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain(`unknown field "${key}"`);
+    expect(problems[0]).toContain('row "sedan"');
+  });
+
   it('names a row without an id by its position', () => {
     expect(problemsOf(list(GOOD, { ...GOOD, id: undefined }))[0]).toContain('row #2');
   });

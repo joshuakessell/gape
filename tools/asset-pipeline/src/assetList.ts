@@ -112,7 +112,18 @@ function checkSaturation(row: Raw): string | undefined {
   return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 2 ? undefined : 'saturation: must be a number from 0 (grey) to 2';
 }
 
+const KNOWN_KEYS: ReadonlySet<string> = new Set([
+  'id', 'src', 'archetype', 'class', 'yaw', 'tris', 'tex', 'fit', 'anchor', 'alsoFor', 'doubleSided', 'lumaException', 'saturation',
+]);
+
+/** A misspelt option would be silently ignored while still changing the row hash, so name it. */
+function checkKeys(row: Raw): string | undefined {
+  const unknown = Object.keys(row).filter((key) => !KNOWN_KEYS.has(key));
+  return unknown.length === 0 ? undefined : `unknown field${unknown.length > 1 ? 's' : ''} ${unknown.map((k) => `"${k}"`).join(', ')} (known: ${[...KNOWN_KEYS].join(', ')})`;
+}
+
 const CHECKS: readonly Check[] = [
+  checkKeys,
   checkId,
   checkSrc,
   checkArchetype,
