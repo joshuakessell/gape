@@ -2,7 +2,10 @@ import {
   type BodyDims,
   type PropDef,
   type PropPhase,
+  CLASS_MATERIAL,
   PIT_GROUPS,
+  PROP_ANGULAR_DAMPING,
+  PROP_LINEAR_DAMPING,
   REST_GROUPS,
   dimsFor,
   lowestPointY,
@@ -47,18 +50,31 @@ function poseAt(uid: number): { x: number; y: number; z: number; qx: number; qy:
   return { x: poses[o]!, y: poses[o + 1]!, z: poses[o + 2]!, qx: poses[o + 3]!, qy: poses[o + 4]!, qz: poses[o + 5]!, qw: poses[o + 6]! };
 }
 
+function bodyDesc(R: Rapier, uid: number) {
+  const p = poseAt(uid);
+  return R.RigidBodyDesc.dynamic()
+    .setTranslation(p.x, p.y, p.z)
+    .setRotation({ x: p.qx, y: p.qy, z: p.qz, w: p.qw })
+    .setLinearDamping(PROP_LINEAR_DAMPING)
+    .setAngularDamping(PROP_ANGULAR_DAMPING);
+}
+
+function propCollider(R: Rapier, def: PropDef, dims: BodyDims) {
+  const m = CLASS_MATERIAL[def.class];
+  return colliderDesc(R, def, dims)
+    .setDensity(m.density)
+    .setFriction(m.friction)
+    .setRestitution(m.restitution)
+    .setCollisionGroups(REST_GROUPS);
+}
+
 function addProp(ctx: { R: Rapier; world: World }, uid: number, pb: PropBodies): void {
   const { R, world } = ctx;
   const def = DEFS.get(placedProps[uid]!.defId)!;
   const dims = dimsFor(def);
-  const p = poseAt(uid);
-  const desc = R.RigidBodyDesc.dynamic()
-    .setTranslation(p.x, p.y, p.z)
-    .setRotation({ x: p.qx, y: p.qy, z: p.qz, w: p.qw });
-  const body = world.createRigidBody(desc);
-  const collider = world.createCollider(colliderDesc(R, def, dims).setCollisionGroups(REST_GROUPS), body);
+  const body = world.createRigidBody(bodyDesc(R, uid));
   pb.bodies.push(body);
-  pb.colliders.push(collider);
+  pb.colliders.push(world.createCollider(propCollider(R, def, dims), body));
   pb.defs.push(def);
   pb.dims.push(dims);
   pb.depth.push(scoreDepth(dims.halfWidth, dims.halfHeight));

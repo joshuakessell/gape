@@ -5,8 +5,13 @@ import {
   GROUND_HALF_EXTENT,
   MAX_SUBSTEPS,
   PHYSICS_STEP,
+  WALL_GROUPS,
+  WALL_HALF_HEIGHT,
+  WALL_HALF_THICKNESS,
+  WALL_MARGIN,
 } from '@gape/shared';
 import type { World } from '@dimforge/rapier3d-compat';
+import { PLAY_BOUNDS } from '../holeState';
 import { placedProps, propPhases } from '../game/propsRuntime';
 import { type HoleView, type PropBodies, createPropBodies, scoreFallen, syncPoses, updatePhases } from './propBodies';
 import type { Rapier } from './rapierLoader';
@@ -30,13 +35,43 @@ function addGround(R: Rapier, world: World): void {
   world.createCollider(desc, body);
 }
 
+function wallDesc(R: Rapier, half: { x: number; z: number }, at: { x: number; z: number }) {
+  return R.ColliderDesc.cuboid(half.x, WALL_HALF_HEIGHT, half.z)
+    .setTranslation(at.x, WALL_HALF_HEIGHT, at.z)
+    .setCollisionGroups(WALL_GROUPS);
+}
+
+// Four fixed walls just outside the play area stop props in both phases.
+function addWalls(R: Rapier, world: World): void {
+  const { halfW, halfH } = PLAY_BOUNDS;
+  const edgeX = halfW + WALL_MARGIN + WALL_HALF_THICKNESS;
+  const edgeZ = halfH + WALL_MARGIN + WALL_HALF_THICKNESS;
+  const long = { x: halfW + WALL_MARGIN + 2 * WALL_HALF_THICKNESS, z: WALL_HALF_THICKNESS };
+  const wide = { x: WALL_HALF_THICKNESS, z: halfH + WALL_MARGIN + 2 * WALL_HALF_THICKNESS };
+  const body = world.createRigidBody(R.RigidBodyDesc.fixed());
+  world.createCollider(wallDesc(R, long, { x: 0, z: edgeZ }), body);
+  world.createCollider(wallDesc(R, long, { x: 0, z: -edgeZ }), body);
+  world.createCollider(wallDesc(R, wide, { x: edgeX, z: 0 }), body);
+  world.createCollider(wallDesc(R, wide, { x: -edgeX, z: 0 }), body);
+}
+
+// Bodies created asleep all wake on the first step: step once, then sleep them
+// again so the whole city costs almost nothing until the hole reaches it.
+function settleSleep(world: World, props: PropBodies): void {
+  world.step();
+  for (const body of props.bodies) body.sleep();
+}
+
 /** Build the world, ground and prop bodies once; later calls do nothing. */
 export function createPhysics(R: Rapier): void {
   if (state.world) return;
   const world = new R.World({ x: 0, y: GRAVITY_Y, z: 0 });
   world.timestep = PHYSICS_STEP;
   addGround(R, world);
-  state.props = createPropBodies(R, world);
+  addWalls(R, world);
+  const props = createPropBodies(R, world);
+  settleSleep(world, props);
+  state.props = props;
   state.world = world;
 }
 

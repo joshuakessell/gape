@@ -5,6 +5,7 @@ import { resetGame, startRound } from '../game/session';
 import { getHud } from '../game/store';
 import { holeState } from '../holeState';
 import { MANIFEST } from '../content/manifest';
+import { physicsStats } from '../physics/world';
 import { bootPhysics, byIsolation, frames } from './physicsKit';
 
 const points = (defId: string): number => MANIFEST.props.find((d) => d.id === defId)!.points;
@@ -12,6 +13,10 @@ const points = (defId: string): number => MANIFEST.props.find((d) => d.id === de
 beforeAll(bootPhysics);
 
 describe('physics hole', () => {
+  it('boots with every body enabled and asleep', () => {
+    expect(physicsStats()).toMatchObject({ ready: true, bodies: 260, enabled: 260, awake: 0 });
+  });
+
   it('pebble over the opening falls in and scores exactly once', () => {
     const pebble = byIsolation('pebble')[0]!;
     const view = { x: pebble.pos.x, z: pebble.pos.z, radius: 1.5, tier: 4 };
