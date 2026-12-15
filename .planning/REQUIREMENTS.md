@@ -25,7 +25,7 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 
 - [ ] **GRW-01**: The hole advances through distinct size stages as it scores
 - [ ] **GRW-02**: Each prop belongs to a size class, and the hole can only swallow classes its current stage allows
-- [ ] **GRW-03**: Player gets clear feedback when the hole reaches a new stage
+- [x] **GRW-03**: Player gets clear feedback when the hole reaches a new stage
 - [ ] **GRW-04**: Props too big for the current stage visibly resist (wobble or block) instead of falling in
 
 ### Physics
@@ -113,7 +113,7 @@ Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the a
 | PHY-02 | Phase 2 | Complete |
 | GRW-01 | Phase 2 | Pending |
 | GRW-02 | Phase 2 | Pending |
-| GRW-03 | Phase 2 | Pending |
+| GRW-03 | Phase 2 | Complete |
 | GRW-04 | Phase 2 | Pending |
 | CITY-01 | Phase 3 | Pending |
 | CITY-02 | Phase 3 | Pending |

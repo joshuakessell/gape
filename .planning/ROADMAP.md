@@ -78,7 +78,7 @@ Plans:
   3. The hole advances through distinct size stages as it scores, each prop belongs to a size class, and the hole only swallows classes its current stage allows.
   4. A prop that is too big for the current stage visibly resists (wobbles or blocks) instead of falling in, and the same prop can be swallowed after the hole reaches the right stage.
   5. Reaching a new stage gives clear, noticeable feedback (a visual cue plus the stage change in the HUD).
-**Plans**: 2/7 plans executed
+**Plans**: 3/7 plans executed
 
 Plans:
 **Wave 1**
@@ -86,7 +86,7 @@ Plans:
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [x] 02-06-PLAN.md — Rim and reset: wider props catch on the kinematic rim ring, and Play Again puts every body back exactly
-- [ ] 02-07-PLAN.md — Camera eases out and hole speed grows with the hole's radius
+- [x] 02-07-PLAN.md — Camera eases out and hole speed grows with the hole's radius
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 02-02-PLAN.md — Size stages on score thresholds with one radius each, class gating, and too-big props that wobble
@@ -143,7 +143,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
-| 2. Physical Swallowing & Size Stages | 2/7 | In Progress | - |
+| 2. Physical Swallowing & Size Stages | 3/7 | In Progress | - |
 | 3. Dense City | 0/0 | Not started | - |
 | 4. Rival Holes | 0/0 | Not started | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |
