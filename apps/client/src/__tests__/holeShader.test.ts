@@ -36,7 +36,15 @@ describe('hole fragment shader', () => {
   it('draws a dark outline just outside the rim band, never inside the opening', () => {
     expect(holeFragmentShader).toContain('float outline =');
     expect(holeFragmentShader).toMatch(/outline = .*step\(r, d\)/);
-    expect(holeFragmentShader).toMatch(/mix\(\w+, uHoleColor, outline \* 0\.85\)/);
+    expect(holeFragmentShader).toMatch(/mix\(\w+, uHoleColor, outline \* 0\.95\)/);
+  });
+
+  it('draws the outline at least 0.1 world units thick at full strength, so it shows on a phone', () => {
+    const literal = smoothstepEdges().map(([a, b]) => [Number(a), Number(b)] as const).filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && b > 0);
+    expect(literal.length).toBe(1); // the outline is the only smoothstep with two numeric edges
+    const [full, fade] = literal[0]!;
+    expect(fade).toBeGreaterThanOrEqual(0.15);
+    expect(full).toBeGreaterThanOrEqual(0.05);
   });
 
   it('keeps the outline edges in order, and every literal smoothstep pair ascending', () => {

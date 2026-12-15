@@ -29,6 +29,13 @@ describe('ground palette against the hole rim', () => {
   }
 });
 
+describe('the mid-tone lot', () => {
+  it('keeps both the cream rim and the dark outline at 3:1, so the rim never fades over it', () => {
+    expect(contrastRatio(ZONE_COLORS.lot, RIM_COLOR)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(ZONE_COLORS.lot, HOLE_COLOR)).toBeGreaterThanOrEqual(3);
+  });
+});
+
 describe('outside the map', () => {
   const channels = (hex: string): number[] => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 

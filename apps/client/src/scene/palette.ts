@@ -7,7 +7,7 @@ import type { ZoneKind } from '@gape/shared';
 export const ZONE_COLORS: Record<ZoneKind, string> = {
   road: '#3a3f4b',
   sidewalk: '#c9c4b8',
-  lot: '#8d8a84',
+  lot: '#77746e', // dark enough for the cream rim and light enough for the dark outline to both reach 3:1
   park: '#5fa35a',
   plaza: '#b7b2a6',
 };

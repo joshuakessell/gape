@@ -43,9 +43,9 @@ export const holeFragmentShader = /* glsl */ `
     vec3 rimColor = mix(uRimColor, vec3(1.0), 0.5 * uPulse);
     // Dark outline just outside the rim band (the band ends at r + rimW), never inside the opening, drawn before the rim.
     float rimW = 0.35 * (1.0 + 1.5 * uPulse * uRimWiden);
-    float outline = (1.0 - smoothstep(0.03, 0.09, abs(d - (r + rimW)))) * step(r, d);
+    float outline = (1.0 - smoothstep(0.08, 0.17, abs(d - (r + rimW)))) * step(r, d);
     vec3 under = d < r ? hole : ground;
-    vec3 base = mix(under, uHoleColor, outline * 0.85);
+    vec3 base = mix(under, uHoleColor, outline * 0.95);
     vec3 col = mix(base, rimColor, rim * 0.9);
     gl_FragColor = vec4(col, 1.0);
     // Match three's standard output pipeline (ACES tone map + sRGB encode) so the
