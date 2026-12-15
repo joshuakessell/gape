@@ -1,7 +1,7 @@
 // Fixed iso camera offset from the hole, used by the camera rig and by the
 // touch-stick mapping so steering always matches the view. Kept free of
 // three.js imports so node tests can load it.
-import { STAGES } from '@gape/shared';
+import { RING_DEPTH, STAGES } from '@gape/shared';
 
 export const CAMERA_OFFSET = { x: 18, y: 26, z: 18 } as const;
 
@@ -48,3 +48,35 @@ export function viewReach(radius: number, aspect = MAX_ASPECT): number {
 
 /** Extra ground past the play area: the Abyss view's reach plus 15% for the camera lagging the hole. */
 export const GROUND_MARGIN = Math.ceil(viewReach(STAGES[STAGES.length - 1]!.radius) * 1.15);
+
+/**
+ * How many times further back than CAMERA_OFFSET the camera sits, along the same direction. An orthographic
+ * picture does not change with distance, but the depth range around the view does: this keeps the screen
+ * bottom (a tall prop's top, nearest) and the screen top (the pit floor, farthest) inside near and far.
+ */
+export const CAMERA_PULLBACK = 3;
+
+/** Near and far planes of the pulled-back camera. */
+export const CAMERA_NEAR = 1;
+export const CAMERA_FAR = 300;
+
+/**
+ * The nearest and farthest depth from the camera, along its view axis, of anything that must stay on screen,
+ * for a hole radius, the tallest prop height and the screen's long-over-short aspect (portrait: the long side
+ * runs up the screen). Nearest is the tallest prop's top at the screen bottom; farthest is the pit floor
+ * (RING_DEPTH below the ground) at the screen top. With D the camera distance and E the elevation:
+ * nearest = D - hv cosE / sinE - tallest / sinE and farthest = D + hv cosE / sinE + RING_DEPTH / sinE,
+ * where hv is the view's vertical half extent.
+ */
+export function viewDepthSpan(radius: number, tallest: number, aspect = MAX_ASPECT): { nearest: number; farthest: number } {
+  const { x, y, z } = CAMERA_OFFSET;
+  const length = Math.hypot(x, y, z);
+  const sinE = y / length;
+  const cosE = Math.hypot(x, z) / length;
+  const hv = (viewUnitsForRadius(radius) * aspect) / 2;
+  const distance = length * CAMERA_PULLBACK;
+  return {
+    nearest: distance - (hv * cosE) / sinE - tallest / sinE,
+    farthest: distance + (hv * cosE) / sinE + RING_DEPTH / sinE,
+  };
+}

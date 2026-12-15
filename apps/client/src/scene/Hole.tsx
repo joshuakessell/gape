@@ -12,6 +12,9 @@ import { REDUCED_MOTION } from './reducedMotion';
 /** The rim lip grows by at most this fraction at the peak of a stage-up pulse. */
 const LIP_POP = 0.12;
 
+/** The lip draws after every other opaque object and ignores the depth test, so towers and buildings never hide the hole. */
+const LIP_ORDER = 10;
+
 // A thin torus "rim lip" in the rim colour that rides the hole, sitting just above
 // the ground to read as a raised edge. Scaled by the hole radius each frame.
 export function Hole() {
@@ -28,9 +31,9 @@ export function Hole() {
   });
 
   return (
-    <mesh ref={ref} rotation-x={-Math.PI / 2}>
+    <mesh ref={ref} rotation-x={-Math.PI / 2} renderOrder={LIP_ORDER}>
       <torusGeometry args={[1, 0.06, 12, 48]} />
-      <meshBasicMaterial color={RIM_COLOR} />
+      <meshBasicMaterial color={RIM_COLOR} depthTest={false} />
     </mesh>
   );
 }

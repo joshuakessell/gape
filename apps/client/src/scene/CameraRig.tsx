@@ -4,13 +4,14 @@ import { useRef } from 'react';
 import { Vector3, type OrthographicCamera as ThreeOrthoCamera } from 'three';
 import { getEpoch } from '../game/session';
 import { holeState } from '../holeState';
-import { CAMERA_OFFSET, zoomForViewport } from './cameraConfig';
+import { CAMERA_FAR, CAMERA_NEAR, CAMERA_OFFSET, CAMERA_PULLBACK, zoomForViewport } from './cameraConfig';
 import { updateVisibleChunks } from './propCulling';
 
-// Fixed Diablo-style isometric offset; the camera lerp-follows the hole and
-// looks at it every frame. Scratch vectors are module-level to avoid per-frame
-// allocation (there is only ever one camera).
-const OFFSET = new Vector3(CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z);
+// Fixed Diablo-style isometric offset, pulled back along the same direction so the near and far planes
+// never clip a tower or the pit (an orthographic picture does not change with distance); the camera
+// lerp-follows the hole and looks at it every frame. Scratch vectors are module-level to avoid
+// per-frame allocation (there is only ever one camera).
+const OFFSET = new Vector3(CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z).multiplyScalar(CAMERA_PULLBACK);
 const FOLLOW = 6;
 const focus = new Vector3();
 const desired = new Vector3();
@@ -50,9 +51,9 @@ export function CameraRig() {
     <OrthographicCamera
       ref={camRef}
       makeDefault
-      position={[CAMERA_OFFSET.x, CAMERA_OFFSET.y, CAMERA_OFFSET.z]}
-      near={0.1}
-      far={200}
+      position={[OFFSET.x, OFFSET.y, OFFSET.z]}
+      near={CAMERA_NEAR}
+      far={CAMERA_FAR}
     />
   );
 }
