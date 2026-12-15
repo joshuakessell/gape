@@ -1,20 +1,25 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { subscribeSessionEvents } from '../game/session';
 import { type HudSnapshot, getHud, subscribeHud } from '../game/store';
-import { liveMessage } from './format';
+import { cueKey, liveMessage } from './format';
 import { Hud } from './Hud';
 import { PauseMenu } from './PauseMenu';
+import { RivalLabels } from './RivalLabels';
 import { Results } from './Results';
 import { Title } from './Title';
 
-function ScreenView({ hud }: { hud: HudSnapshot }) {
-  if (hud.screen === 'title') return <Title />;
+/**
+ * Playing and paused share one tree shape (a fragment holding the Hud first, the pause slot second and the rival name chip layer third), so a
+ * pause never unmounts the Hud and replays its banner, "+Ns" pop and bar fill.
+ */
+export function ScreenView({ hud }: { hud: HudSnapshot }) {
+  if (hud.screen === 'title') return <Title hud={hud} />;
   if (hud.screen === 'results') return <Results hud={hud} />;
-  if (hud.screen === 'playing') return <Hud hud={hud} />;
   return (
     <>
       <Hud hud={hud} />
-      <PauseMenu reason={hud.pauseReason} />
+      {hud.screen === 'paused' && <PauseMenu reason={hud.pauseReason} />}
+      <RivalLabels />
     </>
   );
 }
@@ -27,7 +32,8 @@ export function ScreenRoot() {
     <>
       <ScreenView hud={hud} />
       <p className="sr-only" aria-live="polite">
-        {liveMessage(hud)}
+        {/* keyed per cue: a repeated message replaces the node, so it is announced again */}
+        <span key={cueKey(hud)}>{liveMessage(hud)}</span>
       </p>
     </>
   );

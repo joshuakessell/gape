@@ -1,8 +1,8 @@
 /** Where a round is in its life: before Play, counting down, paused, or over. */
 export type RoundStatus = 'ready' | 'running' | 'paused' | 'ended';
 
-/** Why a round ended: the clock ran out, or nothing that fits is left. */
-export type RoundEndReason = 'timeout' | 'cleared';
+/** Why a round ended: the clock ran out, nothing that fits is left, or the player was swallowed. */
+export type RoundEndReason = 'timeout' | 'cleared' | 'swallowed';
 
 /** Tuning numbers for a round's clock and its points benchmarks. */
 export interface RoundConfig {

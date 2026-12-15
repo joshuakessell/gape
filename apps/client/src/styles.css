@@ -7,6 +7,7 @@
   --accent: #FFC83D;
   --alert: #FF5470;
   --white: #FFFFFF;
+  --secondary-glass: rgba(43, 51, 80, 0.85); /* --secondary at 85%, for HUD pills over the world */
 
   /* Spacing */
   --sp-1: 4px;
@@ -264,6 +265,8 @@ canvas {
 @media (max-height: 480px) {
   .wordmark { font-size: 28px; }
   .stack { gap: var(--sp-3); }
+  /* Short landscape: the logo goes so the Title (with the failed-load line) fits. */
+  .title-logo { display: none; }
 
   .card--results {
     display: grid;
@@ -319,7 +322,7 @@ canvas {
   align-items: center;
   height: 48px;
   padding: 0 var(--sp-3);
-  background: rgba(43, 51, 80, 0.85);
+  background: var(--secondary-glass);
   border: 3px solid var(--ink);
   border-radius: var(--r-md);
   font-size: 14px;
@@ -421,6 +424,91 @@ canvas {
   paint-order: stroke fill;
 }
 
+.hud__stage-banner {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--secondary-glass);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-pill);
+  color: #fff;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: stage-banner 1600ms var(--ease-out) forwards;
+}
+
+.hud__stage-banner-label {
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.hud__stage-banner-name {
+  font-size: 28px;
+  font-weight: 900;
+  line-height: 1.2;
+  -webkit-text-stroke: 3px var(--ink);
+  paint-order: stroke fill;
+}
+
+/* Swallow toast: one at a time, under the stage-up banner. Wraps centred below 360px, one line above. */
+.hud__event {
+  align-self: center;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--secondary-glass);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-pill);
+  color: var(--white);
+  text-align: center;
+  pointer-events: none;
+}
+
+.hud__event--you {
+  font-size: 18px;
+  font-weight: 700;
+  animation: stage-banner 2000ms var(--ease-out) forwards;
+}
+
+.hud__event--you strong {
+  font-weight: 900;
+}
+
+.hud__event--rival {
+  font-size: 14px;
+  font-weight: 900;
+  animation: stage-banner-fade 1600ms linear forwards;
+}
+
+.hud__event-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rim);
+  vertical-align: baseline;
+}
+
+@media (min-width: 360px) {
+  .hud__event { white-space: nowrap; }
+}
+
+@media (max-height: 480px) {
+  .hud__stage-banner {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--sp-2);
+    padding: var(--sp-1) var(--sp-3);
+  }
+
+  .hud__event {
+    padding: var(--sp-1) var(--sp-3);
+    font-size: 14px;
+    font-weight: 900;
+  }
+}
+
 @keyframes pop {
   0% { transform: scale(1); }
   50% { transform: scale(1.15); }
@@ -440,6 +528,21 @@ canvas {
 @keyframes bar-refill {
   from { transform: scaleX(1); }
   to { transform: scaleX(var(--fill)); }
+}
+
+@keyframes stage-banner {
+  0% { transform: scale(0.8); opacity: 0; }
+  15% { transform: scale(1.05); opacity: 1; }
+  25% { transform: scale(1); opacity: 1; }
+  80% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(1); opacity: 0; }
+}
+
+@keyframes stage-banner-fade {
+  0% { opacity: 0; }
+  10% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 @keyframes enter {
@@ -469,6 +572,14 @@ canvas {
     animation: fade 100ms linear reverse forwards;
   }
 
+  .hud__stage-banner {
+    animation: stage-banner-fade 1600ms linear forwards;
+  }
+
+  .hud__event--you {
+    animation: stage-banner-fade 2000ms linear forwards;
+  }
+
   .screen > *,
   .results__summary > *,
   .stats__row,
@@ -481,4 +592,60 @@ canvas {
     transform: none;
     transition: none;
   }
+}
+
+/* ---- Rival name chips ---- */
+
+/* Positions are written by the frame loop (transform on .rival-chip); the padding is the safe rectangle the
+   chip placement reads, so the clamp tracks notches and rotation. The 96px HUD clearance is added in code. */
+.rival-labels {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  box-sizing: border-box;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rival-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 100ms linear, visibility 100ms linear;
+  pointer-events: none;
+}
+
+.rival-chip--shown {
+  visibility: visible;
+  opacity: 1;
+}
+
+.rival-chip__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 128px;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--secondary);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-pill);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translate(-50%, -100%);
+}
+
+.rival-chip__swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rim);
 }

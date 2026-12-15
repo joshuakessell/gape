@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { stepGame } from '../game/gameLoop';
-import { propRuntime } from '../game/propsRuntime';
+import { markGone, propPhases } from '../game/propsRuntime';
 import { resetGame, round, startRound } from '../game/session';
 import { getHud } from '../game/store';
 import { holeState } from '../holeState';
@@ -46,7 +46,7 @@ describe('benchmarks in the game loop', () => {
   it('ends the round as cleared once every prop is gone', () => {
     freshRound();
     for (let i = 0; i < 64; i++) stepGame(DT);
-    for (const m of propRuntime.values()) m.phase = 'gone';
+    for (const uid of propPhases.keys()) markGone(uid);
     stepGame(DT);
     expect(getHud()).toMatchObject({ screen: 'results', endReason: 'cleared', elapsed: 2 });
     resetGame();

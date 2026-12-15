@@ -1,20 +1,19 @@
-import { DEFAULT_ROUND_CONFIG, benchmarkAt } from '@gape/shared';
+import { hullEncloses } from '@gape/shared';
 import { describe, expect, it } from 'vitest';
+import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
+import { VIEW_UNITS_SHORT_SIDE } from '../scene/cameraConfig';
 
-describe('Phase 1 prop supply', () => {
-  it('has room in every instance buffer', () => {
-    for (const def of MANIFEST.props) expect(def.maxInstances).toBeGreaterThanOrEqual(def.spawnCount);
+describe('prop supply', () => {
+  it('places at least one prop of every archetype', () => {
+    for (const def of MANIFEST.props) expect(CITY.props.some((p) => p.defId === def.id), def.id).toBe(true);
   });
 
-  it('places 260 props, within the 300 budget', () => {
-    const total = MANIFEST.props.reduce((n, d) => n + d.spawnCount, 0);
-    expect(total).toBe(260);
-    expect(total).toBeLessThanOrEqual(300);
+  it('gives every archetype a hull that encloses its parts', () => {
+    for (const def of MANIFEST.props) expect(hullEncloses(def), def.id).toBe(true);
   });
 
-  it('holds enough points to reach the 13th benchmark', () => {
-    const points = MANIFEST.props.reduce((n, d) => n + d.points * d.spawnCount, 0);
-    expect(points).toBeGreaterThanOrEqual(benchmarkAt(12, DEFAULT_ROUND_CONFIG));
+  it('keeps every prop under half the start view, so tall buildings do not bury the hole and the HUD', () => {
+    for (const def of MANIFEST.props) expect(def.height, def.id).toBeLessThanOrEqual(VIEW_UNITS_SHORT_SIDE / 2);
   });
 });

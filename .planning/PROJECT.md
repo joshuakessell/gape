@@ -19,16 +19,17 @@ On a phone, a round of gape feels great: you swallow your way through a believab
 - ✓ Pure, unit-tested movement and containment math in `@gape/shared` — Phase 0
 - ✓ Manifest-driven props (6 primitive archetypes) rendered with instancing and placed deterministically from a seed — Phase 1
 - ✓ Swallow loop: props that fit the hole footprint fall in and score points; the hole grows with score — Phase 1
+- ✓ Round structure on chained countdown timers: benchmarks extend the timer; zero ends the round — Roadmap Phase 1 (2026-12-14)
+- ✓ Menus and flow: title, round, pause (button + auto-pause), results, Play Again without reload — Roadmap Phase 1 (2026-12-14)
+- ✓ Floating virtual stick steering on touch, verified on a real phone — Roadmap Phase 1 (2026-12-14)
 
 ### Active
 
-- [ ] Round structure built on chained countdown timers: reaching a points benchmark extends the timer; when it hits zero the round ends
 - [ ] Clear size stages: the hole can only swallow objects that fit its current stage, and stages advance as it grows
 - [ ] Real physics for props: they tip, tumble and fall into the hole believably instead of scripted motion
 - [ ] A dense, realistic city: roads, blocks, buildings and street furniture with lots of prop variety, placed where they belong (lamps on sidewalks, cars on roads, benches in parks)
 - [ ] Real 3D assets replace the primitive shapes, sourced from Joshua's generated asset packs
 - [ ] Rival AI holes that roam the city, compete for props and grow on their own
-- [ ] Smooth menus and flow: title screen, start a round, pause, results/game-over, restart
 - [ ] Runs smoothly on mid-range phones in portrait or landscape with touch controls as the primary input
 
 ### Out of Scope
@@ -83,4 +84,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-12-06 after initialization*
+*Last updated: 2026-12-14 after Phase 1*
