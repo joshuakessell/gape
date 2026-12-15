@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { type HudSnapshot, INITIAL_HUD } from '../game/store';
 import { Hud } from '../ui/Hud';
 import { PauseMenu } from '../ui/PauseMenu';
+import { RivalLabels } from '../ui/RivalLabels';
 import { ScreenView } from '../ui/ScreenRoot';
 
 // No DOM in this suite, so check what React reconciles on: the root element type and
@@ -29,5 +30,12 @@ describe('ScreenView', () => {
     expect(slots(playing).children[1]).toBe(false);
     const menu = slots(paused).children[1];
     expect(isValidElement(menu) && menu.type).toBe(PauseMenu);
+  });
+
+  it('keeps the rival name chip layer third, playing and paused', () => {
+    for (const hud of [playing, paused]) {
+      const third = slots(hud).children[2];
+      expect(isValidElement(third) && third.type).toBe(RivalLabels);
+    }
   });
 });

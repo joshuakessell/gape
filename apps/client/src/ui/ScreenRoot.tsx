@@ -4,11 +4,12 @@ import { type HudSnapshot, getHud, subscribeHud } from '../game/store';
 import { cueKey, liveMessage } from './format';
 import { Hud } from './Hud';
 import { PauseMenu } from './PauseMenu';
+import { RivalLabels } from './RivalLabels';
 import { Results } from './Results';
 import { Title } from './Title';
 
 /**
- * Playing and paused share one tree shape (a fragment holding the Hud first), so a
+ * Playing and paused share one tree shape (a fragment holding the Hud first, the pause slot second and the rival name chip layer third), so a
  * pause never unmounts the Hud and replays its banner, "+Ns" pop and bar fill.
  */
 export function ScreenView({ hud }: { hud: HudSnapshot }) {
@@ -18,6 +19,7 @@ export function ScreenView({ hud }: { hud: HudSnapshot }) {
     <>
       <Hud hud={hud} />
       {hud.screen === 'paused' && <PauseMenu reason={hud.pauseReason} />}
+      <RivalLabels />
     </>
   );
 }

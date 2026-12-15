@@ -542,3 +542,59 @@ canvas {
     transition: none;
   }
 }
+
+/* ---- Rival name chips ---- */
+
+/* Positions are written by the frame loop (transform on .rival-chip); the padding is the safe rectangle the
+   chip placement reads, so the clamp tracks notches and rotation. The 96px HUD clearance is added in code. */
+.rival-labels {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  box-sizing: border-box;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rival-chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 100ms linear, visibility 100ms linear;
+  pointer-events: none;
+}
+
+.rival-chip--shown {
+  visibility: visible;
+  opacity: 1;
+}
+
+.rival-chip__inner {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  max-width: 128px;
+  padding: var(--sp-1) var(--sp-2);
+  background: var(--secondary);
+  border: 3px solid var(--ink);
+  border-radius: var(--r-pill);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: translate(-50%, -100%);
+}
+
+.rival-chip__swatch {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--rim);
+}
