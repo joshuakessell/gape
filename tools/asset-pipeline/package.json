@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "convert": "tsx src/cli.ts convert",
+    "check": "tsx src/cli.ts check",
+    "report": "tsx src/cli.ts report",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json"
   },
