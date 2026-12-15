@@ -37,7 +37,10 @@ describe('the mid-tone lot', () => {
 });
 
 describe('outside the map', () => {
-  const channels = (hex: string): number[] => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  const channels = (hex: string): [number, number, number] => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
 
   it('is blue-dominant, so it cannot be mistaken for park grass or concrete', () => {
     const [r, g, b] = channels(OUTSIDE_COLOR);
@@ -49,7 +52,8 @@ describe('outside the map', () => {
   it('is never close to a zone colour by channel distance', () => {
     const out = channels(OUTSIDE_COLOR);
     for (const [kind, hex] of Object.entries(ZONE_COLORS)) {
-      const dist = Math.hypot(...channels(hex).map((c, i) => c - out[i]!));
+      const [r, g, b] = channels(hex);
+      const dist = Math.hypot(r - out[0], g - out[1], b - out[2]);
       expect(dist, kind).toBeGreaterThanOrEqual(40);
     }
   });
