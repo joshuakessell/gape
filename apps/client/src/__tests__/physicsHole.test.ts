@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { stepGame } from '../game/gameLoop';
 import { placedProps, propPhases } from '../game/propsRuntime';
 import { resetGame, startRound } from '../game/session';
@@ -6,11 +6,12 @@ import { getHud } from '../game/store';
 import { holeState } from '../holeState';
 import { MANIFEST } from '../content/manifest';
 import { physicsStats } from '../physics/world';
-import { bootPhysics, byIsolation, frames } from './physicsKit';
+import { bootPhysics, byIsolation, frames, poseY } from './physicsKit';
 
 const points = (defId: string): number => MANIFEST.props.find((d) => d.id === defId)!.points;
 
 beforeAll(bootPhysics);
+beforeEach(resetGame); // every case starts from a clean world
 
 describe('physics hole', () => {
   it('boots with every body enabled and asleep', () => {
@@ -45,5 +46,28 @@ describe('physics hole', () => {
     expect(getHud().score).toBe(before + points('pebble'));
     expect(placedProps).toHaveLength(260);
     resetGame();
+  });
+
+  it('a crate wider than the opening sits on the rim, then drops in once the hole grows', () => {
+    const crate = byIsolation('crate')[0]!;
+    const view = { x: crate.pos.x, z: crate.pos.z, radius: 0.9, tier: 4 };
+    let lowest = Infinity;
+    for (let i = 0; i < 120; i++) {
+      frames(1, view);
+      lowest = Math.min(lowest, poseY(crate.uid));
+    }
+    expect(lowest).toBeGreaterThan(0.8);
+    expect(propPhases.get(crate.uid)).not.toBe('gone');
+    expect(physicsStats().ringRadius).toBeCloseTo(0.9, 4);
+    expect(physicsStats().ringX).toBeCloseTo(crate.pos.x, 4);
+    expect(physicsStats().ringZ).toBeCloseTo(crate.pos.z, 4);
+
+    const grown = { ...view, radius: 2.7 };
+    let total = frames(1, grown);
+    expect(physicsStats().ringRadius).toBeCloseTo(2.7, 4);
+    for (let i = 0; i < 240 && propPhases.get(crate.uid) !== 'gone'; i++) total += frames(1, grown);
+    expect(propPhases.get(crate.uid)).toBe('gone');
+    expect(total).toBe(points('crate'));
+    expect(frames(30, grown)).toBe(0);
   });
 });

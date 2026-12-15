@@ -5,25 +5,38 @@ import {
   GROUND_HALF_EXTENT,
   MAX_SUBSTEPS,
   PHYSICS_STEP,
+  RING_TELEPORT,
   WALL_GROUPS,
   WALL_HALF_HEIGHT,
   WALL_HALF_THICKNESS,
   WALL_MARGIN,
 } from '@gape/shared';
 import type { World } from '@dimforge/rapier3d-compat';
-import { PLAY_BOUNDS } from '../holeState';
+import { PLAY_BOUNDS, START_RADIUS } from '../holeState';
 import { placedProps, propPhases } from '../game/propsRuntime';
-import { type HoleView, type PropBodies, createPropBodies, scoreFallen, syncPoses, updatePhases } from './propBodies';
+import {
+  type HoleView,
+  type PropBodies,
+  createPropBodies,
+  resetPropBodies,
+  scoreFallen,
+  syncPoses,
+  updatePhases,
+} from './propBodies';
+import { type HoleBody, createHoleBody, moveHoleBody, placeHoleBody, resizeHoleBody } from './holeBody';
 import type { Rapier } from './rapierLoader';
 
 interface PhysicsState {
   world: World | null;
   props: PropBodies | null;
+  ring: HoleBody | null;
+  /** Where the ring was left after the last frame that stepped; the start of the next interpolation. */
+  ringAt: { x: number; z: number };
   accumulator: number;
 }
 
 // One world for the whole page; created once after the engine loads.
-const state: PhysicsState = { world: null, props: null, accumulator: 0 };
+const state: PhysicsState = { world: null, props: null, ring: null, ringAt: { x: 0, z: 0 }, accumulator: 0 };
 const NO_POINTS: readonly number[] = Object.freeze([]);
 
 function addGround(R: Rapier, world: World): void {
@@ -69,6 +82,7 @@ export function createPhysics(R: Rapier): void {
   world.timestep = PHYSICS_STEP;
   addGround(R, world);
   addWalls(R, world);
+  state.ring = createHoleBody(R, world, START_RADIUS);
   const props = createPropBodies(R, world);
   settleSleep(world, props);
   state.props = props;
@@ -80,26 +94,64 @@ export function isPhysicsReady(): boolean {
   return state.world !== null;
 }
 
-function runSteps(world: World, dt: number): void {
-  state.accumulator += dt;
-  let steps = 0;
-  while (state.accumulator >= PHYSICS_STEP && steps < MAX_SUBSTEPS) {
+// Same loop as the stepping below, run ahead to learn how many substeps this frame holds.
+function substepsFor(accumulator: number): number {
+  let n = 0;
+  while (accumulator >= PHYSICS_STEP && n < MAX_SUBSTEPS) {
+    accumulator -= PHYSICS_STEP;
+    n += 1;
+  }
+  return n;
+}
+
+// Resize the ring to the opening; a jump longer than RING_TELEPORT is a placement, so
+// the ring is set down there instead of being swept through props (Pitfall 4).
+function syncRing(ring: HoleBody, view: HoleView): void {
+  resizeHoleBody(ring, view.radius);
+  if (Math.hypot(view.x - state.ringAt.x, view.z - state.ringAt.z) <= RING_TELEPORT) return;
+  placeHoleBody(ring, view.x, view.z);
+  state.ringAt = { x: view.x, z: view.z };
+}
+
+function ringStep(ring: HoleBody, view: HoleView, k: number): void {
+  const from = state.ringAt;
+  moveHoleBody(ring, from.x + (view.x - from.x) * k, from.z + (view.z - from.z) * k);
+}
+
+function runSteps(world: World, ring: HoleBody, view: HoleView): void {
+  state.accumulator += view.dt;
+  const n = substepsFor(state.accumulator);
+  for (let i = 0; i < n; i++) {
+    ringStep(ring, view, (i + 1) / n);
     world.step();
     state.accumulator -= PHYSICS_STEP;
-    steps += 1;
   }
-  if (steps === MAX_SUBSTEPS) state.accumulator = 0; // drop time beyond the cap instead of spiralling
+  if (n > 0) state.ringAt = { x: view.x, z: view.z };
+  if (n === MAX_SUBSTEPS) state.accumulator = 0; // drop time beyond the cap instead of spiralling
 }
 
 /** Advance the world by one frame; returns the points of every prop that fell in this frame. */
 export function stepPhysics(view: HoleView): readonly number[] {
-  const { world, props } = state;
-  if (!world || !props) return NO_POINTS;
+  const { world, props, ring } = state;
+  if (!world || !props || !ring) return NO_POINTS;
+  syncRing(ring, view);
   updatePhases(props, view);
-  runSteps(world, view.dt);
+  runSteps(world, ring, view);
   syncPoses(props);
   const scored = scoreFallen(props);
   return scored.length > 0 ? scored : NO_POINTS;
+}
+
+/** Put every body back at its seeded pose, asleep, and the ring at the hole's start (Play Again). */
+export function resetPhysics(hole: { x: number; z: number; radius: number }): void {
+  const { world, props, ring } = state;
+  if (!world || !props || !ring) return;
+  resizeHoleBody(ring, hole.radius);
+  placeHoleBody(ring, hole.x, hole.z);
+  state.ringAt = { x: hole.x, z: hole.z };
+  state.accumulator = 0;
+  resetPropBodies(props);
+  settleSleep(world, props); // modified bodies wake on the next step, so step once then sleep (Pitfall 1)
 }
 
 function driftOf(props: PropBodies, uid: number): number {
@@ -120,5 +172,7 @@ export function physicsStats() {
     if (body.isEnabled() && !body.isSleeping()) awake += 1;
     if (propPhases.get(uid) !== 'gone') maxPoseDrift = Math.max(maxPoseDrift, driftOf(props, uid));
   });
-  return { ready: props !== null, bodies: handles.length, enabled, awake, handles, maxPoseDrift };
+  const at = state.ring?.body.translation();
+  const ringRadius = state.ring?.radius ?? 0;
+  return { ready: props !== null, bodies: handles.length, enabled, awake, handles, maxPoseDrift, ringRadius, ringX: at?.x ?? 0, ringZ: at?.z ?? 0 };
 }

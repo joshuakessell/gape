@@ -71,3 +71,16 @@ export const CLASS_MATERIAL: Record<PropClass, ClassMaterial> = {
   large: { density: 1.2, friction: 0.7, restitution: 0.02 },
   huge: { density: 1.5, friction: 0.8, restitution: 0.02 },
 };
+
+/** Cuboid segments that make up the hole's rim ring. */
+export const RING_SEGMENTS = 32;
+/** Radial thickness of the rim ring; thick enough that a fast hole cannot tunnel through a prop. */
+export const RING_THICKNESS = 0.8;
+/** How far the rim ring reaches below the ground. */
+export const RING_DEPTH = 8;
+/** Segment length multiplier so neighbours overlap and leave no gaps. */
+export const RING_OVERLAP = 1.2;
+/** Low friction so a prop resting on the rim slides off toward the opening. */
+export const RING_FRICTION = 0.2;
+/** A one-frame jump longer than this is a placement (reset or test), not steering. */
+export const RING_TELEPORT = 2;

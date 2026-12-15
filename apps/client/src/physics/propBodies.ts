@@ -153,3 +153,18 @@ export function syncPoses(pb: PropBodies): boolean {
   if (wrote) poseState.version += 1;
   return wrote;
 }
+
+/** Put every body back at its seeded pose with no velocity; the caller steps once and sleeps them. */
+export function resetPropBodies(pb: PropBodies): void {
+  for (let uid = 0; uid < pb.bodies.length; uid++) {
+    const body = pb.bodies[uid]!;
+    const p = poseAt(uid);
+    body.setEnabled(true);
+    body.setTranslation({ x: p.x, y: p.y, z: p.z }, false);
+    body.setRotation({ x: p.qx, y: p.qy, z: p.qz, w: p.qw }, false);
+    body.setLinvel({ x: 0, y: 0, z: 0 }, false);
+    body.setAngvel({ x: 0, y: 0, z: 0 }, false);
+    pb.colliders[uid]!.setCollisionGroups(REST_GROUPS);
+    pb.awake[uid] = 0;
+  }
+}
