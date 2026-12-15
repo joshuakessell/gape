@@ -1,8 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { parseStoredTier } from '../scene/quality';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DPR_RECOVER_WINDOWS, parseStoredTier, type Sample } from '../scene/quality';
 import {
   DPR_STORAGE_KEY,
   disturbQuality,
+  feedGovernor,
   isSuppressed,
   liveGovernor,
   persistTier,
@@ -10,6 +11,8 @@ import {
   resetQuality,
   type TierStorage,
 } from '../scene/qualityState';
+
+const store: string[] = [];
 
 function fake(value: string | null): TierStorage {
   return { getItem: () => value, setItem: () => undefined };
@@ -63,6 +66,36 @@ describe('persistTier', () => {
   it('swallows a failing write and a missing storage', () => {
     expect(() => persistTier(1.5, throwing)).not.toThrow();
     expect(() => persistTier(1.5, null)).not.toThrow();
+  });
+});
+
+describe('feedGovernor', () => {
+  beforeEach(() => {
+    resetQuality();
+    store.length = 0;
+    const storage = { getItem: () => null, setItem: (k: string, v: string) => void store.push(`${k}=${v}`) };
+    Object.defineProperty(globalThis, 'window', { value: { devicePixelRatio: 2, localStorage: storage }, configurable: true });
+  });
+
+  afterEach(() => Reflect.deleteProperty(globalThis, 'window'));
+
+  const frame = (frameMs: number, nowMs: number): Sample => ({ frameMs, nowMs, suppressed: false });
+
+  it('applies and remembers a step down', () => {
+    const setDpr = vi.fn();
+    liveGovernor().bestMs = 16;
+    for (let i = 0; i < 90; i++) feedGovernor(frame(25, 3000 + i * 25), setDpr);
+    expect(setDpr).toHaveBeenCalledExactlyOnceWith(1.5);
+    expect(store).toEqual(['gape.dpr=1.5']);
+  });
+
+  it('remembers one step up after a healthy session without touching the canvas', () => {
+    const g = liveGovernor();
+    Object.assign(g, { tier: 1.25, bestMs: 16 });
+    const setDpr = vi.fn();
+    for (let i = 0; i < 90 * DPR_RECOVER_WINDOWS; i++) feedGovernor(frame(10, 3000 + i * 10), setDpr);
+    expect(setDpr).not.toHaveBeenCalled();
+    expect(store).toEqual(['gape.dpr=1.5']);
   });
 });
 
