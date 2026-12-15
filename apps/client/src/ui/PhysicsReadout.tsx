@@ -1,4 +1,5 @@
 import { type CSSProperties, useEffect, useState } from 'react';
+import { readAiTiming } from '../game/aiTiming';
 import { physicsStats, physicsTiming } from '../physics/world';
 import { drawStats } from '../scene/propCulling';
 import { formatReadout } from './readoutText';
@@ -18,7 +19,7 @@ const STYLE: CSSProperties = {
 
 function line(): string {
   const { enabled, awake } = physicsStats();
-  return formatReadout(physicsTiming(), { live: enabled, awake }, drawStats());
+  return formatReadout({ ...physicsTiming(), aiMeanMs: readAiTiming().meanMs }, { live: enabled, awake }, drawStats());
 }
 
 /**
