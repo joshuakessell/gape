@@ -5,6 +5,7 @@ import { Vector3, type OrthographicCamera as ThreeOrthoCamera } from 'three';
 import { getEpoch } from '../game/session';
 import { holeState } from '../holeState';
 import { CAMERA_OFFSET, zoomForViewport } from './cameraConfig';
+import { updateVisibleChunks } from './propCulling';
 
 // Fixed Diablo-style isometric offset; the camera lerp-follows the hole and
 // looks at it every frame. Scratch vectors are module-level to avoid per-frame
@@ -42,6 +43,7 @@ export function CameraRig() {
     if (!camRef.current) return;
     applyZoom(camRef.current, state.size.width, state.size.height);
     followHole(camRef.current, dt, epochRef);
+    updateVisibleChunks(camRef.current);
   });
 
   return (
