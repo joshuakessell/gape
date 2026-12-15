@@ -264,6 +264,8 @@ canvas {
 @media (max-height: 480px) {
   .wordmark { font-size: 28px; }
   .stack { gap: var(--sp-3); }
+  /* Short landscape: the logo goes so the Title (with the failed-load line) fits. */
+  .title-logo { display: none; }
 
   .card--results {
     display: grid;
