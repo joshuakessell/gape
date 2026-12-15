@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { stepGame } from '../game/gameLoop';
+import { CITY } from '../content/city';
 import { placedProps, propPhases } from '../game/propsRuntime';
 import { resetGame, startRound } from '../game/session';
 import { getHud } from '../game/store';
@@ -8,7 +9,7 @@ import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, poses } from '../game/propsRuntime';
 import { debugTeleport } from '../physics/debug';
 import { physicsStats } from '../physics/world';
-import { bootPhysics, byIsolation, frames, poseY, velY } from './physicsKit';
+import { AWAY, bootPhysics, frames, isolated, poseY, velY } from './physicsKit';
 
 const points = (defId: string): number => MANIFEST.props.find((d) => d.id === defId)!.points;
 
@@ -21,7 +22,7 @@ describe('physics hole', () => {
   });
 
   it('pebble over the opening falls in and scores exactly once', () => {
-    const pebble = byIsolation('pebble')[0]!;
+    const pebble = isolated('pebble');
     const view = { x: pebble.pos.x, z: pebble.pos.z, radius: 1.5, tier: 4 };
     let total = 0;
     let sawPit = false;
@@ -36,9 +37,9 @@ describe('physics hole', () => {
   });
 
   it('stepGame raises the HUD score by the pebble points', () => {
-    const pebble = byIsolation('pebble')[1]!;
     resetGame();
     startRound();
+    const pebble = isolated('pebble', 1);
     holeState.pos = { ...pebble.pos };
     holeState.growth = { ...holeState.growth, radius: 1.5, tier: 4 };
     const before = holeState.growth.score;
@@ -46,12 +47,12 @@ describe('physics hole', () => {
     expect(propPhases.get(pebble.uid)).toBe('gone');
     expect(holeState.growth.score).toBe(before + points('pebble'));
     expect(getHud().score).toBe(before + points('pebble'));
-    expect(placedProps).toHaveLength(MANIFEST.props.reduce((n, d) => n + d.spawnCount, 0));
+    expect(placedProps).toHaveLength(CITY.props.length);
     resetGame();
   });
 
   it('a crate wider than the opening sits on the rim, then drops in once the hole grows', () => {
-    const crate = byIsolation('crate')[0]!;
+    const crate = isolated('crate');
     const view = { x: crate.pos.x, z: crate.pos.z, radius: 0.9, tier: 4 };
     let lowest = Infinity;
     for (let i = 0; i < 120; i++) {
@@ -74,7 +75,7 @@ describe('physics hole', () => {
   });
 
   it('a crate resting on the rim is not thrown up when the hole slides away at 12 u/s', () => {
-    const crate = byIsolation('crate')[0]!;
+    const crate = isolated('crate');
     const view = { x: crate.pos.x, z: crate.pos.z, radius: 0.9, tier: 4 };
     frames(60, view);
     let maxUp = -Infinity;
@@ -88,7 +89,7 @@ describe('physics hole', () => {
   });
 
   it('a pebble dropping into the opening rides with the hole and still scores', () => {
-    const pebble = byIsolation('pebble')[0]!;
+    const pebble = isolated('pebble');
     const view = { x: pebble.pos.x, z: pebble.pos.z, radius: 1.5, tier: 4 };
     frames(6, view);
     let widest = 0;
@@ -106,7 +107,7 @@ describe('physics hole', () => {
   });
 
   it('a pit prop lost below the world ends on the next frame and scores once', () => {
-    const pebble = byIsolation('pebble')[0]!;
+    const pebble = isolated('pebble');
     const view = { x: pebble.pos.x, z: pebble.pos.z, radius: 1.5, tier: 4 };
     for (let i = 0; i < 30 && propPhases.get(pebble.uid) !== 'pit'; i++) frames(1, view);
     expect(propPhases.get(pebble.uid)).toBe('pit');
@@ -117,10 +118,9 @@ describe('physics hole', () => {
   });
 
   it('a resting prop lost below the world is hidden without points', () => {
-    const cone = byIsolation('cone')[0]!;
-    const away = { x: -cone.pos.x, z: -cone.pos.z, radius: 1.5, tier: 4 };
+    const cone = isolated('cone');
     debugTeleport(cone.uid, -25);
-    expect(frames(1, away)).toBe(0);
+    expect(frames(1, AWAY)).toBe(0);
     expect(propPhases.get(cone.uid)).toBe('gone');
   });
 });

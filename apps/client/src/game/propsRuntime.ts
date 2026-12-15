@@ -1,17 +1,15 @@
-import { type PlacedProp, type PropPhase, placeProps } from '@gape/shared';
+import type { CityProp, PropPhase } from '@gape/shared';
+import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
-import { PLAY_BOUNDS } from '../holeState';
 
-const SEED = 1337;
-
-/** Deterministic world layout (same seed → same scatter on every load). */
-export const placedProps: PlacedProp[] = placeProps(MANIFEST, PLAY_BOUNDS, SEED);
+/** The props in play: the generated city's props (deterministic, chunk-sorted, uid equals index). */
+export const placedProps: readonly CityProp[] = CITY.props;
 
 /** Per-prop phase, keyed by uid: on the ground, over the opening, or swallowed. */
 export const propPhases = new Map<number, PropPhase>(placedProps.map((p): [number, PropPhase] => [p.uid, 'rest']));
 
-function groupByDef(all: PlacedProp[]): Map<string, PlacedProp[]> {
-  const map = new Map<string, PlacedProp[]>();
+function groupByDef(all: readonly CityProp[]): Map<string, CityProp[]> {
+  const map = new Map<string, CityProp[]>();
   for (const p of all) {
     const list = map.get(p.defId) ?? [];
     list.push(p);
@@ -21,7 +19,7 @@ function groupByDef(all: PlacedProp[]): Map<string, PlacedProp[]> {
 }
 
 /** Placed props grouped by archetype, so each InstancedMesh owns its slice. */
-export const propsByDef: Map<string, PlacedProp[]> = groupByDef(placedProps);
+export const propsByDef: Map<string, CityProp[]> = groupByDef(placedProps);
 
 /** Numbers per prop in the pose buffer: x, y, z, then the rotation quaternion qx, qy, qz, qw. */
 export const POSE_STRIDE = 7;

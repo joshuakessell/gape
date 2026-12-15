@@ -3,7 +3,7 @@ import { propPhases } from '../game/propsRuntime';
 import { resetGame } from '../game/session';
 import { speedForRadius } from '../holeState';
 import { MANIFEST } from '../content/manifest';
-import { bootPhysics, byIsolation, frames, poseY } from './physicsKit';
+import { bootPhysics, frames, isolated, poseY } from './physicsKit';
 
 const points = (defId: string): number => MANIFEST.props.find((d) => d.id === defId)!.points;
 
@@ -12,7 +12,7 @@ beforeEach(resetGame);
 
 describe('physics carry', () => {
   it('a crate in the opening rides a hole moving at full speed, never pops out, and scores once', () => {
-    const crate = byIsolation('crate')[0]!;
+    const crate = isolated('crate');
     const radius = 2.7;
     const step = speedForRadius(radius) / 60;
     const view = { x: crate.pos.x, z: crate.pos.z, radius, tier: 2 };

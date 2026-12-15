@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { type InstancedMesh, Matrix4, Quaternion, Vector3 } from 'three';
-import type { PlacedProp, PropDef } from '@gape/shared';
+import type { CityProp, PropDef } from '@gape/shared';
 import { MANIFEST } from '../content/manifest';
 import { geometryFor } from './propGeometry';
 import { POSE_STRIDE, poseState, poses, propPhases, propsByDef } from '../game/propsRuntime';
@@ -12,7 +12,7 @@ const pos = new Vector3();
 const quat = new Quaternion();
 const matrix = new Matrix4();
 
-function writeInstances(mesh: InstancedMesh | null, list: PlacedProp[]): void {
+function writeInstances(mesh: InstancedMesh | null, list: CityProp[]): void {
   if (!mesh) return;
   for (let i = 0; i < list.length; i++) {
     const o = list[i]!.uid * POSE_STRIDE;
@@ -37,7 +37,7 @@ function Archetype({ def }: { def: PropDef }) {
     writeInstances(ref.current, list);
   });
   return (
-    <instancedMesh ref={ref} args={[undefined, undefined, Math.max(1, def.maxInstances)]} frustumCulled={false}>
+    <instancedMesh ref={ref} args={[undefined, undefined, Math.max(1, list.length)]} frustumCulled={false}>
       <primitive object={geom} attach="geometry" />
       <meshLambertMaterial vertexColors />
     </instancedMesh>

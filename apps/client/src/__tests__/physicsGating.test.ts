@@ -5,14 +5,14 @@ import { resetGame, round, startRound } from '../game/session';
 import { holeState } from '../holeState';
 import { kickProp } from '../physics/debug';
 import { physicsStats } from '../physics/world';
-import { bootPhysics, byIsolation, frames, lowestY, tiltDegrees } from './physicsKit';
+import { AWAY, bootPhysics, frames, isolated, lowestY, tiltDegrees } from './physicsKit';
 
 beforeAll(bootPhysics);
 beforeEach(resetGame);
 
 describe('class gating', () => {
   it('keeps a crate on the ground under a Pothole, then drops it into a Sinkhole', () => {
-    const crate = byIsolation('crate')[0]!;
+    const crate = isolated('crate');
     const at = { x: crate.pos.x, z: crate.pos.z };
     const small = { ...at, radius: 1.5, tier: 0 };
     let total = 0;
@@ -31,8 +31,8 @@ describe('class gating', () => {
 
 describe('wobble', () => {
   it('rocks a too-big crate under the hole without a cost to score, time or stage', () => {
-    const crate = byIsolation('crate')[0]!;
-    startRound();
+    startRound(); // resets the world, so isolate after it
+    const crate = isolated('crate');
     holeState.pos = { ...crate.pos };
     let tilt = 0;
     let lowest = Infinity;
@@ -53,14 +53,13 @@ describe('wobble', () => {
   });
 
   it('wakes and tips a resting crate when kicked', () => {
-    const crate = byIsolation('crate')[1]!;
+    const crate = isolated('crate', 1);
     expect(physicsStats().awake).toBe(0);
     kickProp(crate.uid, 1);
     expect(physicsStats().awake).toBe(1);
-    const away = { x: crate.pos.x + 20, z: crate.pos.z, radius: 1.5, tier: 0 };
     let tilt = 0;
     for (let i = 0; i < 30; i++) {
-      frames(1, away);
+      frames(1, AWAY);
       tilt = Math.max(tilt, tiltDegrees(crate.uid));
     }
     expect(tilt).toBeGreaterThan(0.5);

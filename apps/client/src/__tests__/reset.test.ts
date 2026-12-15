@@ -6,7 +6,7 @@ import { getEpoch, publishHud, resetGame, round, startRound, toTitle } from '../
 import { getHud } from '../game/store';
 import { START_RADIUS, holeState } from '../holeState';
 import { physicsStats } from '../physics/world';
-import { bootPhysics, byIsolation } from './physicsKit';
+import { bootPhysics, isolated } from './physicsKit';
 
 const DT = 1 / 32;
 const CAP = 4000;
@@ -28,7 +28,7 @@ function phases() {
 
 // Eat the most isolated pebble through the real loop, grow, then run the clock out.
 function dirtyRoundToResults(): void {
-  const pebble = byIsolation('pebble')[0]!;
+  const pebble = isolated('pebble');
   holeState.pos = { ...pebble.pos };
   holeState.growth = { ...holeState.growth, radius: 1.5, tier: 4 };
   const before = holeState.growth.score;

@@ -4,7 +4,7 @@ import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, placedProps, poses } from '../game/propsRuntime';
 import { ensurePhysics } from '../game/physicsBoot';
 import type { HoleView } from '../physics/propBodies';
-import { bodyVelocityY } from '../physics/debug';
+import { bodyVelocityY, isolate } from '../physics/debug';
 import { stepPhysics } from '../physics/world';
 
 const FRAME = 1 / 60;
@@ -29,6 +29,20 @@ export function byIsolation(defId: string) {
     .map((p) => ({ p, d: nearest(p.uid) }))
     .sort((a, b) => b.d - a.d)
     .map((e) => e.p);
+}
+
+/** The hole view for "away from everything": placement keeps the start point clear, so a hole parked here touches no prop. */
+export const AWAY = { x: 0, z: 0, radius: 1.5, tier: 0 } as const;
+
+/**
+ * The rank-th most isolated prop of an archetype, with every other prop within 6 units cleared
+ * (disabled and gone without points; resetGame restores them). Throws when there is no such prop.
+ */
+export function isolated(defId: string, rank = 0) {
+  const subject = byIsolation(defId)[rank];
+  if (!subject) throw new Error(`no placed prop for ${defId} at isolation rank ${rank}`);
+  isolate(subject.uid);
+  return subject;
 }
 
 /** Step the world n frames with the hole at view; returns the summed points. */
