@@ -1,9 +1,17 @@
-import { DEFAULT_RIVAL_CONFIG } from '@gape/shared';
+import { DEFAULT_RIVAL_CONFIG, OPENING_GRACE } from '@gape/shared';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { stepGame } from '../game/gameLoop';
 import { rivals } from '../game/holes';
 import { round, startRound, toTitle } from '../game/session';
-import { applyRivalOverrides, currentRivalConfig, readUrlOverrides, setRivalConfig } from '../game/rivalTuning';
+import {
+  applyRivalOverrides,
+  currentRivalConfig,
+  graceSeconds,
+  readGraceOverride,
+  readUrlOverrides,
+  setGraceSeconds,
+  setRivalConfig,
+} from '../game/rivalTuning';
 import { bootPhysics } from './physicsKit';
 
 const DT = 1 / 60;
@@ -14,6 +22,7 @@ afterEach(() => {
   round.state = { ...round.state, status: 'ended' };
   toTitle();
   setRivalConfig(config({ count: 0 }));
+  setGraceSeconds(OPENING_GRACE);
 });
 
 describe('URL overrides', () => {
@@ -35,6 +44,45 @@ describe('URL overrides', () => {
     setRivalConfig(config({ count: 2 }));
     expect(() => setRivalConfig(config({ count: 8 }))).toThrow(/count/);
     expect(currentRivalConfig().count).toBe(2);
+  });
+});
+
+describe('?grace= override', () => {
+  it('reads only in a DEV build and ignores an empty value', () => {
+    expect(readGraceOverride('?grace=3', true)).toBe(3);
+    expect(readGraceOverride('?grace=3', false)).toBeUndefined();
+    expect(readGraceOverride('?grace=', true)).toBeUndefined();
+    expect(readGraceOverride('?rivals=2', true)).toBeUndefined();
+  });
+
+  it('shortens the grace, clamped to 0..OPENING_GRACE, ignoring garbage and production', () => {
+    applyRivalOverrides('?grace=0', true);
+    expect(graceSeconds()).toBe(0);
+    applyRivalOverrides('?grace=-5', true);
+    expect(graceSeconds()).toBe(0);
+    applyRivalOverrides('?grace=999', true);
+    expect(graceSeconds()).toBe(OPENING_GRACE);
+    applyRivalOverrides('?grace=4', true);
+    applyRivalOverrides('?grace=abc', true);
+    expect(graceSeconds()).toBe(4);
+    applyRivalOverrides('?grace=1', false);
+    expect(graceSeconds()).toBe(4);
+  });
+
+  it('lets a rival swallow the player at once when the grace is 0', () => {
+    setRivalConfig(config({ count: 1 }));
+    setGraceSeconds(0);
+    startRound();
+    rivals[0]!.pos = { x: 0, z: 0 };
+    rivals[0]!.growth = { radius: 2.7, tier: 2, score: 100 };
+    stepGame(DT);
+    expect(round.state.endReason).toBe('swallowed');
+  });
+});
+
+describe('empty overrides', () => {
+  it('treats an empty value as absent, not zero', () => {
+    expect(readUrlOverrides('?rivals=&speed=', true)).toEqual({});
   });
 });
 

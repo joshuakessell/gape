@@ -3,6 +3,7 @@
 import {
   DECISION_INTERVAL,
   type MoveInput,
+  OPENING_GRACE,
   type PropPick,
   type RivalConfig,
   type RivalMode,
@@ -19,6 +20,7 @@ import { PLAY_BOUNDS, speedForRadius } from '../holeState';
 import { type Rival, allHoles, clearRivals, holeById, holeStarts, rivals, setRivals, spawnRivals } from './holes';
 import { recordAi } from './aiTiming';
 import { bestProp } from './rivalSense';
+import { graceSeconds } from './rivalTuning';
 import { setHoleRings } from '../physics/rings';
 
 interface Brain {
@@ -70,7 +72,9 @@ export function stopRivals(): void {
 
 function think(brain: Brain): void {
   const { rival } = brain;
-  const input = { self: rival, holes: allHoles(), prop: bestProp(rival, pick), aggression: tuning.aggression, elapsed: clock, bounds: PLAY_BOUNDS };
+  // The AI hunts from OPENING_GRACE on its own clock, so a shortened grace runs that clock ahead by the difference.
+  const elapsed = clock + (OPENING_GRACE - graceSeconds());
+  const input = { self: rival, holes: allHoles(), prop: bestProp(rival, pick), aggression: tuning.aggression, elapsed, bounds: PLAY_BOUNDS };
   const d = decide(input, brain.rng);
   brain.mode = d.mode;
   brain.goal.x = d.goal.x;
