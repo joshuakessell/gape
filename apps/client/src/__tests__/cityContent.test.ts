@@ -15,16 +15,23 @@ import {
 import { CITY, CITY_PARAMS, PROP_RULES } from '../content/city';
 import { MANIFEST } from '../content/manifest';
 
-/** Where each archetype may stand. 03-05 and 03-06 extend this as they add archetypes. */
+/** Where each archetype may stand (CONTEXT placement rules). Every manifest archetype has an entry. */
 const ALLOWED: Record<string, ZoneKind[]> = {
   pebble: ['road', 'plaza', 'park'],
   cone: ['road', 'plaza'],
+  can: ['sidewalk', 'park'],
+  litter: ['sidewalk', 'park', 'road', 'plaza'],
   bin: ['sidewalk', 'park'],
   lamp: ['sidewalk'],
+  hydrant: ['sidewalk'],
+  sign: ['sidewalk'],
+  bench: ['sidewalk', 'park'],
   crate: ['plaza'],
   kiosk: ['plaza'],
   car: ['road'],
+  bus: ['road'],
   tree: ['park'],
+  bigtree: ['park'],
   building: ['lot'],
   tower: ['lot'],
 };
@@ -50,10 +57,14 @@ describe('PROP_RULES and the generated props', () => {
     }
   });
 
-  it('parks every car on a road segment, its long side along the road', () => {
-    const cars = CITY.props.filter((p) => p.defId === 'car');
-    expect(cars.length).toBeGreaterThan(0);
-    for (const c of cars) {
+  it('has an allowed-zone entry for exactly the manifest archetypes', () => {
+    expect(Object.keys(ALLOWED).sort()).toEqual(MANIFEST.props.map((d) => d.id).sort());
+  });
+
+  it.each(['car', 'bus'])('parks every %s on a road segment, its long side along the road', (id) => {
+    const parked = CITY.props.filter((p) => p.defId === id);
+    expect(parked.length).toBeGreaterThan(0);
+    for (const c of parked) {
       const z = zoneOf(c);
       expect(z.kind).toBe('road');
       expect(z.intersection).toBe(false);
@@ -102,7 +113,7 @@ describe('PROP_RULES and the generated props', () => {
     expect(bad).toEqual([]);
   });
 
-  it('numbers uids from 0 and holds a few hundred props', () => {
+  it('numbers uids from 0 and holds a few hundred to about a thousand props', () => {
     expect(CITY.props.map((p) => p.uid)).toEqual(CITY.props.map((_, i) => i));
     expect(CITY.props.length).toBeGreaterThanOrEqual(300);
     expect(CITY.props.length).toBeLessThanOrEqual(1100);
