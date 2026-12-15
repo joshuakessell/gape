@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFile, readdir, unlink, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rename, unlink, writeFile } from 'node:fs/promises';
 import type { AssetRow } from './assetList.js';
 import { insideDir } from './paths.js';
 
@@ -68,19 +68,38 @@ function tidy(entry: ModelEntry): ModelEntry {
   };
 }
 
+function isEntry(value: unknown): boolean {
+  const entry = value as Partial<ModelEntry> | null;
+  return typeof entry === 'object' && entry !== null && typeof entry.id === 'string' && typeof entry.file === 'string';
+}
+
+/** The index at `file`, or an empty one when there is none; a file that is not a version 1 index is an error, never "empty". */
 export async function readIndex(file: string): Promise<ModelIndex> {
+  let text: string;
   try {
-    return JSON.parse(await readFile(file, 'utf8')) as ModelIndex;
+    text = await readFile(file, 'utf8');
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return { version: 1, models: [] };
     throw err;
   }
+  let parsed: Partial<ModelIndex>;
+  try {
+    parsed = JSON.parse(text) as Partial<ModelIndex>;
+  } catch (err) {
+    throw new Error(`index ${file} is not valid JSON (${(err as Error).message}); restore it from git or delete it and convert again`);
+  }
+  if (parsed.version !== 1 || !Array.isArray(parsed.models) || !parsed.models.every(isEntry)) {
+    throw new Error(`index ${file} is not a model index (version 1 with a models list of entries that have an id and a file)`);
+  }
+  return parsed as ModelIndex;
 }
 
-/** Two-space JSON with a trailing newline and rounded numbers, so an unchanged run rewrites identical bytes. */
+/** Two-space JSON with a trailing newline and rounded numbers, so an unchanged run rewrites identical bytes. Written to a temp file first, so an interrupt never leaves a half-written index. */
 export async function writeIndex(file: string, models: readonly ModelEntry[]): Promise<void> {
   const index: ModelIndex = { version: 1, models: models.map(tidy) };
-  await writeFile(file, `${JSON.stringify(index, null, 2)}\n`);
+  const temp = `${file}.tmp`;
+  await writeFile(temp, `${JSON.stringify(index, null, 2)}\n`);
+  await rename(temp, file);
 }
 
 /** The only names the pipeline ever deletes. */

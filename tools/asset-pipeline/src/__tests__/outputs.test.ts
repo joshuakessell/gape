@@ -76,6 +76,35 @@ describe('repeatable runs', () => {
   });
 });
 
+describe('the index file', () => {
+  it('is written through a temp file that is gone afterwards', async () => {
+    const fx = await twoModels();
+    expect(await readdir(join(fx.indexFile, '..'))).not.toContain('index.json.tmp');
+    expect((await readIndex(fx.indexFile)).models).toHaveLength(2);
+  });
+
+  it('reads a missing file as empty but refuses truncated JSON and a wrong shape, naming the file', async () => {
+    const fx = await twoModels();
+    await rm(fx.indexFile);
+    expect((await readIndex(fx.indexFile)).models).toEqual([]);
+    await writeFile(fx.indexFile, '{"version":1,"models":[{"id":"a"');
+    await expect(readIndex(fx.indexFile)).rejects.toThrow(/index .*index\.json is not valid JSON/);
+    await writeFile(fx.indexFile, JSON.stringify({ version: 1, models: {} }));
+    await expect(readIndex(fx.indexFile)).rejects.toThrow(/is not a model index/);
+    await writeFile(fx.indexFile, JSON.stringify({ version: 1, models: [{ id: 'a' }] }));
+    await expect(readIndex(fx.indexFile)).rejects.toThrow(/is not a model index/);
+  });
+
+  it('reconverts a row whose entry has a malformed file name instead of crashing', async () => {
+    const fx = await twoModels();
+    const index = await readIndex(fx.indexFile);
+    index.models[0]!.file = '../../escape.glb';
+    await writeFile(fx.indexFile, JSON.stringify(index));
+    const run = await runConvert(runOptions(fx));
+    expect([run.converted, run.skipped]).toEqual([1, 1]);
+  });
+});
+
 describe('pruning', () => {
   it('deletes only unreferenced files named like outputs', async () => {
     const fx = await twoModels();

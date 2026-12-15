@@ -1,4 +1,5 @@
 import { access, mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { type AssetList, type AssetRow, AssetListError, readAssetList } from './assetList.js';
 import { PIPELINE_VERSION } from './budgets.js';
 import { convertModel, readRaw } from './convert.js';
@@ -52,11 +53,20 @@ async function exists(file: string): Promise<boolean> {
   return access(file).then(() => true, () => false);
 }
 
+/** A malformed `file` in the index means "not up to date", not a crash. */
+function safeJoin(dir: string, name: string): string {
+  try {
+    return insideDir(dir, name);
+  } catch {
+    return join(dir, '\0');
+  }
+}
+
 async function upToDate(prev: ModelEntry | undefined, row: AssetRow, ctx: Context): Promise<boolean> {
   if (!prev || ctx.options.force) return false;
   const srcSha = sha256(await readRaw(row, ctx.options.srcDir));
   const same = prev.srcSha === srcSha && prev.rowSha === rowSha(row) && prev.pipeline === PIPELINE_VERSION;
-  return same && exists(insideDir(ctx.options.modelsDir, prev.file));
+  return same && exists(safeJoin(ctx.options.modelsDir, prev.file));
 }
 
 async function processRow(row: AssetRow, ctx: Context): Promise<Outcome> {
