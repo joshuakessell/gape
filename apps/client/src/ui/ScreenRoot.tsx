@@ -8,7 +8,7 @@ import { Results } from './Results';
 import { Title } from './Title';
 
 function ScreenView({ hud }: { hud: HudSnapshot }) {
-  if (hud.screen === 'title') return <Title />;
+  if (hud.screen === 'title') return <Title hud={hud} />;
   if (hud.screen === 'results') return <Results hud={hud} />;
   if (hud.screen === 'playing') return <Hud hud={hud} />;
   return (

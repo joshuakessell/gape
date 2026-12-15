@@ -16,7 +16,7 @@ import {
 import { holeState, resetHole } from '../holeState';
 import { resetPhysics } from '../physics/world';
 import { resetProps } from './propsRuntime';
-import { type PauseReason, type Screen, setHud } from './store';
+import { type PauseReason, type PhysicsStatus, type Screen, setHud } from './store';
 
 /** Mutable round state for the local game. */
 export const round: { state: RoundState } = { state: initialRound(DEFAULT_ROUND_CONFIG) };
@@ -25,6 +25,9 @@ let epoch = 0;
 let extensionSeq = 0;
 let extensionSeconds = 0;
 let pauseReason: PauseReason | null = null;
+// Engine boot state. resetGame leaves both alone: the engine stays loaded across rounds.
+let physicsStatus: PhysicsStatus = 'idle';
+let playPending = false;
 
 /** Increments on every reset, so per-round view state can tell rounds apart. */
 export function getEpoch(): number {
@@ -63,7 +66,21 @@ export function publishHud(): void {
     extensionSeq,
     extensionSeconds,
     pauseReason,
+    physics: physicsStatus,
+    playPending,
   });
+}
+
+/** Record the engine's boot status and whether a Play tap is waiting for it. */
+export function notePhysics(status: PhysicsStatus, pending: boolean): void {
+  physicsStatus = status;
+  playPending = pending;
+  publishHud();
+}
+
+/** True while a Play tap is waiting for the engine. */
+export function isPlayPending(): boolean {
+  return playPending;
 }
 
 /** The single reset list: everything a new round starts from. */

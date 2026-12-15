@@ -9,6 +9,9 @@ type Listener = () => void;
 /** Why the round is paused: the pause button/key, or the page was hidden. */
 export type PauseReason = 'manual' | 'hidden';
 
+/** Where the lazily loaded physics engine is: not started, loading, usable, or failed. */
+export type PhysicsStatus = 'idle' | 'loading' | 'ready' | 'error';
+
 /** Which overlay is showing; always derived from the round status. */
 export type Screen = 'title' | 'playing' | 'paused' | 'results';
 
@@ -24,6 +27,9 @@ export interface HudSnapshot {
   extensionSeq: number;
   extensionSeconds: number;
   pauseReason: PauseReason | null;
+  physics: PhysicsStatus;
+  /** A Play tap is waiting for the engine; the round starts by itself when it is ready. */
+  playPending: boolean;
 }
 
 export const INITIAL_HUD: HudSnapshot = {
@@ -38,6 +44,8 @@ export const INITIAL_HUD: HudSnapshot = {
   extensionSeq: 0,
   extensionSeconds: 0,
   pauseReason: null,
+  physics: 'idle',
+  playPending: false,
 };
 
 let snapshot: HudSnapshot = INITIAL_HUD;
