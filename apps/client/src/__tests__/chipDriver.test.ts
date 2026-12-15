@@ -79,7 +79,7 @@ describe('driveChips', () => {
 
   it('rewrites only the chip of a rival that moved', () => {
     driveChips(camera, SIZE);
-    const moved = setRivalPos('2', 3, -4);
+    const moved = setRivalPos('2', 3, -5);
     expect(moved).toBe(true);
     driveChips(camera, SIZE);
     expect(a.counts.transform).toBe(1);
