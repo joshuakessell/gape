@@ -1,4 +1,4 @@
-import { type PropDef, DEFAULT_ROUND_CONFIG, STAGES, TIERS, benchmarkAt, circumscribedRadius, stageAllows } from '@gape/shared';
+import { type CityProp, type PropClass, type PropDef, CLASS_ORDER, DEFAULT_ROUND_CONFIG, STAGES, TIERS, benchmarkAt, circumscribedRadius, stageAllows } from '@gape/shared';
 import { describe, expect, it } from 'vitest';
 import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
@@ -48,6 +48,68 @@ describe('stage table against the real manifest', () => {
         expect(s.radius).toBeGreaterThanOrEqual(1.4 * circumscribedRadius(def));
       }
     }
+  });
+});
+
+/**
+ * Phase 2 supply on its 72 x 72 map, from the Phase 2 tuning (RESEARCH, Rebalancing against the stage table):
+ * the points each class offered. The city must keep roughly the same points per unit area so the sweep rate,
+ * and with it the round's pacing, stays close to Phase 2 on the bigger map.
+ */
+const PHASE2_POINTS: Record<'small' | 'medium' | 'large' | 'huge', number> = { small: 220, medium: 340, large: 240, huge: 250 };
+const PHASE2_AREA = 72 * 72;
+const DENSITY_LOW = 0.75;
+const DENSITY_HIGH = 2;
+const TOWER_POINTS = { min: 400, max: 1300 };
+const PROP_COUNT = { min: 700, max: 1100 };
+
+const cityArea = 2 * CITY.bounds.halfW * 2 * CITY.bounds.halfH;
+const defOf = new Map(MANIFEST.props.map((d) => [d.id, d]));
+const classOf = (p: CityProp): PropClass => defOf.get(p.defId)!.class;
+const pointsOf = (cls: PropClass): number =>
+  CITY.props.filter((p) => classOf(p) === cls).reduce((sum, p) => sum + defOf.get(p.defId)!.points, 0);
+
+describe('city supply against the stage table and benchmark curve', () => {
+  it.each(Object.entries(PHASE2_POINTS))('keeps %s points between 0.75x and 2x of Phase 2 density', (cls, phase2) => {
+    const scaled = (phase2 * cityArea) / PHASE2_AREA;
+    const points = pointsOf(cls as PropClass);
+    expect(points).toBeGreaterThanOrEqual(DENSITY_LOW * scaled);
+    expect(points).toBeLessThanOrEqual(DENSITY_HIGH * scaled);
+  });
+
+  it('holds 400 to 1300 points of towers', () => {
+    expect(pointsOf('tower')).toBeGreaterThanOrEqual(TOWER_POINTS.min);
+    expect(pointsOf('tower')).toBeLessThanOrEqual(TOWER_POINTS.max);
+  });
+
+  it('holds 700 to 1100 props, and enough points to reach the 13th benchmark', () => {
+    expect(CITY.props.length).toBeGreaterThanOrEqual(PROP_COUNT.min);
+    expect(CITY.props.length).toBeLessThanOrEqual(PROP_COUNT.max);
+    expect(total(MANIFEST.props)).toBeGreaterThanOrEqual(benchmarkAt(13, DEFAULT_ROUND_CONFIG));
+  });
+
+  it('has an archetype and a placed prop in every size class', () => {
+    for (const cls of CLASS_ORDER) {
+      expect(MANIFEST.props.some((d) => d.class === cls), `${cls} archetype`).toBe(true);
+      expect(CITY.props.some((p) => classOf(p) === cls), `${cls} placed`).toBe(true);
+    }
+  });
+});
+
+describe('something to eat and something bigger to aim for, everywhere', () => {
+  const quadrants: Record<string, CityProp[]> = { '-x -z': [], '+x -z': [], '-x +z': [], '+x +z': [] };
+  for (const p of CITY.props) quadrants[`${p.pos.x < 0 ? '-' : '+'}x ${p.pos.z < 0 ? '-' : '+'}z`]!.push(p);
+  const count = (list: CityProp[], cls: PropClass): number => list.filter((p) => classOf(p) === cls).length;
+
+  it.each(Object.entries(quadrants))('quadrant %s has 30 small props, 2 of each next rank and a tower', (_name, list) => {
+    expect(count(list, 'small')).toBeGreaterThanOrEqual(30);
+    for (const cls of ['medium', 'large', 'huge'] as const) expect(count(list, cls), cls).toBeGreaterThanOrEqual(2);
+    expect(count(list, 'tower')).toBeGreaterThanOrEqual(1);
+  });
+
+  it('puts at least 20 small props within 20 units of the start', () => {
+    const near = CITY.props.filter((p) => classOf(p) === 'small' && Math.hypot(p.pos.x, p.pos.z) <= 20);
+    expect(near.length).toBeGreaterThanOrEqual(20);
   });
 });
 
