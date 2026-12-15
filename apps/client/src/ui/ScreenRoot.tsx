@@ -7,14 +7,17 @@ import { PauseMenu } from './PauseMenu';
 import { Results } from './Results';
 import { Title } from './Title';
 
-function ScreenView({ hud }: { hud: HudSnapshot }) {
+/**
+ * Playing and paused share one tree shape (a fragment holding the Hud first), so a
+ * pause never unmounts the Hud and replays its banner, "+Ns" pop and bar fill.
+ */
+export function ScreenView({ hud }: { hud: HudSnapshot }) {
   if (hud.screen === 'title') return <Title hud={hud} />;
   if (hud.screen === 'results') return <Results hud={hud} />;
-  if (hud.screen === 'playing') return <Hud hud={hud} />;
   return (
     <>
       <Hud hud={hud} />
-      <PauseMenu reason={hud.pauseReason} />
+      {hud.screen === 'paused' && <PauseMenu reason={hud.pauseReason} />}
     </>
   );
 }
