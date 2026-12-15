@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import { useState } from 'react';
 import { TouchLayer } from './input/TouchLayer';
 import { PhysicsReadout } from './ui/PhysicsReadout';
+import { ModelWarmup } from './scene/ModelWarmup';
 import { Quality } from './scene/Quality';
 import { deviceEnv, readStartDpr } from './scene/qualityState';
 import { Scene } from './scene/Scene';
@@ -19,6 +20,7 @@ export function App() {
       <Canvas dpr={dpr} shadows={false} gl={{ antialias: true }}>
         <color attach="background" args={['#1a1f2b']} />
         <Scene />
+        <ModelWarmup />
         <Quality />
         {import.meta.env.DEV && <Stats />}
       </Canvas>
