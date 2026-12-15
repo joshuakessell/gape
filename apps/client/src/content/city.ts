@@ -55,6 +55,8 @@ export const PROP_RULES: readonly PropRule[] = [
   { defId: 'cone', zone: 'road', pattern: { kind: 'scatter', perArea: 0.015 }, intersections: true },
   { defId: 'litter', zone: 'road', pattern: { kind: 'scatter', perArea: 0.02 }, intersections: true },
   { defId: 'pebble', zone: 'road', pattern: { kind: 'scatter', perArea: 0.04 }, intersections: true },
+  // Optional archetypes added in Phase 5 plan 08, appended so every earlier rule's placements stay as they were.
+  { defId: 'mailbox', zone: 'sidewalk', pattern: { kind: 'line', offset: 0, spacing: 20, start: 12 }, chance: 0.35 },
 ];
 
 /** The generated city and its props; invalid params or rules throw when this module loads. */

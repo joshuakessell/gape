@@ -1599,6 +1599,64 @@
       "color": "#768296",
       "srcSha": "9ceefe32d42f5ce8f485a2fea0836341780f2a4adbd90c2398de17db214ac095",
       "pipeline": 1
+    },
+    {
+      "id": "mailbox",
+      "archetype": "mailbox",
+      "alsoFor": [],
+      "class": "medium",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "9cac9282bd94c105ef80f38c48c872d977d72c9af702d855b28fe61ad8201e24",
+      "file": "mailbox.75f18d64.glb",
+      "bytes": 12268,
+      "tris": 400,
+      "verts": 424,
+      "tex": 256,
+      "bbox": [
+        0.794,
+        0.8356,
+        1
+      ],
+      "reach": 0.6048,
+      "simplifyError": 0.0574,
+      "luma": 0.354,
+      "gain": 1,
+      "color": "#2a6d2d",
+      "srcSha": "c565ec9938d826568771eec50bda616a48b5e88ffa7f10e8d6d6a3f47f49d2df",
+      "pipeline": 1
+    },
+    {
+      "id": "newspaper-vending-box",
+      "archetype": "mailbox",
+      "alsoFor": [],
+      "class": "medium",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "40d7537a2d77ab0a113923d375602dd9676d5a2f713c2f1291192270e1371b3f",
+      "file": "newspaper-vending-box.bfdf5d1c.glb",
+      "bytes": 11224,
+      "tris": 400,
+      "verts": 344,
+      "tex": 256,
+      "bbox": [
+        1,
+        1.7503,
+        0.8346
+      ],
+      "reach": 0.6255,
+      "simplifyError": 0.0782,
+      "luma": 0.481,
+      "gain": 1,
+      "color": "#64836c",
+      "srcSha": "7c24e72a28d4373caeef93c403b7f06a4945ea9ced2c2c04bcca992bbb4b4793",
+      "pipeline": 1
     }
   ]
 }
