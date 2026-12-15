@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "id": "traffic-cone",
+      "archetype": "cone",
+      "alsoFor": [],
+      "class": "small",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "78a27a0fe701032e5095ebc825b4b075fcb8ce9f01803d979db9ba69a12f0b44",
+      "file": "traffic-cone.06cb8f07.glb",
+      "bytes": 8528,
+      "tris": 300,
+      "verts": 246,
+      "tex": 256,
+      "bbox": [
+        0.9989,
+        1.0093,
+        1
+      ],
+      "reach": 0.6289,
+      "simplifyError": 0.0367,
+      "luma": 0.558,
+      "gain": 1,
+      "color": "#df7f36",
+      "srcSha": "cef7d9b420269137c193fad2eafe4f46216c0163f46f2376adab21b7ff0522f4",
+      "pipeline": 1
+    }
+  ]
+}

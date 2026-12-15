@@ -1,0 +1,105 @@
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import type { AssetRow } from '../assetList.js';
+import { contentName, readIndex } from '../outputs.js';
+import { runConvert } from '../run.js';
+import { type Fixture, ROW, makeFixture, runOptions, writeList, writeRaw } from './fixtures.js';
+
+const OTHER: AssetRow = { id: 'other', src: 'other.glb', archetype: 'thing', class: 'small', yaw: 0 };
+
+async function twoModels(): Promise<Fixture> {
+  const fx = await makeFixture();
+  await writeRaw(fx, ROW.src);
+  await writeRaw(fx, OTHER.src, { grey: 90 });
+  await writeList(fx, [ROW, OTHER]);
+  await runConvert(runOptions(fx));
+  return fx;
+}
+
+const indexText = (fx: Fixture): Promise<string> => readFile(fx.indexFile, 'utf8');
+
+describe('contentName', () => {
+  it('is <id>.<8 hex>.glb and depends only on the bytes', () => {
+    const a = contentName('x', new Uint8Array([1, 2, 3]));
+    expect(a).toMatch(/^x\.[0-9a-f]{8}\.glb$/);
+    expect(contentName('x', new Uint8Array([1, 2, 3]))).toBe(a);
+    expect(contentName('x', new Uint8Array([1, 2, 4]))).not.toBe(a);
+  });
+});
+
+describe('repeatable runs', () => {
+  it('converts nothing the second time and leaves the index byte-identical', async () => {
+    const fx = await twoModels();
+    const before = await indexText(fx);
+    const again = await runConvert(runOptions(fx));
+    expect([again.converted, again.skipped, again.pruned]).toEqual([0, 2, 0]);
+    expect(await indexText(fx)).toBe(before);
+  });
+
+  it('reconverts only the row whose yaw changed', async () => {
+    const fx = await twoModels();
+    await writeList(fx, [{ ...ROW, yaw: 180 }, OTHER]);
+    const run = await runConvert(runOptions(fx));
+    expect([run.converted, run.skipped]).toEqual([1, 1]);
+    expect(run.lines[0]).not.toContain('skipped');
+  });
+
+  it('reconverts only the row whose raw file changed', async () => {
+    const fx = await twoModels();
+    await writeRaw(fx, OTHER.src, { grey: 200 });
+    const run = await runConvert(runOptions(fx));
+    expect([run.converted, run.skipped]).toEqual([1, 1]);
+    expect(run.lines[1]).not.toContain('skipped');
+  });
+
+  it('--only converts just the named id and keeps the other entries', async () => {
+    const fx = await twoModels();
+    const otherBefore = (await readIndex(fx.indexFile)).models[1];
+    await writeList(fx, [{ ...ROW, yaw: 180 }, { ...OTHER, yaw: 90 }]);
+    const run = await runConvert(runOptions(fx, { only: ['blob'] }));
+    expect(run.converted).toBe(1);
+    expect((await readIndex(fx.indexFile)).models[1]).toEqual(otherBefore);
+    await expect(runConvert(runOptions(fx, { only: ['nope'] }))).rejects.toThrow(/nope/);
+  });
+
+  it('--force reconverts rows that are unchanged', async () => {
+    const fx = await twoModels();
+    const run = await runConvert(runOptions(fx, { force: true }));
+    expect([run.converted, run.skipped]).toEqual([2, 0]);
+  });
+
+  it('names the row when its raw file is missing', async () => {
+    const fx = await twoModels();
+    await writeList(fx, [ROW, { ...OTHER, id: 'ghost', src: 'ghost.glb' }]);
+    await expect(runConvert(runOptions(fx))).rejects.toThrow(/row "ghost".*ghost\.glb/);
+  });
+});
+
+describe('pruning', () => {
+  it('deletes only unreferenced files named like outputs', async () => {
+    const fx = await twoModels();
+    await writeFile(join(fx.modelsDir, 'old-thing.0123abcd.glb'), 'stale');
+    await writeFile(join(fx.modelsDir, 'notes.txt'), 'keep');
+    await writeFile(join(fx.modelsDir, 'README.md'), 'keep');
+    await mkdir(join(fx.modelsDir, 'sub'));
+    await writeFile(join(fx.modelsDir, 'sub', 'inner.01234567.glb'), 'keep');
+    await mkdir(join(fx.modelsDir, 'dirlike.01234567.glb'));
+    const run = await runConvert(runOptions(fx));
+    expect(run.pruned).toBe(1);
+    const names = await readdir(fx.modelsDir);
+    expect(names).not.toContain('old-thing.0123abcd.glb');
+    expect(names).toEqual(expect.arrayContaining(['notes.txt', 'README.md', 'sub', 'dirlike.01234567.glb']));
+    expect((await readdir(join(fx.modelsDir, 'sub')))).toEqual(['inner.01234567.glb']);
+  });
+
+  it('removes the entry and the file of a row dropped from the list', async () => {
+    const fx = await twoModels();
+    const { models } = await readIndex(fx.indexFile);
+    await writeList(fx, [ROW]);
+    const run = await runConvert(runOptions(fx));
+    expect(run.pruned).toBe(1);
+    expect((await readIndex(fx.indexFile)).models.map((m) => m.id)).toEqual(['blob']);
+    expect(await readdir(fx.modelsDir)).toEqual([models[0]!.file]);
+  });
+});

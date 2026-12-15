@@ -157,10 +157,20 @@ function buildEntry(row: AssetRow, out: Uint8Array, stats: Stats): ModelEntry {
   };
 }
 
+/** Read a row's raw file from the source directory, with an error that names the row. */
+export async function readRaw(row: AssetRow, srcDir: string): Promise<Uint8Array> {
+  try {
+    return await readFile(insideDir(srcDir, row.src));
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') throw new Error(`row "${row.id}": raw file ${row.src} not found in ${srcDir}`);
+    throw err;
+  }
+}
+
 /** Convert one raw GLB into one compressed, normalised web asset and its index entry. */
 export async function convertModel({ row, srcDir }: ConvertInput): Promise<ConvertResult> {
   const io = makeIo();
-  const raw = new Uint8Array(await readFile(insideDir(srcDir, row.src)));
+  const raw = new Uint8Array(await readRaw(row, srcDir));
   const doc = await io.readBinary(raw);
   singlePrimitive(doc, row.id);
   stripNonColour(doc);

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, readdir, unlink, writeFile } from 'node:fs/promises';
 import type { AssetRow } from './assetList.js';
+import { insideDir } from './paths.js';
 
 export interface ModelEntry {
   id: string;
@@ -80,4 +81,20 @@ export async function readIndex(file: string): Promise<ModelIndex> {
 export async function writeIndex(file: string, models: readonly ModelEntry[]): Promise<void> {
   const index: ModelIndex = { version: 1, models: models.map(tidy) };
   await writeFile(file, `${JSON.stringify(index, null, 2)}\n`);
+}
+
+/** The only names the pipeline ever deletes. */
+export const OUTPUT_NAME = /^[a-z0-9-]+\.[0-9a-f]{8}\.glb$/;
+
+/**
+ * Delete stale outputs: direct children of the models directory named like pipeline
+ * outputs that no index entry references. Never recurses, never touches other names.
+ */
+export async function pruneOutputs(modelsDir: string, models: readonly ModelEntry[]): Promise<string[]> {
+  const keep = new Set(models.map((m) => m.file));
+  const stale = (await readdir(modelsDir, { withFileTypes: true }))
+    .filter((e) => e.isFile() && OUTPUT_NAME.test(e.name) && !keep.has(e.name))
+    .map((e) => e.name);
+  await Promise.all(stale.map((name) => unlink(insideDir(modelsDir, name))));
+  return stale;
 }
