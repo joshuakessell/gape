@@ -59,6 +59,7 @@
     { "id": "mailbox", "src": "mailbox.glb", "archetype": "mailbox", "class": "medium", "yaw": 0, "tris": 400 },
     { "id": "newspaper-vending-box", "src": "newspaper-vending-box.glb", "archetype": "mailbox", "class": "medium", "yaw": 0, "tris": 400 },
     { "id": "parked-bicycle", "src": "parked-bicycle.glb", "archetype": "bicycle", "class": "medium", "yaw": 0, "tris": 500 },
-    { "id": "e-scooter", "src": "e-scooter.glb", "archetype": "bicycle", "class": "medium", "yaw": 0, "tris": 300 }
+    { "id": "e-scooter", "src": "e-scooter.glb", "archetype": "bicycle", "class": "medium", "yaw": 0, "tris": 300 },
+    { "id": "flower-planter", "src": "flower-planter.glb", "archetype": "planter", "class": "medium", "yaw": 0, "tris": 400 }
   ]
 }

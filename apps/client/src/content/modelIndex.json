@@ -1715,6 +1715,35 @@
       "color": "#0f54bb",
       "srcSha": "6f6f955c6b2096cd01345926c787959dd5fc601fadaa38515a17c1fe29c00bfc",
       "pipeline": 1
+    },
+    {
+      "id": "flower-planter",
+      "archetype": "planter",
+      "alsoFor": [],
+      "class": "medium",
+      "yaw": 0,
+      "fit": "contain",
+      "anchor": "bbox",
+      "doubleSided": false,
+      "lumaException": null,
+      "rowSha": "493113a6fa227d030c440ce6cb950cf76ef39987f22ad0636b2d83c189c64a41",
+      "file": "flower-planter.05ced84d.glb",
+      "bytes": 16260,
+      "tris": 392,
+      "verts": 395,
+      "tex": 256,
+      "bbox": [
+        0.975,
+        1.1074,
+        1
+      ],
+      "reach": 0.5,
+      "simplifyError": 0.132,
+      "luma": 0.307,
+      "gain": 1,
+      "color": "#983942",
+      "srcSha": "916dbd835f9df0bb4a781ccf664e3ec69f4c49729fcf01715ca9b8e0e156282f",
+      "pipeline": 1
     }
   ]
 }

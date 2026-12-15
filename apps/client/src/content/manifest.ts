@@ -94,6 +94,7 @@ const DEFS: PropDef[] = [
   // Optional new archetypes (05-08), appended after every existing one so earlier slots keep their order.
   { id: 'mailbox', shape: 'box', class: 'medium', footprintRadius: 0.45, height: 0.9, points: 4, color: '#1f4f9a' },
   { id: 'bicycle', shape: 'box', class: 'medium', footprintRadius: 0.8, halfDepth: 0.3, height: 0.85, points: 5, color: '#0f766e' },
+  { id: 'planter', shape: 'cylinder', class: 'medium', footprintRadius: 0.5, height: 1.0, points: 4, color: '#7c2d12' },
 ];
 
 export const MANIFEST: ContentManifest = { props: DEFS.map((def) => ({ ...def, variants: variantCount(def) })) };
