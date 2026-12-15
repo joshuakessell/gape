@@ -6,18 +6,31 @@ import type RAPIER from '@dimforge/rapier3d-compat';
 /** The engine namespace, as returned by the loader. */
 export type Rapier = typeof RAPIER;
 
-let cached: Promise<Rapier> | null = null;
+/**
+ * Build a loader that imports and initialises the engine once and caches the
+ * result. A failed load is forgotten, so the next call retries.
+ */
+export function createRapierLoader<T extends { init(): Promise<void> }>(
+  importer: () => Promise<{ default: T }>,
+): () => Promise<T> {
+  let cached: Promise<T> | null = null;
+  return () => {
+    cached ??= importer()
+      .then(async (mod) => {
+        await mod.default.init();
+        return mod.default;
+      })
+      .catch((e: unknown) => {
+        cached = null;
+        throw e;
+      });
+    return cached;
+  };
+}
+
+const load = createRapierLoader<Rapier>(() => import('@dimforge/rapier3d-compat'));
 
 /** Load and initialise the engine once; a failed load is forgotten so the next call retries. */
 export function loadRapier(): Promise<Rapier> {
-  cached ??= import('@dimforge/rapier3d-compat')
-    .then(async (mod) => {
-      await mod.default.init();
-      return mod.default;
-    })
-    .catch((e: unknown) => {
-      cached = null;
-      throw e;
-    });
-  return cached;
+  return load();
 }

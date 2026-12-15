@@ -40,6 +40,11 @@ export function Title({ hud }: { hud: HudSnapshot }) {
         </h1>
         <p className="tagline">Swallow the city!</p>
         <PlayButton pending={hud.playPending} />
+        {hud.physics === 'error' && !hud.playPending && (
+          <p className="tagline" role="status">
+            Couldn't load the city. Tap Play to try again.
+          </p>
+        )}
         <Hint />
       </div>
     </div>
