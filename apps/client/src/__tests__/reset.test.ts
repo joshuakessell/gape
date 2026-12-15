@@ -39,6 +39,15 @@ function dirtyRoundToResults(): void {
   stepUntilResults();
 }
 
+// snapshot() drops maxPoseDrift (float noise) and compares the seeded pose buffer, which
+// asleep bodies never write back to, so check the engine bodies directly: all asleep, all at their seeds.
+function expectBodiesReset(): void {
+  const stats = physicsStats();
+  expect(stats.maxPoseDrift).toBeLessThanOrEqual(0.01);
+  expect(stats.awake).toBe(0);
+  expect(stats.enabled).toBe(260);
+}
+
 function snapshot() {
   const stats: Partial<ReturnType<typeof physicsStats>> = physicsStats();
   delete stats.maxPoseDrift; // drift is float noise, not state
@@ -68,6 +77,7 @@ describe('full reset', () => {
     expect(holeState.pressed.size).toBe(0);
     expect(holeState.target).toBeNull();
     for (const phase of phases()) expect(phase).toBe('rest');
+    expectBodiesReset();
     expect(getHud()).toMatchObject({ score: 0, tier: 0, secondsLeft: 60, screen: 'playing' });
   });
 
@@ -83,6 +93,7 @@ describe('full reset', () => {
     for (let cycle = 0; cycle < 3; cycle++) {
       dirtyRoundToResults();
       startRound();
+      expectBodiesReset();
       expect(snapshot()).toEqual(start);
     }
     expect(propPhases).toBe(map);
