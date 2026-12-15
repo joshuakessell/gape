@@ -84,3 +84,49 @@ export function partsOf(def: PropDef): PropPart[] {
     },
   ];
 }
+
+/** Most parts a prop may have. */
+export const MAX_PARTS = 3;
+
+const EPS = 1e-9;
+
+function partHalfZ(p: PropPart): number {
+  return p.shape === 'box' ? (p.halfZ ?? p.halfX) : p.halfX;
+}
+
+function isSized(p: PropPart): boolean {
+  const sizes = [p.halfX, partHalfZ(p), p.height];
+  return sizes.every((n) => Number.isFinite(n) && n > 0) && [p.offset.x, p.offset.y, p.offset.z].every(Number.isFinite);
+}
+
+function insideFootprint(def: PropDef, p: PropPart): boolean {
+  if (def.shape === 'box') {
+    const inX = Math.abs(p.offset.x) + p.halfX <= def.footprintRadius + EPS;
+    return inX && Math.abs(p.offset.z) + partHalfZ(p) <= hullHalfDepth(def) + EPS;
+  }
+  const reach = p.shape === 'box' ? Math.hypot(p.halfX, partHalfZ(p)) : p.halfX;
+  return Math.hypot(p.offset.x, p.offset.z) + reach <= def.footprintRadius + EPS;
+}
+
+function insideHeight(def: PropDef, p: PropPart): boolean {
+  const half = def.height / 2;
+  return p.offset.y - p.height / 2 >= -half - EPS && p.offset.y + p.height / 2 <= half + EPS;
+}
+
+function reachesBottom(def: PropDef, p: PropPart): boolean {
+  return Math.abs(p.offset.y - p.height / 2 + def.height / 2) <= EPS;
+}
+
+/**
+ * True when the hull encloses every part: sizes are finite and positive, no part sticks out sideways
+ * or above the top, at least one collider part touches the hull bottom (so the prop cannot float),
+ * there are at most MAX_PARTS parts and at least one is a collider. Gating reads the hull and
+ * collisions read the parts, so a prop failing this could fall through the ground and score.
+ */
+export function hullEncloses(def: PropDef): boolean {
+  const parts = partsOf(def);
+  const colliders = parts.filter((p) => p.collider !== false);
+  if (parts.length > MAX_PARTS || colliders.length === 0 || !parts.every(isSized)) return false;
+  const inside = parts.every((p) => insideFootprint(def, p) && insideHeight(def, p));
+  return inside && colliders.some((p) => reachesBottom(def, p));
+}

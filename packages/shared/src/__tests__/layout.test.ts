@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PLACE_GAP, SPAWN_CLEAR_RADIUS, mulberry32, placeProps, placementRadius } from '../layout.js';
-import type { ContentManifest, PropDef } from '../manifest.js';
+import { type ContentManifest, type PropDef, circumscribedRadius } from '../manifest.js';
 
 const manifest: ContentManifest = {
   props: [
@@ -60,6 +60,14 @@ describe('placementRadius', () => {
     expect(placementRadius(def('box', 1))).toBe(Math.SQRT2);
     expect(placementRadius(def('cylinder', 0.5))).toBe(0.5);
     expect(placementRadius(def('cone', 0.4))).toBe(0.4);
+  });
+
+  it('is the shared circumscribed radius for every shape, rectangles included', () => {
+    const rect = { ...def('box', 1.5), halfDepth: 0.75 };
+    for (const d of [def('box', 1), def('cylinder', 0.5), def('cone', 0.4), rect]) {
+      expect(placementRadius(d)).toBe(circumscribedRadius(d));
+    }
+    expect(placementRadius(rect)).toBe(Math.hypot(1.5, 0.75));
   });
 });
 

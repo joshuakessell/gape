@@ -1,4 +1,4 @@
-import { DEFAULT_ROUND_CONFIG, PLACE_GAP, SPAWN_CLEAR_RADIUS, benchmarkAt, placeProps, placementRadius } from '@gape/shared';
+import { DEFAULT_ROUND_CONFIG, PLACE_GAP, SPAWN_CLEAR_RADIUS, benchmarkAt, hullEncloses, placeProps, placementRadius } from '@gape/shared';
 import { describe, expect, it } from 'vitest';
 import { MANIFEST } from '../content/manifest';
 import { PLAY_BOUNDS } from '../holeState';
@@ -17,6 +17,10 @@ describe('Phase 1 prop supply', () => {
   it('places at most 300 props', () => {
     const total = MANIFEST.props.reduce((n, d) => n + d.spawnCount, 0);
     expect(total).toBeLessThanOrEqual(300);
+  });
+
+  it('gives every archetype a hull that encloses its parts', () => {
+    for (const def of MANIFEST.props) expect(hullEncloses(def), def.id).toBe(true);
   });
 
   it('holds enough points to reach the 13th benchmark', () => {

@@ -19,5 +19,12 @@ export const MANIFEST: ContentManifest = {
         { shape: 'box', halfX: 0.8, halfZ: 0.65, height: 0.6, offset: { x: -0.2, y: 0.4, z: 0 }, color: '#2e3440' },
       ],
     },
+    {
+      id: 'tree', shape: 'cylinder', class: 'large', footprintRadius: 1.4, height: 4.0, points: 12, color: '#2f7d3b', spawnCount: 10, maxInstances: 10,
+      parts: [
+        { shape: 'cylinder', halfX: 0.25, height: 1.6, offset: { x: 0, y: -1.2, z: 0 }, color: '#7a5230' },
+        { shape: 'cone', halfX: 1.4, height: 2.4, offset: { x: 0, y: 0.8, z: 0 }, color: '#2f7d3b' },
+      ],
+    },
   ],
 };

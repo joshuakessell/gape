@@ -1,5 +1,5 @@
 import type { Bounds } from './movement.js';
-import type { ContentManifest, PropDef } from './manifest.js';
+import { type ContentManifest, type PropDef, circumscribedRadius } from './manifest.js';
 import type { Vec2 } from './vec2.js';
 
 /** A concrete prop placed in the world, keyed by a stable uid. */
@@ -29,9 +29,9 @@ export const PLACE_GAP = 0.1;
 /** Nothing is placed within this distance (plus its own radius) of the start point at the origin. */
 export const SPAWN_CLEAR_RADIUS = 2;
 
-/** Circumscribed ground radius, so no rotation can make two colliders overlap. */
+/** Circumscribed ground radius, so no rotation can make two colliders overlap (the one shared rule). */
 export function placementRadius(def: PropDef): number {
-  return def.shape === 'box' ? def.footprintRadius * Math.SQRT2 : def.footprintRadius;
+  return circumscribedRadius(def);
 }
 
 /** Deterministic 32-bit PRNG; same seed → same stream (client + future server). */
