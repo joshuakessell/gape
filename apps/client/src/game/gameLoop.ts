@@ -18,7 +18,7 @@ import { noteExtension, noteStageUp, publishHud, round } from './session';
 
 function holeView(dt: number): HoleView {
   const { pos, growth } = holeState;
-  return { x: pos.x, z: pos.z, radius: growth.radius, tier: growth.tier, dt };
+  return { id: 0, x: pos.x, z: pos.z, radius: growth.radius, tier: growth.tier, dt };
 }
 
 // The drawn and physical opening glides to its stage's radius; a new object only when it moved.
@@ -44,7 +44,8 @@ export function stepGame(rawDt: number): void {
   const speed = speedForRadius(holeState.growth.radius);
   holeState.pos = stepHole(holeState.pos, readMoveInput(), { speed, dt, bounds: PLAY_BOUNDS });
   easeHoleRadius(dt);
-  for (const points of stepPhysics(holeView(dt))) holeState.growth = applyEaten(holeState.growth, points);
+  const eaten = stepPhysics([holeView(dt)])[0] ?? 0;
+  if (eaten > 0) holeState.growth = applyEaten(holeState.growth, eaten);
   applyBenchmarks();
   noteStageUp(holeState.growth.tier);
   round.state = tickRound(round.state, dt);

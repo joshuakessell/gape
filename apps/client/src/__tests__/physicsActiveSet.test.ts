@@ -38,11 +38,11 @@ function sweepChecked(tier: number, radius: number): { skipped: number; wrong: n
   const total = { skipped: 0, wrong: 0 };
   const perFrame = speedForRadius(radius) * DT;
   for (let x = 0; x <= 50; x += perFrame) {
-    const view = { x, z: 0, radius, tier, dt: DT };
+    const view = { id: 0, x, z: 0, radius, tier, dt: DT };
     const r = skippedWrongly(view);
     total.skipped += r.skipped;
     total.wrong += r.wrong;
-    stepPhysics(view);
+    stepPhysics([view]);
   }
   return total;
 }

@@ -42,7 +42,7 @@ function sweep(tier: number, radius: number): SweepResult {
   const perFrame = speedForRadius(radius) * DT;
   for (let x = 0; x <= SWEEP_END_X; x += perFrame) {
     const began = performance.now();
-    stepPhysics({ x, z: 0, radius, tier, dt: DT });
+    stepPhysics([{ id: 0, x, z: 0, radius, tier, dt: DT }]);
     times.push(performance.now() - began);
     maxAwake = Math.max(maxAwake, physicsStats().awake);
     maxVisited = Math.max(maxVisited, lastVisited());

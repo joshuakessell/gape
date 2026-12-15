@@ -10,7 +10,7 @@ import {
 } from '@gape/shared';
 import { markGone, placedProps, propPhases } from '../game/propsRuntime';
 import { isIdleFar } from './activeSet';
-import type { HoleView, PropBodies } from './propBodies';
+import { type HoleView, type PropBodies, creditOwner } from './propBodies';
 
 /** Horizontal velocity of the hole in units per second. */
 export interface HoleVelocity {
@@ -66,7 +66,7 @@ function advanceCommitted(pb: PropBodies, uid: number, dt: number): number {
 
 /**
  * After the steps, end a prop that is lost: non-finite, below the world, or stuck in the opening
- * for too long. Returns the points to add: a prop in the opening scores (the player swallowed it),
+ * for too long. Returns the points to credit: a prop in the opening scores (its owner swallowed it),
  * a lost prop at rest is hidden for nothing.
  */
 export function retireLost(pb: PropBodies, uid: number, dt: number): number {
@@ -81,16 +81,15 @@ export function retireLost(pb: PropBodies, uid: number, dt: number): number {
 }
 
 /**
- * Backstops after the steps: lost or stuck bodies end, and their points join the frame's. A sleeping
- * rest prop clear of the hole is finite, above the kill depth and has a zero clock, so it is skipped.
+ * Backstops after the steps: lost or stuck bodies end, and their points go to their owner's entry in the
+ * frame's array. A sleeping rest prop clear of the hole is finite, above the kill depth and has a zero clock, so it is skipped.
  */
 export function retireAll(pb: PropBodies, view: HoleView, scored: number[]): void {
   for (let uid = 0; uid < pb.bodies.length; uid++) {
     const phase = propPhases.get(uid);
     if (phase === undefined || phase === 'gone') continue;
     if (committedT[uid] === 0 && isIdleFar(pb, uid, view)) continue;
-    const points = retireLost(pb, uid, view.dt);
-    if (points > 0) scored.push(points);
+    creditOwner(uid, retireLost(pb, uid, view.dt), scored);
   }
 }
 

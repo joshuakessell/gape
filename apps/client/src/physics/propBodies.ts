@@ -1,6 +1,5 @@
 import {
   type BodyDims,
-  type PhaseInput,
   type PropDef,
   type PropPhase,
   PIT_GROUPS,
@@ -8,19 +7,18 @@ import {
   PROP_LINEAR_DAMPING,
   REST_GROUPS,
   dimsFor,
-  lowestPointY,
-  nextPhase,
-  resists,
   scoreDepth,
-  stageAllows,
 } from '@gape/shared';
 import type { Collider, RigidBody, World } from '@dimforge/rapier3d-compat';
 import { MANIFEST } from '../content/manifest';
-import { POSE_STRIDE, markGone, placedProps, poseState, poses, propPhases } from '../game/propsRuntime';
+import { NO_OWNER, POSE_STRIDE, markGone, placedProps, poseState, poses, propOwners, propPhases } from '../game/propsRuntime';
 import type { Rapier } from './rapierLoader';
 import { type ColliderCtx, createPropColliders } from './propColliders';
 import { isIdleFar, noteVisit } from './activeSet';
+import { capturingView, ownerView, phaseDecision, resistsUnderAny } from './capture';
 import { stepWobble, wobbleT } from './wobble';
+
+export { phaseDecision };
 
 /** One rigid body per placed prop, in parallel arrays indexed by uid. */
 export interface PropBodies {
@@ -36,8 +34,10 @@ export interface PropBodies {
   touched: Uint8Array;
 }
 
-/** Where the hole is and how big its opening is this frame. */
+/** Where one hole is and how big its opening is this frame. */
 export interface HoleView {
+  /** The hole's id: 0 is the player, rivals follow. */
+  id: number;
   x: number;
   z: number;
   radius: number;
@@ -98,46 +98,58 @@ function setPhase(pb: PropBodies, uid: number, next: PropPhase): void {
   if (next === 'pit') pb.bodies[uid]!.wakeUp();
 }
 
-function phaseInput(pb: PropBodies, uid: number, view: HoleView): PhaseInput {
-  const phase = propPhases.get(uid) === 'pit' ? 'pit' : 'rest';
-  const body = pb.bodies[uid]!;
-  const t = body.translation();
-  const dist = Math.hypot(t.x - view.x, t.z - view.z);
-  const lowestY = lowestPointY(pb.dims[uid]!, t.y, body.rotation());
-  const classAllowed = stageAllows(view.tier, pb.defs[uid]!.class);
-  return { phase, classAllowed, dist, holeRadius: view.radius, lowestY };
+// A pit prop answers to its owner only: it goes back to rest once clear of its own hole. A prop whose
+// owner has no view this frame is left as it is (the backstops end it).
+function stepPit(pb: PropBodies, uid: number, views: readonly HoleView[]): void {
+  const owner = ownerView(views, propOwners[uid]!);
+  if (owner && phaseDecision(pb, uid, owner).next === 'rest') {
+    setPhase(pb, uid, 'rest');
+    propOwners[uid] = NO_OWNER;
+  }
+  wobbleT[uid] = 0;
 }
 
-/** What this frame's rules say about a live prop: the phase it moves to and whether it is a too-big prop under the hole. */
-export function phaseDecision(pb: PropBodies, uid: number, view: HoleView): { next: PropPhase; resists: boolean } {
-  const input = phaseInput(pb, uid, view);
-  return { next: nextPhase(input), resists: resists(input) };
-}
-
-// A too-big prop under the hole rocks; stepping off or growing resets its clock so a new approach kicks at once.
-function stepProp(pb: PropBodies, uid: number, view: HoleView): void {
-  const { next, resists: rocks } = phaseDecision(pb, uid, view);
-  if (next !== propPhases.get(uid)) setPhase(pb, uid, next);
-  if (rocks) stepWobble(pb, uid, view.dt);
+// A resting prop goes to the nearest hole that takes it. Otherwise a too-big prop under any hole rocks;
+// stepping off or growing resets its clock so a new approach kicks at once.
+function stepRest(pb: PropBodies, uid: number, views: readonly HoleView[]): void {
+  const taker = capturingView(pb, uid, views);
+  if (taker) {
+    setPhase(pb, uid, 'pit');
+    propOwners[uid] = taker.id;
+    wobbleT[uid] = 0;
+  } else if (resistsUnderAny(pb, uid, views)) stepWobble(pb, uid, views[0]!.dt);
   else wobbleT[uid] = 0;
 }
 
+// Quiet and far from every hole: nothing about it can change this frame. Task 2 moves this to activeSet.ts.
+function idleFarFromAll(pb: PropBodies, uid: number, views: readonly HoleView[]): boolean {
+  return views.every((view) => isIdleFar(pb, uid, view));
+}
+
 /**
- * Move props between rest and pit by where their centre sits relative to the opening; too-big props
- * wobble. Sleeping rest props clear of the hole cannot change, so they are skipped (see activeSet.ts).
+ * Move props between rest and pit by where their centre sits relative to each hole's opening, in one
+ * pass over the props (a pass per hole would erase wobble clocks); too-big props wobble. Sleeping rest
+ * props clear of every hole cannot change, so they are skipped (see activeSet.ts).
  */
-export function updatePhases(pb: PropBodies, view: HoleView): void {
+export function updatePhases(pb: PropBodies, views: readonly HoleView[]): void {
+  if (views.length === 0) return;
   for (let uid = 0; uid < pb.bodies.length; uid++) {
     const phase = propPhases.get(uid);
-    if (phase === undefined || phase === 'gone' || isIdleFar(pb, uid, view)) continue;
+    if (phase === undefined || phase === 'gone' || idleFarFromAll(pb, uid, views)) continue;
     noteVisit();
-    stepProp(pb, uid, view);
+    if (phase === 'pit') stepPit(pb, uid, views);
+    else stepRest(pb, uid, views);
   }
 }
 
-/** Disable every pit body whose centre is below its scored depth; returns each one's points. */
-export function scoreFallen(pb: PropBodies): number[] {
-  const scored: number[] = [];
+/** Credit a prop's points to the hole that owns it; a hole with no entry in the frame's array scores nothing. */
+export function creditOwner(uid: number, amount: number, points: number[]): void {
+  const owner = propOwners[uid]!;
+  if (owner >= 0 && owner < points.length) points[owner] = points[owner]! + amount;
+}
+
+/** Disable every pit body whose centre is below its scored depth and add its points to its owner's entry. */
+export function scoreFallen(pb: PropBodies, points: number[]): void {
   for (let uid = 0; uid < pb.bodies.length; uid++) {
     if (propPhases.get(uid) !== 'pit') continue;
     const body = pb.bodies[uid]!;
@@ -145,9 +157,8 @@ export function scoreFallen(pb: PropBodies): number[] {
     body.setEnabled(false);
     pb.touched[uid] = 1;
     markGone(uid);
-    scored.push(pb.defs[uid]!.points);
+    creditOwner(uid, pb.defs[uid]!.points, points);
   }
-  return scored;
 }
 
 function writePose(body: RigidBody, uid: number): boolean {

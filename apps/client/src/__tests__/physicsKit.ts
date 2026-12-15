@@ -45,13 +45,24 @@ export function isolated(defId: string, rank = 0) {
   return subject;
 }
 
+/** A hole view for the helpers: the id defaults to 0 (the player) and dt to one 60 Hz frame. */
+export type KitView = Omit<HoleView, 'dt' | 'id'> & { id?: number; dt?: number };
+
 /** Step the world n frames with the hole at view; returns the summed points. */
-export function frames(n: number, view: Omit<HoleView, 'dt'> & { dt?: number }): number {
-  let total = 0;
+export function frames(n: number, view: KitView): number {
+  return framesMulti(n, [view]).reduce((sum, points) => sum + points, 0);
+}
+
+/** Step the world n frames with several holes (each view's id picks its hole); returns the points each id scored in total. */
+export function framesMulti(n: number, views: readonly KitView[]): number[] {
+  const totals: number[] = [];
+  const full = views.map((v) => ({ id: 0, dt: FRAME, ...v }));
   for (let i = 0; i < n; i++) {
-    for (const points of stepPhysics({ dt: FRAME, ...view })) total += points;
+    stepPhysics(full).forEach((points, id) => {
+      totals[id] = (totals[id] ?? 0) + points;
+    });
   }
-  return total;
+  return totals;
 }
 
 /** Body-centre height of a prop, from the pose buffer. */

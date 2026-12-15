@@ -18,6 +18,15 @@ function groupByDef(all: readonly CityProp[]): Map<string, CityProp[]> {
   return map;
 }
 
+/** Owner value of a prop that is not in any hole's pit. */
+export const NO_OWNER = -1;
+
+/**
+ * Which hole each pit prop belongs to, by uid (hole id, or NO_OWNER). A typed array rather than a field
+ * on the propPhases Map: culling and tests read that Map, and this is read every physics frame.
+ */
+export const propOwners = new Int8Array(placedProps.length).fill(NO_OWNER);
+
 /** Placed props grouped by archetype, so each InstancedMesh owns its slice. */
 export const propsByDef: Map<string, CityProp[]> = groupByDef(placedProps);
 
@@ -99,6 +108,7 @@ export function allPropsGone(): boolean {
  */
 export function resetProps(): void {
   for (const uid of propPhases.keys()) propPhases.set(uid, 'rest');
+  propOwners.fill(NO_OWNER);
   goneCount = 0;
   seedPoses();
 }
