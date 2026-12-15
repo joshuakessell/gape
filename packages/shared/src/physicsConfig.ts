@@ -7,7 +7,7 @@ import type { PropClass } from './manifest.js';
 export const GROUP_GROUND = 0x1;
 /** Collision-group bit: every prop body. */
 export const GROUP_PROP = 0x2;
-/** Collision-group bit: the hole's rim ring (arrives with the ring plan). */
+/** Collision-group bit: the hole's rim ring. */
 export const GROUP_RIM = 0x4;
 
 /** Pack a membership mask (high 16 bits) and a filter mask (low 16 bits) as the engine expects. */
