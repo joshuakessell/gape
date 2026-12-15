@@ -16,7 +16,7 @@
     {
       "number": "3",
       "name": "Dense City",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "4",
@@ -31,8 +31,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 2 of 5 · 20% · ready to verify"
+    "label": "Advance to the next step",
+    "reason": "Phase 3 of 5 · 20% · executing"
   },
-  "updated_at": "2026-12-15T02:06:28.666Z"
+  "updated_at": "2026-12-15T03:35:47.827Z"
 }
