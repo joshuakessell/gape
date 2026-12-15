@@ -14,6 +14,7 @@ const MODELS_TARGET_MS = 15_000;
 // machine with a real GPU to enforce the target itself.
 const MODELS_BUDGET_MS = Number(process.env.E2E_MODELS_BUDGET_MS ?? 30_000);
 const MODEL_BYTES_BUDGET = 8_000_000;
+const READY_BUDGET_MS = 30_000;
 
 const indexPath = resolve(import.meta.dirname, '../../../apps/client/src/content/modelIndex.json');
 const MODEL_COUNT = (JSON.parse(readFileSync(indexPath, 'utf8')) as { models: unknown[] }).models.length;
@@ -41,37 +42,64 @@ function watchRequests(page: Page, t0: () => number): Timeline {
   return line;
 }
 
-test('the Title is interactive fast on Fast 4G and models stream in after physics', async ({ browser }) => {
-  const context = await browser.newContext(PHONE);
-  const page = await context.newPage();
-  await applyFast4G(context, page);
+type Counts = { ready: number; failed: number; total: number };
+
+/** Slot-model progress from the E2E-only page hook. */
+const modelCounts = (page: Page): Promise<Counts> =>
+  page.evaluate(() => (window as unknown as { __gape: { modelsReady(): Counts } }).__gape.modelsReady());
+
+interface Load {
+  titleInteractiveMs: number;
+  physicsRequestMs: number | null;
+  firstModelMs: number;
+  lastModelMs: number;
+  modelsReadyMs: number;
+  modelBytes: number;
+  counts: Counts;
+}
+
+/** Load the page under Fast 4G and measure until every slot model is ready to draw. */
+async function measureLoad(page: Page, applyThrottle: () => Promise<unknown>): Promise<Load> {
+  await applyThrottle();
   const start = Date.now();
   const line = watchRequests(page, () => start);
-
   await page.goto(process.env.E2E_BASE_URL ?? '', { waitUntil: 'commit' });
   await page.getByRole('button', { name: 'Play' }).waitFor({ state: 'visible' });
   const titleInteractiveMs = Date.now() - start;
-
   await expect.poll(() => line.modelDoneAt.length, { timeout: MODELS_BUDGET_MS * 2, intervals: [250] }).toBe(MODEL_COUNT);
   await Promise.all(line.sizeReads);
-  const firstModelMs = Math.min(...line.modelRequestAt);
-  const lastModelMs = Math.max(...line.modelDoneAt);
-  const numbers = {
+  const ready = async (): Promise<boolean> => {
+    const c = await modelCounts(page);
+    return c.ready + c.failed === c.total;
+  };
+  await expect.poll(ready, { timeout: READY_BUDGET_MS, intervals: [250] }).toBe(true);
+  return {
     titleInteractiveMs,
     physicsRequestMs: line.physicsAt,
-    firstModelMs,
-    lastModelMs,
+    firstModelMs: Math.min(...line.modelRequestAt),
+    lastModelMs: Math.max(...line.modelDoneAt),
+    modelsReadyMs: Date.now() - start,
     modelBytes: line.modelBytes,
-    modelsWithin15sTarget: lastModelMs <= MODELS_TARGET_MS,
+    counts: await modelCounts(page),
   };
-  for (const [type, description] of Object.entries(numbers)) test.info().annotations.push({ type, description: String(description) });
-  console.log('E2E title/load numbers', JSON.stringify(numbers));
+}
 
-  expect(titleInteractiveMs).toBeLessThanOrEqual(TITLE_BUDGET_MS);
-  expect(firstModelMs, 'no model is requested before Play is visible').toBeGreaterThanOrEqual(titleInteractiveMs);
-  expect(line.physicsAt, 'the physics chunk is requested').not.toBeNull();
-  expect(line.physicsAt ?? Infinity, 'physics is requested before the first model').toBeLessThan(firstModelMs);
-  expect(lastModelMs, 'every model arrives in budget').toBeLessThanOrEqual(MODELS_BUDGET_MS);
-  expect(line.modelBytes).toBeLessThanOrEqual(MODEL_BYTES_BUDGET);
+test('the Title is interactive fast on Fast 4G and models stream in after physics', async ({ browser }) => {
+  const context = await browser.newContext(PHONE);
+  const page = await context.newPage();
+  const load = await measureLoad(page, () => applyFast4G(context, page));
+  const { counts, ...numbers } = load;
+  const report = { ...numbers, modelsWithin15sTarget: load.lastModelMs <= MODELS_TARGET_MS, modelsFailed: counts.failed };
+  for (const [type, description] of Object.entries(report)) test.info().annotations.push({ type, description: String(description) });
+  console.log('E2E title/load numbers', JSON.stringify(report));
+
+  expect(load.titleInteractiveMs).toBeLessThanOrEqual(TITLE_BUDGET_MS);
+  expect(load.firstModelMs, 'no model is requested before Play is visible').toBeGreaterThanOrEqual(load.titleInteractiveMs);
+  expect(load.physicsRequestMs, 'the physics chunk is requested').not.toBeNull();
+  expect(load.physicsRequestMs ?? Infinity, 'physics is requested before the first model').toBeLessThan(load.firstModelMs);
+  expect(load.lastModelMs, 'every model arrives in budget').toBeLessThanOrEqual(MODELS_BUDGET_MS);
+  expect(load.modelBytes).toBeLessThanOrEqual(MODEL_BYTES_BUDGET);
+  expect(counts.failed, 'no model failed to load').toBe(0);
+  expect(counts.ready, 'every slot model is ready to draw').toBe(counts.total);
   await context.close();
 });

@@ -20,3 +20,6 @@ createRoot(root).render(
 // After the Title has rendered, load the physics engine and then the models, so the first paint never waits for either.
 if (typeof requestIdleCallback === 'function') requestIdleCallback(() => void bootAssets());
 else setTimeout(() => void bootAssets(), 0);
+
+// Test hooks for packages/e2e, present only in a build made with VITE_E2E=1; Vite removes this branch otherwise.
+if (import.meta.env.VITE_E2E === '1') void import('./e2eHooks').then((m) => m.installE2eHooks());

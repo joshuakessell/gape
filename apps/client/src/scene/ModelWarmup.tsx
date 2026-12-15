@@ -4,9 +4,14 @@ import { markWarmedUp, warmupMeshes } from '../models/warmup';
 
 type Idle = (callback: () => void) => number;
 
+/** The warm-up runs after at most this long even if the page never goes idle (a busy Title on a slow phone). */
+const IDLE_TIMEOUT_MS = 2000;
+
 /** requestIdleCallback where the browser has it, else a zero-delay timeout. */
 const whenIdle: Idle = (callback) =>
-  typeof requestIdleCallback === 'function' ? requestIdleCallback(callback) : window.setTimeout(callback, 0);
+  typeof requestIdleCallback === 'function'
+    ? requestIdleCallback(callback, { timeout: IDLE_TIMEOUT_MS })
+    : window.setTimeout(callback, 0);
 
 const cancelIdle = (handle: number): void =>
   typeof cancelIdleCallback === 'function' ? cancelIdleCallback(handle) : window.clearTimeout(handle);
