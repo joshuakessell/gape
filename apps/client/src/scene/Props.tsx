@@ -39,7 +39,7 @@ function Archetype({ def }: { def: PropDef }) {
   return (
     <instancedMesh ref={ref} args={[undefined, undefined, Math.max(1, def.maxInstances)]} frustumCulled={false}>
       <primitive object={geom} attach="geometry" />
-      <meshLambertMaterial color={def.color} />
+      <meshLambertMaterial vertexColors />
     </instancedMesh>
   );
 }

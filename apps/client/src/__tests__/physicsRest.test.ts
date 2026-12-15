@@ -99,6 +99,6 @@ describe('driven tip-in', () => {
     expect(tilt).toBeGreaterThan(10);
     expect(goneAt).toBeGreaterThanOrEqual(0);
     expect(getHud().score).toBeGreaterThanOrEqual(before + points('lamp'));
-    expect(placedProps).toHaveLength(260);
+    expect(placedProps).toHaveLength(MANIFEST.props.reduce((n, d) => n + d.spawnCount, 0));
   });
 });

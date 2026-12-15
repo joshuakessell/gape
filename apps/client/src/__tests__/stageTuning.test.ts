@@ -1,4 +1,4 @@
-import { type PropDef, DEFAULT_ROUND_CONFIG, STAGES, TIERS, benchmarkAt, stageAllows } from '@gape/shared';
+import { type PropDef, DEFAULT_ROUND_CONFIG, STAGES, TIERS, benchmarkAt, circumscribedRadius, stageAllows } from '@gape/shared';
 import { describe, expect, it } from 'vitest';
 import { MANIFEST } from '../content/manifest';
 import { stepGame } from '../game/gameLoop';
@@ -7,7 +7,6 @@ import { START_RADIUS, holeState } from '../holeState';
 
 const total = (defs: PropDef[]): number => defs.reduce((sum, d) => sum + d.points * d.spawnCount, 0);
 const allowedBy = (stage: number): PropDef[] => MANIFEST.props.filter((d) => stageAllows(stage, d.class));
-const circumscribed = (d: PropDef): number => (d.shape === 'box' ? Math.hypot(d.footprintRadius, d.footprintRadius) : d.footprintRadius);
 
 describe('stage table against the real manifest', () => {
   it('has one stage per tier, starting at the start radius, strictly increasing', () => {
@@ -41,7 +40,7 @@ describe('stage table against the real manifest', () => {
   it('opens at least 1.4 times wider than every prop the stage allows', () => {
     for (const s of STAGES) {
       for (const def of allowedBy(s.index)) {
-        expect(s.radius).toBeGreaterThanOrEqual(1.4 * circumscribed(def));
+        expect(s.radius).toBeGreaterThanOrEqual(1.4 * circumscribedRadius(def));
       }
     }
   });

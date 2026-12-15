@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { PropDef } from '../manifest.js';
+import { type PropDef, circumscribedRadius } from '../manifest.js';
 import {
   type BodyDims,
   type PhaseInput,
@@ -23,9 +23,28 @@ const ID: Quat = { x: 0, y: 0, z: 0, w: 1 };
 const aboutX = (deg: number): Quat => ({ x: Math.sin((deg * Math.PI) / 360), y: 0, z: 0, w: Math.cos((deg * Math.PI) / 360) });
 const ABOUT_Z_90: Quat = { x: 0, y: 0, z: S, w: S };
 
-const BOX: BodyDims = { shape: 'box', halfWidth: 1, halfHeight: 0.9 };
-const CYL: BodyDims = { shape: 'cylinder', halfWidth: 0.55, halfHeight: 0.55 };
-const CONE: BodyDims = { shape: 'cone', halfWidth: 0.4, halfHeight: 0.5 };
+function def(over: Partial<PropDef>): PropDef {
+  return { id: 'x', shape: 'box', class: 'small', footprintRadius: 1, height: 1, points: 1, color: '#fff', spawnCount: 1, maxInstances: 1, ...over };
+}
+
+const CAR: PropDef = def({
+  id: 'car', shape: 'box', class: 'large', footprintRadius: 1.5, halfDepth: 0.75, height: 1.4, points: 14,
+  parts: [
+    { shape: 'box', halfX: 1.5, halfZ: 0.75, height: 0.8, offset: { x: 0, y: -0.3, z: 0 }, color: '#d1495b' },
+    { shape: 'box', halfX: 0.8, halfZ: 0.65, height: 0.6, offset: { x: -0.2, y: 0.4, z: 0 }, color: '#2e3440' },
+  ],
+});
+const TREE: PropDef = def({
+  id: 'tree', shape: 'cylinder', class: 'large', footprintRadius: 1.4, height: 4, points: 12,
+  parts: [
+    { shape: 'cylinder', halfX: 0.25, height: 1.6, offset: { x: 0, y: -1.2, z: 0 }, color: '#7a5230' },
+    { shape: 'cone', halfX: 1.4, height: 2.4, offset: { x: 0, y: 0.8, z: 0 }, color: '#2f7d3b' },
+  ],
+});
+
+const BOX: BodyDims = dimsFor(def({ shape: 'box', footprintRadius: 1, height: 1.8 }));
+const CYL: BodyDims = dimsFor(def({ shape: 'cylinder', footprintRadius: 0.55, height: 1.1 }));
+const CONE: BodyDims = dimsFor(def({ shape: 'cone', footprintRadius: 0.4, height: 1 }));
 
 function input(over: Partial<PhaseInput>): PhaseInput {
   return { phase: 'rest', classAllowed: true, dist: 1, holeRadius: 1.5, lowestY: 0, ...over };
@@ -71,11 +90,58 @@ describe('scoreDepth and dimsFor', () => {
   });
 
   it('derives half extents from a prop definition', () => {
-    const def: PropDef = {
-      id: 'cone', shape: 'cone', class: 'small', footprintRadius: 0.4, height: 1,
-      points: 2, color: '#fff', spawnCount: 1, maxInstances: 1,
-    };
-    expect(dimsFor(def)).toEqual({ shape: 'cone', halfWidth: 0.4, halfHeight: 0.5 });
+    const cone = def({ id: 'cone', shape: 'cone', footprintRadius: 0.4, height: 1 });
+    expect(dimsFor(cone)).toMatchObject({ shape: 'cone', halfWidth: 0.4, halfHeight: 0.5, halfDepth: 0.4 });
+  });
+
+  it('gives a single-primitive prop one part equal to its hull at offset 0', () => {
+    expect(dimsFor(def({ shape: 'box', footprintRadius: 1, height: 1.8 })).parts).toEqual([
+      { shape: 'box', halfX: 1, halfY: 0.9, halfZ: 1, offset: { x: 0, y: 0, z: 0 } },
+    ]);
+    expect(dimsFor(def({ shape: 'cone', footprintRadius: 0.4, height: 1 })).parts).toEqual([
+      { shape: 'cone', halfX: 0.4, halfY: 0.5, halfZ: 0.4, offset: { x: 0, y: 0, z: 0 } },
+    ]);
+  });
+
+  it('gives a car its rectangular hull and two parts', () => {
+    const d = dimsFor(CAR);
+    expect(d).toMatchObject({ shape: 'box', halfWidth: 1.5, halfDepth: 0.75, halfHeight: 0.7 });
+    expect(d.parts).toHaveLength(2);
+  });
+
+  it('leaves out parts that are not colliders', () => {
+    const roof = { shape: 'box' as const, halfX: 1, height: 0.2, offset: { x: 0, y: 0.8, z: 0 }, color: '#333', collider: false };
+    const withRoof = def({ footprintRadius: 1, height: 2, parts: [{ ...roof, collider: true, offset: { x: 0, y: 0, z: 0 }, height: 2 }, roof] });
+    expect(dimsFor(withRoof).parts).toHaveLength(1);
+  });
+});
+
+describe('circumscribedRadius', () => {
+  it('is the hull diagonal for a rectangle, the square diagonal for a square box, the radius for round shapes', () => {
+    expect(circumscribedRadius(CAR)).toBe(Math.hypot(1.5, 0.75));
+    expect(circumscribedRadius(def({ shape: 'box', footprintRadius: 1 }))).toBe(Math.SQRT2);
+    expect(circumscribedRadius(def({ shape: 'cylinder', footprintRadius: 0.55 }))).toBe(0.55);
+    expect(circumscribedRadius(def({ shape: 'cone', footprintRadius: 0.4, halfDepth: 3 }))).toBe(0.4);
+  });
+});
+
+describe('lowestPointY for parts', () => {
+  it('rests a car with its lowest point at 0', () => {
+    expect(lowestPointY(dimsFor(CAR), 0.7, ID)).toBeCloseTo(0, 9);
+  });
+
+  it('puts a car rolled onto its side at centre height 1.0 at 0.25', () => {
+    expect(lowestPointY(dimsFor(CAR), 1, aboutX(90))).toBeCloseTo(0.25, 9);
+  });
+
+  it('uses the half depth on the vertical for a rectangular box hull rotated about x', () => {
+    const slab = def({ shape: 'box', footprintRadius: 1.5, halfDepth: 0.75, height: 1.4 });
+    expect(lowestPointY(dimsFor(slab), 1, aboutX(90))).toBeCloseTo(0.25, 9);
+  });
+
+  it('rests a tree on its trunk and tips it onto the crown base at 0.6', () => {
+    expect(lowestPointY(dimsFor(TREE), 2, ID)).toBeCloseTo(0, 9);
+    expect(lowestPointY(dimsFor(TREE), 2, ABOUT_Z_90)).toBeCloseTo(0.6, 9);
   });
 });
 

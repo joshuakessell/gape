@@ -1,4 +1,4 @@
-import type { PropDef, PropShape } from './manifest.js';
+import { type PropDef, type PropPart, type PropShape, hullHalfDepth, partsOf } from './manifest.js';
 import { CARRY_FULL_SPEED, KILL_Y, PIT_MAX_VY, PIT_TIMEOUT, WOBBLE_LEVER, WOBBLE_MIN_HALF_WIDTH } from './physicsConfig.js';
 
 /** Where a prop is in its life: on the ground, over the opening, or swallowed. */
@@ -12,11 +12,25 @@ export interface Quat {
   w: number;
 }
 
-/** Collider half extents: halfWidth is the footprint radius, halfHeight is half the height. */
+/** One collider part: half extents (halfX is the radius for round shapes) and its offset from the body centre. */
+export interface PartDims {
+  shape: PropShape;
+  halfX: number;
+  halfY: number;
+  halfZ: number;
+  offset: { x: number; y: number; z: number };
+}
+
+/**
+ * Body dimensions. The hull fields (halfWidth is the footprint radius, halfDepth the half length along z,
+ * halfHeight half the height) drive gating; `parts` are the collider parts the lowest point is taken over.
+ */
 export interface BodyDims {
   shape: PropShape;
   halfWidth: number;
   halfHeight: number;
+  halfDepth: number;
+  parts: PartDims[];
 }
 
 /** A pit prop must be this far beyond the opening edge before it can touch the ground again. */
@@ -24,33 +38,49 @@ export const LEAVE_MARGIN = 0.2;
 /** How far below the ground a prop's lowest point may be and still regain ground collision. */
 export const GROUND_EPS = 0.05;
 
-/** Body half extents for a prop definition. */
+function partDims(p: PropPart): PartDims {
+  return { shape: p.shape, halfX: p.halfX, halfY: p.height / 2, halfZ: p.halfZ ?? p.halfX, offset: p.offset };
+}
+
+/** Body half extents for a prop definition: the hull plus one entry per collider part. */
 export function dimsFor(def: PropDef): BodyDims {
-  return { shape: def.shape, halfWidth: def.footprintRadius, halfHeight: def.height / 2 };
+  const parts = partsOf(def).filter((p) => p.collider !== false);
+  return {
+    shape: def.shape,
+    halfWidth: def.footprintRadius,
+    halfHeight: def.height / 2,
+    halfDepth: hullHalfDepth(def),
+    parts: parts.map(partDims),
+  };
 }
 
-function lowestOfBox(d: BodyDims, y: number, q: Quat): number {
-  const r10 = 2 * (q.x * q.y + q.w * q.z);
-  const r11 = 1 - 2 * (q.x * q.x + q.z * q.z);
-  const r12 = 2 * (q.y * q.z - q.w * q.x);
-  return y - (Math.abs(r10) * d.halfWidth + Math.abs(r11) * d.halfHeight + Math.abs(r12) * d.halfWidth);
+/** The second row of the body rotation: how local x, y and z each contribute to world height. */
+interface Up {
+  r10: number;
+  r11: number;
+  r12: number;
 }
 
-function lowestOfCone(d: BodyDims, y: number, r11: number): number {
-  const apex = y + d.halfHeight * r11;
-  const rim = y - d.halfHeight * r11 - d.halfWidth * Math.sqrt(Math.max(0, 1 - r11 * r11));
-  return Math.min(apex, rim);
+function lowestOfPart(p: PartDims, y: number, u: Up): number {
+  const cy = y + u.r10 * p.offset.x + u.r11 * p.offset.y + u.r12 * p.offset.z;
+  const flat = Math.sqrt(Math.max(0, 1 - u.r11 * u.r11));
+  if (p.shape === 'box') return cy - (Math.abs(u.r10) * p.halfX + Math.abs(u.r11) * p.halfY + Math.abs(u.r12) * p.halfZ);
+  if (p.shape === 'cone') return Math.min(cy + p.halfY * u.r11, cy - p.halfY * u.r11 - p.halfX * flat);
+  return cy - (Math.abs(u.r11) * p.halfY + p.halfX * flat);
 }
 
 /**
- * Lowest world y of a body's shape, exact for box, cylinder and cone (apex at
- * local +Y). Used to know whether a prop sits in or below the ground.
+ * Lowest world y of a body, the minimum over its collider parts, each at its own rotated offset
+ * (exact for box, cylinder and cone, apex at local +Y). Used to know whether a prop sits in or below
+ * the ground; the hull is never used here, since a wider hull would hold a prop in the pit.
  */
 export function lowestPointY(d: BodyDims, y: number, q: Quat): number {
-  if (d.shape === 'box') return lowestOfBox(d, y, q);
-  const r11 = 1 - 2 * (q.x * q.x + q.z * q.z);
-  if (d.shape === 'cone') return lowestOfCone(d, y, r11);
-  return y - (Math.abs(r11) * d.halfHeight + d.halfWidth * Math.sqrt(Math.max(0, 1 - r11 * r11)));
+  const up: Up = {
+    r10: 2 * (q.x * q.y + q.w * q.z),
+    r11: 1 - 2 * (q.x * q.x + q.z * q.z),
+    r12: 2 * (q.y * q.z - q.w * q.x),
+  };
+  return Math.min(...d.parts.map((p) => lowestOfPart(p, y, up)));
 }
 
 /** Inputs to the rest/pit decision for one prop. */

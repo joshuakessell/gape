@@ -14,9 +14,8 @@ describe('Phase 1 prop supply', () => {
     for (const def of MANIFEST.props) expect(def.maxInstances).toBeGreaterThanOrEqual(def.spawnCount);
   });
 
-  it('places 260 props, within the 300 budget', () => {
+  it('places at most 300 props', () => {
     const total = MANIFEST.props.reduce((n, d) => n + d.spawnCount, 0);
-    expect(total).toBe(260);
     expect(total).toBeLessThanOrEqual(300);
   });
 

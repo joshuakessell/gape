@@ -1,7 +1,7 @@
 import type { ContentManifest } from '@gape/shared';
 
-// Phase 1 fixed map: 260 props worth 1050 points, placed once with no respawns,
-// still primitive geometry. Footprints range from tiny (swallowable at once) to
+// Interim scatter (placement moves onto the city zones in 03-04): the 260 Phase 1 props plus cars and trees,
+// placed once with no respawns, still primitive geometry. Footprints range from tiny (swallowable at once) to
 // large (needs a few growths first). Real assets swap in later behind this shape.
 export const MANIFEST: ContentManifest = {
   props: [
@@ -11,5 +11,13 @@ export const MANIFEST: ContentManifest = {
     { id: 'lamp', shape: 'cylinder', class: 'medium', footprintRadius: 0.25, height: 3.2, points: 6, color: '#cdd3df', spawnCount: 30, maxInstances: 30 },
     { id: 'crate', shape: 'box', class: 'large', footprintRadius: 1.0, height: 1.8, points: 12, color: '#b5651d', spawnCount: 20, maxInstances: 20 },
     { id: 'kiosk', shape: 'box', class: 'huge', footprintRadius: 1.8, height: 3.0, points: 25, color: '#6d6875', spawnCount: 10, maxInstances: 10 },
+    // Multi-part archetypes: the hull (shape, footprint, height) gates and scores, the parts are what you see and collide with.
+    {
+      id: 'car', shape: 'box', class: 'large', footprintRadius: 1.5, halfDepth: 0.75, height: 1.4, points: 14, color: '#d1495b', spawnCount: 10, maxInstances: 10,
+      parts: [
+        { shape: 'box', halfX: 1.5, halfZ: 0.75, height: 0.8, offset: { x: 0, y: -0.3, z: 0 }, color: '#d1495b' },
+        { shape: 'box', halfX: 0.8, halfZ: 0.65, height: 0.6, offset: { x: -0.2, y: 0.4, z: 0 }, color: '#2e3440' },
+      ],
+    },
   ],
 };

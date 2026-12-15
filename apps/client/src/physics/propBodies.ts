@@ -3,7 +3,6 @@ import {
   type PhaseInput,
   type PropDef,
   type PropPhase,
-  CLASS_MATERIAL,
   PIT_GROUPS,
   PROP_ANGULAR_DAMPING,
   PROP_LINEAR_DAMPING,
@@ -19,12 +18,14 @@ import type { Collider, RigidBody, World } from '@dimforge/rapier3d-compat';
 import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, markGone, placedProps, poseState, poses, propPhases } from '../game/propsRuntime';
 import type { Rapier } from './rapierLoader';
+import { type ColliderCtx, createPropColliders } from './propColliders';
 import { stepWobble, wobbleT } from './wobble';
 
 /** One rigid body per placed prop, in parallel arrays indexed by uid. */
 export interface PropBodies {
   bodies: RigidBody[];
-  colliders: Collider[];
+  /** Every collider of each prop (one per collider part). */
+  colliders: Collider[][];
   defs: PropDef[];
   dims: BodyDims[];
   depth: number[];
@@ -43,12 +44,6 @@ export interface HoleView {
 
 const DEFS = new Map(MANIFEST.props.map((d) => [d.id, d]));
 
-function colliderDesc(R: Rapier, def: PropDef, d: BodyDims) {
-  if (def.shape === 'box') return R.ColliderDesc.cuboid(d.halfWidth, d.halfHeight, d.halfWidth);
-  if (def.shape === 'cone') return R.ColliderDesc.cone(d.halfHeight, d.halfWidth);
-  return R.ColliderDesc.cylinder(d.halfHeight, d.halfWidth);
-}
-
 function poseAt(uid: number): { x: number; y: number; z: number; qx: number; qy: number; qz: number; qw: number } {
   const o = uid * POSE_STRIDE;
   return { x: poses[o]!, y: poses[o + 1]!, z: poses[o + 2]!, qx: poses[o + 3]!, qy: poses[o + 4]!, qz: poses[o + 5]!, qw: poses[o + 6]! };
@@ -63,25 +58,20 @@ function bodyDesc(R: Rapier, uid: number) {
     .setAngularDamping(PROP_ANGULAR_DAMPING);
 }
 
-function propCollider(R: Rapier, def: PropDef, dims: BodyDims) {
-  const m = CLASS_MATERIAL[def.class];
-  return colliderDesc(R, def, dims)
-    .setDensity(m.density)
-    .setFriction(m.friction)
-    .setRestitution(m.restitution)
-    .setCollisionGroups(REST_GROUPS);
+// The deepest any part can reach from the centre in any orientation is the half diagonal of the hull.
+function depthOf(d: BodyDims): number {
+  return scoreDepth(Math.hypot(d.halfWidth, d.halfDepth), d.halfHeight);
 }
 
-function addProp(ctx: { R: Rapier; world: World }, uid: number, pb: PropBodies): void {
-  const { R, world } = ctx;
+function addProp(ctx: ColliderCtx, uid: number, pb: PropBodies): void {
   const def = DEFS.get(placedProps[uid]!.defId)!;
   const dims = dimsFor(def);
-  const body = world.createRigidBody(bodyDesc(R, uid));
+  const body = ctx.world.createRigidBody(bodyDesc(ctx.R, uid));
   pb.bodies.push(body);
-  pb.colliders.push(world.createCollider(propCollider(R, def, dims), body));
+  pb.colliders.push(createPropColliders(ctx, body, def));
   pb.defs.push(def);
   pb.dims.push(dims);
-  pb.depth.push(scoreDepth(dims.halfWidth, dims.halfHeight));
+  pb.depth.push(depthOf(dims));
 }
 
 /** Create one dynamic body per placed prop at its seeded pose. */
@@ -92,9 +82,13 @@ export function createPropBodies(R: Rapier, world: World): PropBodies {
   return pb;
 }
 
+function setGroups(pb: PropBodies, uid: number, groups: number): void {
+  for (const c of pb.colliders[uid]!) c.setCollisionGroups(groups);
+}
+
 function setPhase(pb: PropBodies, uid: number, next: PropPhase): void {
   propPhases.set(uid, next);
-  pb.colliders[uid]!.setCollisionGroups(next === 'pit' ? PIT_GROUPS : REST_GROUPS);
+  setGroups(pb, uid, next === 'pit' ? PIT_GROUPS : REST_GROUPS);
   if (next === 'pit') pb.bodies[uid]!.wakeUp();
 }
 
@@ -175,7 +169,7 @@ export function resetPropBodies(pb: PropBodies): void {
     body.setRotation({ x: p.qx, y: p.qy, z: p.qz, w: p.qw }, false);
     body.setLinvel({ x: 0, y: 0, z: 0 }, false);
     body.setAngvel({ x: 0, y: 0, z: 0 }, false);
-    pb.colliders[uid]!.setCollisionGroups(REST_GROUPS);
+    setGroups(pb, uid, REST_GROUPS);
     pb.awake[uid] = 0;
   }
 }

@@ -13,7 +13,7 @@ export function kick(pb: PropBodies, uid: number, side: number): void {
   const body = pb.bodies[uid]!;
   const dims = pb.dims[uid]!;
   const at = body.translation();
-  const point = { x: at.x + side * wobbleLever(dims.halfWidth), y: at.y - dims.halfHeight, z: at.z };
+  const point = { x: at.x + side * wobbleLever(Math.min(dims.halfWidth, dims.halfDepth)), y: at.y - dims.halfHeight, z: at.z };
   body.applyImpulseAtPoint({ x: 0, y: body.mass() * WOBBLE_SPEED, z: 0 }, point, true);
 }
 

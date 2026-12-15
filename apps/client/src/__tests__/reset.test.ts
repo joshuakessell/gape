@@ -45,7 +45,7 @@ function expectBodiesReset(): void {
   const stats = physicsStats();
   expect(stats.maxPoseDrift).toBeLessThanOrEqual(0.01);
   expect(stats.awake).toBe(0);
-  expect(stats.enabled).toBe(260);
+  expect(stats.enabled).toBe(placedProps.length);
 }
 
 function snapshot() {
@@ -100,16 +100,16 @@ describe('full reset', () => {
     expect(placedProps).toBe(props);
     expect(poses).toBe(poseBuffer);
     expect(holeState.pressed).toBe(pressed);
-    expect(start.stats).toMatchObject({ ready: true, bodies: 260, enabled: 260, awake: 0, ringRadius: START_RADIUS });
+    expect(start.stats).toMatchObject({ ready: true, bodies: placedProps.length, enabled: placedProps.length, awake: 0, ringRadius: START_RADIUS });
     expect(start.stats.ringX).toBeCloseTo(0, 6);
     expect(start.stats.ringZ).toBeCloseTo(0, 6);
   });
 
   it('every prop is at rest and counted right after resetGame', () => {
     resetGame();
-    expect(remaining()).toBe(260);
+    expect(remaining()).toBe(placedProps.length);
     for (const phase of phases()) expect(phase).toBe('rest');
-    expect(physicsStats()).toMatchObject({ enabled: 260, awake: 0 });
+    expect(physicsStats()).toMatchObject({ enabled: placedProps.length, awake: 0 });
   });
 
   it('double taps on Play Again and Back to Title reset once', () => {

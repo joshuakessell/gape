@@ -17,7 +17,7 @@ beforeEach(resetGame); // every case starts from a clean world
 
 describe('physics hole', () => {
   it('boots with every body enabled and asleep', () => {
-    expect(physicsStats()).toMatchObject({ ready: true, bodies: 260, enabled: 260, awake: 0 });
+    expect(physicsStats()).toMatchObject({ ready: true, bodies: placedProps.length, enabled: placedProps.length, awake: 0 });
   });
 
   it('pebble over the opening falls in and scores exactly once', () => {
@@ -46,7 +46,7 @@ describe('physics hole', () => {
     expect(propPhases.get(pebble.uid)).toBe('gone');
     expect(holeState.growth.score).toBe(before + points('pebble'));
     expect(getHud().score).toBe(before + points('pebble'));
-    expect(placedProps).toHaveLength(260);
+    expect(placedProps).toHaveLength(MANIFEST.props.reduce((n, d) => n + d.spawnCount, 0));
     resetGame();
   });
 
