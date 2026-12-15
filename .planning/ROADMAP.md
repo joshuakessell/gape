@@ -173,11 +173,11 @@ Plans:
   3. On a throttled mobile connection (for example the DevTools Fast 4G profile) the title screen becomes interactive quickly while compressed city assets load progressively instead of blocking first load.
   4. A full round with real assets, physics and rivals holds a smooth frame rate on a mid-range phone from start to results (target 60 fps, no sustained dips below about 30).
   5. Moving between title, round, pause, results and Play Again shows no frame hitches, even with the full assets and physics loaded.
-**Plans**: 9 plans
+**Plans**: 1/9 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 05-01-PLAN.md — Asset pipeline tracer: tools/asset-pipeline with exact-pinned gltf-transform, meshoptimizer and sharp; simplify, WebP, quantise and meshopt, normalise, hash-named outputs and a generated index; skip, --only, --force and safe prune; the real traffic cone committed
+- [x] 05-01-PLAN.md — Asset pipeline tracer: tools/asset-pipeline with exact-pinned gltf-transform, meshoptimizer and sharp; simplify, WebP, quantise and meshopt, normalise, hash-named outputs and a generated index; skip, --only, --force and safe prune; the real traffic cone committed
 - [ ] 05-02-PLAN.md — Shared fit maths (hull size, contain and height fit, fill ratio) and an optional PropDef.variants so one seeded draw picks both tint and model without moving any prop
 - [ ] 05-03-PLAN.md — Adaptive DPR governor: pure one-way state machine over tiers 2, 1.5, 1.25, frame driver calling setDpr, start tier remembered under gape.dpr, suppressed while hidden or transitioning
 
@@ -209,4 +209,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
 | 3. Dense City | 8/8 | In Progress | - |
 | 4. Rival Holes | 9/9 | In Progress | - |
-| 5. Real Assets & Phone Hardening | 0/0 | Not started | - |
+| 5. Real Assets & Phone Hardening | 1/9 | In Progress | - |

@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Real Assets & Phone Hardening
 status: executing
-stopped_at: Completed 04-09-PLAN.md
-last_updated: "2026-12-15T06:09:36.055Z"
+stopped_at: Completed 05-01-PLAN.md
+last_updated: "2026-12-15T08:09:13.315Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: 93d113599db289407bb336129c8e2e1e2fe416d1
+state_head: e6dd4cadb952e6a8cf85651eb730782ca4b4403f
 progress:
   total_phases: 5
   completed_phases: 1
-  total_plans: 33
-  completed_plans: 33
+  total_plans: 42
+  completed_plans: 34
   percent: 20
 ---
 
@@ -82,6 +82,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 4 P07 | 25min | 3 tasks | 10 files |
 | Phase 04 P08 | 12min | 3 tasks | 10 files |
 | Phase 04 P09 | 15min | 3 tasks | 7 files |
+| Phase 5 P01 | 20min | 3 tasks | 25 files |
 
 ## Accumulated Context
 
@@ -131,6 +132,7 @@ Recent decisions affecting current work:
 - [Phase 4]: 04-07: lone player skips hole-swallow resolution; a frame where the player is eaten buzzes 80ms only; hole fields of the HUD snapshot published via holeFields()
 - [Phase 04]: 04-08: rival swallow news held 2.0 s of round time after a 'you' toast (YOU_TOAST_HOLD) and only when the victim was on screen
 - [Phase 04]: 04-09: stepRivals is a timing wrapper over runRivals; budget ceilings kept at plan values (measured 2-100x under)
+- [Phase 5]: 05-01: modelIndex entry names the mean colour field color; unused vertices compacted after simplify; --only leaves rows without an entry out of the index
 
 ### Pending Todos
 
@@ -155,8 +157,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T06:09:35.846Z
-Stopped at: Completed 04-09-PLAN.md
+Last session: 2026-12-15T08:09:13.072Z
+Stopped at: Completed 05-01-PLAN.md
 Resume file: None
 
 ## Deferred Verification

@@ -40,7 +40,7 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 - [x] **CITY-02**: Props are placed where they belong (lamps and benches on sidewalks, cars on roads, trees in parks, buildings on lots)
 - [x] **CITY-03**: The city has wide prop variety across every size class, from litter up to buildings
 - [ ] **CITY-04**: Props use real 3D models from Joshua's generated asset packs, converted to web-ready, phone-sized assets
-- [ ] **CITY-05**: A documented pipeline adds new generated assets to the manifest
+- [x] **CITY-05**: A documented pipeline adds new generated assets to the manifest
 
 ### Rival AI
 
@@ -62,7 +62,7 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 - [x] **MOB-01**: Touch steering (drag or virtual stick) is the primary control and feels responsive
 - [x] **MOB-02**: The game fits phone screens and handles orientation and safe areas
 - [ ] **MOB-03**: A full round holds a smooth frame rate on a mid-range phone
-- [ ] **MOB-04**: First load is fast on mobile data (compressed assets, progressive loading)
+- [x] **MOB-04**: First load is fast on mobile data (compressed assets, progressive loading)
 
 ## v2 Requirements
 
@@ -124,9 +124,9 @@ Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the a
 | AI-03 | Phase 4 | Complete |
 | AI-04 | Phase 4 | Complete |
 | CITY-04 | Phase 5 | Pending |
-| CITY-05 | Phase 5 | Pending |
+| CITY-05 | Phase 5 | Complete |
 | MOB-03 | Phase 5 | Pending |
-| MOB-04 | Phase 5 | Pending |
+| MOB-04 | Phase 5 | Complete |
 | UI-05 | Phase 5 | Pending |
 
 **Coverage:** 33 v1 requirements, 33 mapped, 0 unmapped, 0 duplicated.
