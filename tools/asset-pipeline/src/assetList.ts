@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { CLASS_NAMES, type ClassName, YAWS } from './budgets.js';
+import { CLASS_BUDGETS, CLASS_NAMES, type ClassName, TEX_SIZES, YAWS } from './budgets.js';
 
 export interface AssetRow {
   id: string;
@@ -66,7 +66,59 @@ function checkYaw(row: Raw): string | undefined {
   return ok ? undefined : `yaw: must be one of ${YAWS.join(', ')}`;
 }
 
-const CHECKS: readonly Check[] = [checkId, checkSrc, checkArchetype, checkClass, checkYaw];
+function checkTris(row: Raw): string | undefined {
+  if (row.tris === undefined) return undefined;
+  const ceiling = CLASS_BUDGETS[row.class as ClassName]?.trisMax;
+  const ok = Number.isInteger(row.tris) && (row.tris as number) >= 1 && (ceiling === undefined || (row.tris as number) <= ceiling);
+  return ok ? undefined : `tris: must be an integer from 1 to the class ceiling${ceiling === undefined ? '' : ` (${ceiling})`}`;
+}
+
+function checkTex(row: Raw): string | undefined {
+  if (row.tex === undefined) return undefined;
+  return TEX_SIZES.includes(row.tex as number) ? undefined : `tex: must be one of ${TEX_SIZES.join(', ')}`;
+}
+
+function oneOf(field: 'fit' | 'anchor', allowed: readonly string[]): Check {
+  return (row) => {
+    if (row[field] === undefined) return undefined;
+    return allowed.includes(row[field] as string) ? undefined : `${field}: must be one of ${allowed.join(', ')}`;
+  };
+}
+
+function checkAlsoFor(row: Raw): string | undefined {
+  const list = row.alsoFor;
+  if (list === undefined) return undefined;
+  if (!Array.isArray(list)) return 'alsoFor: must be a list of archetype ids';
+  if (!list.every((a) => isString(a) && ID_PATTERN.test(a))) return 'alsoFor: every entry must be an id (^[a-z0-9-]+$)';
+  if (new Set(list).size !== list.length) return 'alsoFor: entries must be distinct';
+  return list.includes(row.archetype) ? 'alsoFor: must not repeat the row\'s own archetype' : undefined;
+}
+
+function checkDoubleSided(row: Raw): string | undefined {
+  const ok = row.doubleSided === undefined || typeof row.doubleSided === 'boolean';
+  return ok ? undefined : 'doubleSided: must be true or false';
+}
+
+function checkLumaException(row: Raw): string | undefined {
+  const reason = row.lumaException;
+  const ok = reason === undefined || (isString(reason) && reason.trim() !== '');
+  return ok ? undefined : 'lumaException: must be a non-empty reason string';
+}
+
+const CHECKS: readonly Check[] = [
+  checkId,
+  checkSrc,
+  checkArchetype,
+  checkClass,
+  checkYaw,
+  checkTris,
+  checkTex,
+  oneOf('fit', ['contain', 'height']),
+  oneOf('anchor', ['bbox', 'base']),
+  checkAlsoFor,
+  checkDoubleSided,
+  checkLumaException,
+];
 
 function rowLabel(row: unknown, index: number): string {
   const id = (row as Raw | null)?.id;
@@ -90,11 +142,21 @@ function checkShape(raw: unknown): string[] {
   return problems;
 }
 
+function checkDuplicates(assets: readonly unknown[]): string[] {
+  const seen = new Set<string>();
+  const dupes = new Set<string>();
+  for (const row of assets) {
+    const id = (row as Raw | null)?.id;
+    if (isString(id)) (seen.has(id) ? dupes : seen).add(id);
+  }
+  return [...dupes].map((id) => `row "${id}" id: appears more than once`);
+}
+
 /** Validate the list shape and every row; throws one AssetListError naming each bad row and field. */
 export function validateAssetList(raw: unknown): AssetList {
   const problems = checkShape(raw);
   const assets = (raw as Raw | null)?.assets;
-  if (Array.isArray(assets)) problems.push(...assets.flatMap(checkRow));
+  if (Array.isArray(assets)) problems.push(...assets.flatMap(checkRow), ...checkDuplicates(assets));
   if (problems.length > 0) throw new AssetListError(problems);
   return raw as AssetList;
 }
