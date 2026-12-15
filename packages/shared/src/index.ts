@@ -17,4 +17,5 @@ export * from './city/boxes.js';
 export * from './city/slots.js';
 export * from './city/place.js';
 export * from './city/chunks.js';
+export * from './city/variants.js';
 export * from './city/generate.js';

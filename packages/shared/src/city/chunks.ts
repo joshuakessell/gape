@@ -1,5 +1,5 @@
 import type { ContentManifest } from '../manifest.js';
-import type { Chunk, CityParams, CityProp, ZonedProp } from './types.js';
+import type { Chunk, ChunkedProp, CityParams, ZonedProp } from './types.js';
 import { halfExtent } from './zones.js';
 
 /** The chunk grid: `perSide` x `perSide` square cells of `size`, centred on the origin (`half` is half the map). */
@@ -31,7 +31,7 @@ function emptyChunk(grid: ChunkGrid, index: number): Chunk {
   return { index, rect: { x0, z0, x1: x0 + grid.size, z1: z0 + grid.size }, first: 0, count: 0, top: 0 };
 }
 
-function buildChunks(grid: ChunkGrid, props: readonly CityProp[], heights: Map<string, number>): Chunk[] {
+function buildChunks(grid: ChunkGrid, props: readonly ChunkedProp[], heights: Map<string, number>): Chunk[] {
   const chunks = Array.from({ length: grid.perSide * grid.perSide }, (_, i) => emptyChunk(grid, i));
   for (const p of props) {
     const c = chunks[p.chunk]!;
@@ -54,7 +54,7 @@ export function assignChunks(
   props: readonly ZonedProp[],
   grid: ChunkGrid,
   manifest: ContentManifest,
-): { props: CityProp[]; chunks: Chunk[] } {
+): { props: ChunkedProp[]; chunks: Chunk[] } {
   const tagged = props.map((p) => ({ p, chunk: chunkOf(grid, p.pos.x, p.pos.z) }));
   tagged.sort((a, b) => a.chunk - b.chunk);
   const sorted = tagged.map(({ p, chunk }, uid) => ({ ...p, uid, chunk }));

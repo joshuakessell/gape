@@ -83,8 +83,13 @@ export interface ZonedProp extends PlacedProp {
 }
 
 /** A placed prop and the chunk its centre is in; uids run contiguously per chunk and equal the index. */
-export interface CityProp extends ZonedProp {
+export interface ChunkedProp extends ZonedProp {
   chunk: number;
+}
+
+/** A chunked prop and its tint choice: an index into its archetype's tints (0 when it has none). */
+export interface CityProp extends ChunkedProp {
+  variant: number;
 }
 
 /**

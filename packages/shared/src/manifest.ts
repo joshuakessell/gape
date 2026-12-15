@@ -44,6 +44,11 @@ export interface PropDef {
    * height) must enclose every part and decides every gating rule; parts only decide look and colliders.
    */
   parts?: PropPart[];
+  /**
+   * Body colours a placed prop of this archetype may take, chosen per prop by its seeded variant (instance
+   * colour times part colour, so white parts show the tint and darker parts a darker shade). Absent: no tint.
+   */
+  tints?: string[];
   /** How many the legacy scatter places (`placeProps` only; the city's placer ignores it). Absent counts as 0. */
   spawnCount?: number;
   /** Legacy: upper bound on instances. The renderer now sizes each mesh from the placed list; nothing reads this. */

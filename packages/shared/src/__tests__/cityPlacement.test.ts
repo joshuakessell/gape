@@ -286,3 +286,36 @@ describe('intersections flag', () => {
     expect(on.props.some((p) => zoneOf(on, p.zoneId).intersection)).toBe(true);
   });
 });
+
+describe('prop variants', () => {
+  const TINTED: CityContent = {
+    ...SWEEP,
+    manifest: {
+      props: [ROUND, { ...SQUARE, tints: ['#111111', '#222222', '#333333'] }, { ...CAR, tints: ['#aa0000', '#00aa00'] }],
+    },
+  };
+  const key = (p: { uid: number; defId: string; pos: { x: number; z: number }; rotationY: number; zoneId: number; chunk: number }) =>
+    [p.uid, p.defId, p.pos.x, p.pos.z, p.rotationY, p.zoneId, p.chunk].join('|');
+
+  it('gives every prop an integer variant inside its archetype tint count, 0 without tints', () => {
+    const city = generateCity(PARAMS, TINTED);
+    const counts = new Map(TINTED.manifest.props.map((d) => [d.id, d.tints?.length ?? 0]));
+    for (const p of city.props) {
+      expect(Number.isInteger(p.variant)).toBe(true);
+      expect(p.variant).toBeGreaterThanOrEqual(0);
+      expect(p.variant).toBeLessThan(Math.max(1, counts.get(p.defId)!));
+    }
+    expect(new Set(city.props.filter((p) => p.defId === 'rect').map((p) => p.variant)).size).toBe(2);
+  });
+
+  it('is the same every run', () => {
+    expect(generateCity(PARAMS, TINTED)).toEqual(generateCity(PARAMS, TINTED));
+  });
+
+  it('never moves a prop when tints change or go away', () => {
+    const tinted = generateCity(PARAMS, TINTED).props.map(key);
+    const bare = generateCity(PARAMS, SWEEP).props.map(key);
+    expect(bare.length).toBeGreaterThan(100);
+    expect(tinted).toEqual(bare);
+  });
+});

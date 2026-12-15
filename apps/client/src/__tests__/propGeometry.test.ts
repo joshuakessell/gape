@@ -28,9 +28,9 @@ describe('geometryFor', () => {
     expect(box.min.z).toBeCloseTo(-0.75, 6);
   });
 
-  it('paints the car red body and dark cabin', () => {
+  it('paints the car body white, so its instance tint shows exactly, and the cabin dark', () => {
     const colors = geometryFor(defOf('car')).getAttribute('color');
-    expect(colors.getX(0)).toBeGreaterThan(colors.getY(0));
+    expect([colors.getX(0), colors.getY(0), colors.getZ(0)]).toEqual([1, 1, 1]);
     expect(colors.getX(24)).toBeLessThan(0.1);
   });
 

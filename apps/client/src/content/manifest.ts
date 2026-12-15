@@ -1,5 +1,10 @@
 import type { ContentManifest } from '@gape/shared';
 
+// Body colours picked per prop by its seeded variant. Instance colour multiplies the part colour, so the white
+// body parts show the tint exactly and the grey roof band or dark cabin shows a darker shade of it.
+const BUILDING_TINTS = ['#d98c5f', '#7fa7c9', '#c9b46a', '#9a8fb3'];
+const CAR_TINTS = ['#d1495b', '#3d7dca', '#f2c14e', '#e8e8e8'];
+
 // Interim scatter (placement moves onto the city zones in 03-04): the 260 Phase 1 props plus cars and trees,
 // placed once with no respawns, still primitive geometry. Footprints range from tiny (swallowable at once) to
 // large (needs a few growths first). Real assets swap in later behind this shape.
@@ -14,8 +19,9 @@ export const MANIFEST: ContentManifest = {
     // Multi-part archetypes: the hull (shape, footprint, height) gates and scores, the parts are what you see and collide with.
     {
       id: 'car', shape: 'box', class: 'large', footprintRadius: 1.5, halfDepth: 0.75, height: 1.4, points: 14, color: '#d1495b', spawnCount: 10, maxInstances: 10,
+      tints: CAR_TINTS,
       parts: [
-        { shape: 'box', halfX: 1.5, halfZ: 0.75, height: 0.8, offset: { x: 0, y: -0.3, z: 0 }, color: '#d1495b' },
+        { shape: 'box', halfX: 1.5, halfZ: 0.75, height: 0.8, offset: { x: 0, y: -0.3, z: 0 }, color: '#ffffff' },
         { shape: 'box', halfX: 0.8, halfZ: 0.65, height: 0.6, offset: { x: -0.2, y: 0.4, z: 0 }, color: '#2e3440' },
       ],
     },
@@ -30,6 +36,7 @@ export const MANIFEST: ContentManifest = {
     // Toy scale: the tower's circumscribed radius 3.54 stays under the Abyss opening cap of 3.71. The roof band is visual only.
     {
       id: 'building', shape: 'box', class: 'huge', footprintRadius: 1.8, height: 5, points: 28, color: '#ffffff',
+      tints: BUILDING_TINTS,
       parts: [
         { shape: 'box', halfX: 1.8, height: 4.6, offset: { x: 0, y: -0.2, z: 0 }, color: '#ffffff' },
         { shape: 'box', halfX: 1.8, height: 0.4, offset: { x: 0, y: 2.3, z: 0 }, color: '#6b6b6b', collider: false },
@@ -37,6 +44,7 @@ export const MANIFEST: ContentManifest = {
     },
     {
       id: 'tower', shape: 'box', class: 'tower', footprintRadius: 2.5, height: 11, points: 60, color: '#ffffff',
+      tints: BUILDING_TINTS,
       parts: [
         { shape: 'box', halfX: 2.5, height: 10.4, offset: { x: 0, y: -0.3, z: 0 }, color: '#ffffff' },
         { shape: 'box', halfX: 2.5, height: 0.6, offset: { x: 0, y: 5.2, z: 0 }, color: '#6b6b6b', collider: false },

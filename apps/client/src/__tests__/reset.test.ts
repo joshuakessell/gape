@@ -127,7 +127,7 @@ describe('full reset', () => {
     toTitle();
     toTitle();
     expect(getEpoch()).toBe(epoch + 1);
-  });
+  }, 20_000); // two full 60 s rounds of stepping: 3.6 s alone, over the 5 s default when the suites share the CPU
 
   it('held keys move the hole only while a round is running', () => {
     resetGame();
