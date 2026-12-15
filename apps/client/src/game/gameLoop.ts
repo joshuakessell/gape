@@ -14,7 +14,7 @@ import { readMoveInput } from '../input/useHoleControls';
 import type { HoleView } from '../physics/propBodies';
 import { stepPhysics } from '../physics/world';
 import { allPropsGone } from './propsRuntime';
-import { noteExtension, publishHud, round } from './session';
+import { noteExtension, noteStageUp, publishHud, round } from './session';
 
 function holeView(dt: number): HoleView {
   const { pos, growth } = holeState;
@@ -46,6 +46,7 @@ export function stepGame(rawDt: number): void {
   easeHoleRadius(dt);
   for (const points of stepPhysics(holeView(dt))) holeState.growth = applyEaten(holeState.growth, points);
   applyBenchmarks();
+  noteStageUp(holeState.growth.tier);
   round.state = tickRound(round.state, dt);
   publishHud();
 }

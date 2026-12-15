@@ -16,7 +16,7 @@ import {
 import { holeState, resetHole } from '../holeState';
 import { resetPhysics } from '../physics/world';
 import { resetProps } from './propsRuntime';
-import { type PauseReason, type PhysicsStatus, type Screen, setHud } from './store';
+import { type Cue, type PauseReason, type PhysicsStatus, type Screen, setHud } from './store';
 
 /** Mutable round state for the local game. */
 export const round: { state: RoundState } = { state: initialRound(DEFAULT_ROUND_CONFIG) };
@@ -24,6 +24,9 @@ export const round: { state: RoundState } = { state: initialRound(DEFAULT_ROUND_
 let epoch = 0;
 let extensionSeq = 0;
 let extensionSeconds = 0;
+let stageSeq = 0;
+let announcedTier = 0;
+let lastCue: Cue | null = null;
 let pauseReason: PauseReason | null = null;
 // Engine boot state. resetGame leaves both alone: the engine stays loaded across rounds.
 let physicsStatus: PhysicsStatus = 'idle';
@@ -39,6 +42,15 @@ export function noteExtension(count: number): void {
   if (count <= 0) return;
   extensionSeq += 1;
   extensionSeconds = count * DEFAULT_ROUND_CONFIG.extension;
+  lastCue = 'goal';
+}
+
+/** One cue per stage increase, however many thresholds one frame crossed. */
+export function noteStageUp(tier: number): void {
+  if (tier <= announcedTier) return;
+  announcedTier = tier;
+  stageSeq += 1;
+  lastCue = 'stage';
 }
 
 const SCREENS: Record<RoundStatus, Screen> = {
@@ -65,6 +77,8 @@ export function publishHud(): void {
     prevBenchmark: previousBenchmark(round.state.benchmarkIndex, DEFAULT_ROUND_CONFIG),
     extensionSeq,
     extensionSeconds,
+    stageSeq,
+    lastCue,
     pauseReason,
     physics: physicsStatus,
     playPending,
@@ -92,6 +106,9 @@ export function resetGame(): void {
   round.state = initialRound(DEFAULT_ROUND_CONFIG);
   extensionSeq = 0;
   extensionSeconds = 0;
+  stageSeq = 0;
+  announcedTier = 0;
+  lastCue = null;
   pauseReason = null;
   epoch += 1;
 }

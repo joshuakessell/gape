@@ -34,9 +34,17 @@ export function isLowTime(secondsLeft: number): boolean {
   return secondsLeft <= LOW_TIME_SECONDS;
 }
 
-/** Polite live-region text: goals and the round ending, never the ticking timer. */
+/** Live-region text for a stage-up, e.g. "Stage up! Manhole". */
+export function stageUpText(tier: number): string {
+  return `Stage up! ${stageName(tier)}`;
+}
+
+/** Polite live-region text: stage-ups, goals and the round ending, never the ticking timer. */
 export function liveMessage(hud: HudSnapshot): string {
   if (hud.screen === 'results') return 'Round over';
+  if (hud.screen === 'playing' && hud.lastCue === 'stage' && hud.stageSeq > 0) {
+    return stageUpText(hud.tier);
+  }
   if (hud.screen === 'playing' && hud.extensionSeq > 0) {
     return `Goal reached, plus ${hud.extensionSeconds} seconds`;
   }

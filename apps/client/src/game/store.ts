@@ -15,6 +15,9 @@ export type PhysicsStatus = 'idle' | 'loading' | 'ready' | 'error';
 /** Which overlay is showing; always derived from the round status. */
 export type Screen = 'title' | 'playing' | 'paused' | 'results';
 
+/** The last HUD cue that fired: a benchmark goal or a stage-up. */
+export type Cue = 'goal' | 'stage';
+
 export interface HudSnapshot {
   screen: Screen;
   secondsLeft: number;
@@ -26,6 +29,9 @@ export interface HudSnapshot {
   prevBenchmark: number;
   extensionSeq: number;
   extensionSeconds: number;
+  /** Counts stage-ups this round; keys the banner so each one replays it. */
+  stageSeq: number;
+  lastCue: Cue | null;
   pauseReason: PauseReason | null;
   physics: PhysicsStatus;
   /** A Play tap is waiting for the engine; the round starts by itself when it is ready. */
@@ -43,6 +49,8 @@ export const INITIAL_HUD: HudSnapshot = {
   prevBenchmark: 0,
   extensionSeq: 0,
   extensionSeconds: 0,
+  stageSeq: 0,
+  lastCue: null,
   pauseReason: null,
   physics: 'idle',
   playPending: false,

@@ -12,6 +12,7 @@ import {
   stageAria,
   stageLabel,
   stageName,
+  stageUpText,
 } from '../ui/format';
 
 describe('formatClock', () => {
@@ -83,5 +84,19 @@ describe('results copy', () => {
     expect(resultsSubline({ ...ended, score: 0 })).toBe('Drag onto the small stuff first, then work your way up.');
     expect(resultsSubline({ ...ended, endReason: 'cleared', score: 1050 })).toBe('You ate everything in sight.');
     expect(resultsSubline({ ...ended, score: 42, benchmark: 51 })).toBe('You were 9 points short of 51.');
+  });
+});
+
+describe('stage-up live text', () => {
+  it('builds the stage-up text', () => {
+    expect(stageUpText(1)).toBe('Stage up! Manhole');
+  });
+
+  it('keeps goal announcements and prefers the stage-up when that was the last cue', () => {
+    const playing = { ...INITIAL_HUD, screen: 'playing' as const };
+    const goal = { ...playing, lastCue: 'goal' as const, extensionSeq: 2, extensionSeconds: 40 };
+    expect(liveMessage(goal)).toBe('Goal reached, plus 40 seconds');
+    expect(liveMessage({ ...goal, lastCue: 'stage', stageSeq: 1, tier: 2 })).toBe('Stage up! Sinkhole');
+    expect(liveMessage({ ...playing, lastCue: 'stage', stageSeq: 0 })).toBe('');
   });
 });

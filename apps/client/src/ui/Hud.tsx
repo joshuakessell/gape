@@ -42,7 +42,18 @@ function BenchmarkBar({ hud }: { hud: HudSnapshot }) {
   );
 }
 
-/** In-round HUD: stage chip, timer pill with +Ns pop, pause button, benchmark bar. */
+// Keyed on stageSeq so each stage-up remounts it and replays the animation. Hidden
+// from assistive tech: the polite live region speaks the same text.
+function StageBanner({ hud }: { hud: HudSnapshot }) {
+  return (
+    <div key={hud.stageSeq} className="hud__stage-banner" aria-hidden="true">
+      <span className="hud__stage-banner-label">Stage up!</span>
+      <span className="hud__stage-banner-name">{stageName(hud.tier)}</span>
+    </div>
+  );
+}
+
+/** In-round HUD: stage chip, timer pill with +Ns pop, pause button, benchmark bar, stage-up banner. */
 export function Hud({ hud }: { hud: HudSnapshot }) {
   return (
     <div className="hud">
@@ -54,6 +65,7 @@ export function Hud({ hud }: { hud: HudSnapshot }) {
         <PauseButton />
       </div>
       <BenchmarkBar hud={hud} />
+      {hud.stageSeq > 0 && <StageBanner hud={hud} />}
     </div>
   );
 }
