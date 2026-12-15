@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Rival Holes
-status: executing
-stopped_at: Completed 04-08-PLAN.md
-last_updated: "2026-12-15T06:06:12.558Z"
+status: verifying
+stopped_at: Completed 04-09-PLAN.md
+last_updated: "2026-12-15T06:09:36.055Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: 2a8a2f2b4949c0d0af03a6a1c9f70a23e04ed895
+state_head: 93d113599db289407bb336129c8e2e1e2fe416d1
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 33
-  completed_plans: 32
+  completed_plans: 33
   percent: 20
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 
 Phase: 04 (Rival Holes) — EXECUTING
 Plan: 9 of 9 next (04-05 complete)
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-15 — Completed 04-05 rivals play the round
 
 Progress: [██░░░░░░░░] 20%
@@ -81,6 +81,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 4 P06 | 15min | 2 tasks | 11 files |
 | Phase 4 P07 | 25min | 3 tasks | 10 files |
 | Phase 04 P08 | 12min | 3 tasks | 10 files |
+| Phase 04 P09 | 15min | 3 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -129,6 +130,7 @@ Recent decisions affecting current work:
 - [Phase 4]: 04-06: chip layer padding is the plain safe inset; projectChip adds the 96px HUD clearance
 - [Phase 4]: 04-07: lone player skips hole-swallow resolution; a frame where the player is eaten buzzes 80ms only; hole fields of the HUD snapshot published via holeFields()
 - [Phase 04]: 04-08: rival swallow news held 2.0 s of round time after a 'you' toast (YOU_TOAST_HOLD) and only when the victim was on screen
+- [Phase 04]: 04-09: stepRivals is a timing wrapper over runRivals; budget ceilings kept at plan values (measured 2-100x under)
 
 ### Pending Todos
 
@@ -153,8 +155,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T06:06:12.375Z
-Stopped at: Completed 04-08-PLAN.md
+Last session: 2026-12-15T06:09:35.846Z
+Stopped at: Completed 04-09-PLAN.md
 Resume file: None
 
 ## Deferred Verification

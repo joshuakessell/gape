@@ -140,7 +140,7 @@ Plans:
   3. A hole that fully fits inside a larger hole is swallowed by it, whether the smaller hole is a rival or the player.
   4. Rival count, aggression and speed can be changed from one tuning config, and the next round reflects the new values.
   5. A round with several rivals running holds a smooth frame rate on a mid-range phone.
-**Plans**: 8/9 plans executed
+**Plans**: 9/9 plans executed
 
 Plans:
 **Wave 1**
@@ -160,7 +160,7 @@ Plans:
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [x] 04-08-PLAN.md — Swallow toasts and live text with on-screen and no-replace rules, and the Results Place row with ordinals
-- [ ] 04-09-PLAN.md — Rivals stay cheap: AI timing hook, stepGame budget with the default 3 and a stress 6 rivals, direct physics budget with rival views, AI time on the DEV readout
+- [x] 04-09-PLAN.md — Rivals stay cheap: AI timing hook, stepGame budget with the default 3 and a stress 6 rivals, direct physics budget with rival views, AI time on the DEV readout
 
 ### Phase 5: Real Assets & Phone Hardening
 **Goal**: The city is built from Joshua's real 3D models instead of primitives, new generated assets can be added through a documented pipeline, and a complete round with rivals and physics loads quickly and plays smoothly on a mid-range phone.
@@ -186,5 +186,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
 | 3. Dense City | 8/8 | In Progress | - |
-| 4. Rival Holes | 8/9 | In Progress | - |
+| 4. Rival Holes | 9/9 | In Progress | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |
