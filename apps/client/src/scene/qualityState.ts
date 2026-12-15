@@ -1,29 +1,68 @@
 // The one live DPR governor and the glue around it: start ratio from the device, the transition hook
 // and the suppression rule. The pure policy lives in quality.ts.
-import { disturbGovernor, makeGovernor, startTier, type Governor } from './quality';
+import { disturbGovernor, makeGovernor, parseStoredTier, startTier, type Governor } from './quality';
 import type { Screen } from '../game/store';
+
+/** The two Storage methods used here, so tests can pass plain fakes. */
+export interface TierStorage {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
 
 /** What the start ratio depends on; passed in so tests can use fakes. */
 export interface DeviceEnv {
   devicePixelRatio: number;
-  storage: unknown;
+  storage: TierStorage | null;
+}
+
+/** The remembered settled tier lives under this localStorage key. */
+export const DPR_STORAGE_KEY = 'gape.dpr';
+
+function browserStorage(): TierStorage | null {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 }
 
 /** The running browser's device pixel ratio and storage. */
 export function deviceEnv(): DeviceEnv {
-  return { devicePixelRatio: window.devicePixelRatio || 1, storage: null };
+  return { devicePixelRatio: window.devicePixelRatio || 1, storage: browserStorage() };
 }
 
-/** The canvas start ratio: the largest tier the device allows. */
+function readStored(storage: TierStorage | null): number | null {
+  try {
+    return parseStoredTier(storage?.getItem(DPR_STORAGE_KEY) ?? null);
+  } catch {
+    return null;
+  }
+}
+
+/** The canvas start ratio: the largest tier the device allows, lowered to a valid remembered tier. */
 export function readStartDpr(env: DeviceEnv): number {
-  return startTier(env.devicePixelRatio, null).tier;
+  return startTier(env.devicePixelRatio, readStored(env.storage)).tier;
+}
+
+/** Remembers the settled tier for the next load; storage failures are swallowed. */
+export function persistTier(tier: number, storage: TierStorage | null): void {
+  try {
+    storage?.setItem(DPR_STORAGE_KEY, String(tier));
+  } catch {
+    // Private mode or a full quota: the tier just is not remembered.
+  }
 }
 
 let live: Governor | null = null;
 
+function startArgs(): [number, number | null] {
+  const env = deviceEnv();
+  return [env.devicePixelRatio, readStored(env.storage)];
+}
+
 /** The live governor, created from the device on first use. */
 export function liveGovernor(): Governor {
-  live ??= makeGovernor(startTier(deviceEnv().devicePixelRatio, null));
+  live ??= makeGovernor(startTier(...startArgs()));
   return live;
 }
 
