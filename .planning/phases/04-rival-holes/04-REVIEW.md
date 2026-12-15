@@ -127,6 +127,8 @@ Three real defects remain, all narrow. One is a React ref-churn side effect that
 
 ### WR-01: Inline ref callback on `RivalChip` re-registers every chip on every HUD change, clearing the on-screen flag and forcing a layout read
 
+**Fix status:** fixed (2d5a5d5): chips are memoised with a stable ref, and `registerChip` is a no-op for the node already held. Test in `rivalLabels.test.tsx` fails without the fix. IN-02's reset call now clears flags per round.
+
 **File:** `apps/client/src/ui/RivalLabels.tsx:10-12`, `apps/client/src/ui/chipRegistry.ts:31-37`, `apps/client/src/game/holeEvents.ts:49-55`
 **Issue:**
 - `ScreenView` re-renders on every HUD snapshot change: each second via `secondsLeft`, plus score, benchmark and cue changes. `RivalLabels` and `RivalChip` are not memoised, so they re-render with it.
@@ -146,6 +148,8 @@ const RivalChip = memo(function RivalChip({ rival }: { rival: Rival }) {
 Also stop `registerChip` from clearing `seen` on a re-register of the same node. Clear it only when `el` is null or the node changed.
 
 ### WR-02: A player-swallow dropped during the opening grace still feeds the chain gain computed by `resolveHoleSwallows`
+
+**Fix status:** fixed (add03c5): `resolveHoleSwallows(holes, protectedIds)` never treats a protected hole as a victim; `applyHoleSwallows` passes the player during grace. Shared unit tests added.
 
 **File:** `apps/client/src/game/holeSwallow.ts:43`, `packages/shared/src/holes.ts:56-70`
 **Issue:**
@@ -169,6 +173,8 @@ Add a test: two rivals plus the player stacked during grace, asserting the large
 
 ### WR-03: `expect(ringSlot(...)).toBeDefined()` can never fail
 
+**Fix status:** fixed (45c4450): asserts the killer's ring `body.isEnabled()` is true and the player's is false.
+
 **File:** `apps/client/src/__tests__/holeSwallow.test.ts:53`
 **Issue:**
 - `ringSlot` returns `HoleBody | null` and uses `?? null`, never `undefined`. `toBeDefined()` therefore passes for `null`.
@@ -185,6 +191,8 @@ expect(ringSlot(0)!.body.isEnabled()).toBe(false);
 
 ### IN-01: Game-layer modules import view-layer modules, so a game rule depends on render state
 
+**Fix status:** not fixed: architectural move (visibility interface, palette relocation), deferred.
+
 **File:** `apps/client/src/game/holeEvents.ts:6`, `apps/client/src/game/holes.ts:7`
 **Issue:**
 - `holeEvents.rivalEvent` decides whether a swallow is announced from `wasOnScreen`, a flag written by the chip driver from the camera projection. Whether a game event exists therefore depends on what the camera drew the previous frame.
@@ -196,6 +204,8 @@ expect(ringSlot(0)!.body.isEnabled()).toBe(false);
 
 ### IN-02: `resetChipState` and `resetAiTiming` are exported only for tests
 
+**Fix status:** fixed (5106d3e): `resetHoleEvents` calls `resetChipState`; `resetAiTiming` documented as a test hook.
+
 **File:** `apps/client/src/ui/chipRegistry.ts:80-83`, `apps/client/src/game/aiTiming.ts:28-34`
 **Issue:**
 - Neither has a production caller; grep finds only tests. `resetChipState`'s doc says "a new round", but no round start calls it.
@@ -206,6 +216,8 @@ expect(ringSlot(0)!.body.isEnabled()).toBe(false);
 
 ### IN-03: `rivalSense` header claims a shoved prop is found "where it lies", but the scan is by home chunk
 
+**Fix status:** fixed (5106d3e): header comment reworded to the home-chunk behaviour.
+
 **File:** `apps/client/src/game/rivalSense.ts:1-3, 50-52`
 **Issue:**
 - The scan walks the chunks under the sense circle by uid range, which is each prop's seeded home chunk, and then reads the live pose.
@@ -215,6 +227,8 @@ expect(ringSlot(0)!.body.isEnabled()).toBe(false);
 **Fix:** Reword to "a prop is found by its home chunk and judged at its live position", or accept the rare miss and document it.
 
 ### IN-04: `?rivals=` or `?speed=` with an empty value is treated as 0, not ignored
+
+**Fix status:** fixed (d0275eb): an empty `?rivals=` or `?speed=` is ignored.
 
 **File:** `apps/client/src/game/rivalTuning.ts:27`
 **Issue:**
@@ -228,6 +242,8 @@ if (raw !== null && raw.trim() !== '') out[field] = Number(raw);
 ```
 
 ### IN-05: The tie branch in `capturingView` cannot fire for views built by `holeViews`
+
+**Fix status:** not fixed: necessity finding, out of the default fix scope (removing code is a human call).
 
 **Category:** necessity
 **File:** `apps/client/src/physics/capture.ts:43`
@@ -245,3 +261,5 @@ if (raw !== null && raw.trim() !== '') out[field] = Number(raw);
 _Reviewed: 2026-12-15_
 _Reviewer: Claude (gsd-code-reviewer)_
 _Depth: standard_
+
+_Fix pass: WR-01, WR-02, WR-03, IN-02, IN-03, IN-04 fixed; IN-01 and IN-05 open. Gates green (shared 282, client 435)._

@@ -71,3 +71,13 @@ No pillar scores 1, so no BLOCKER. All items below are WARNING.
 
 ## Files Audited
 `apps/client/src/ui/{Hud,Results,RivalLabels}.tsx`, `ui/format.ts`, `ui/chipRegistry.ts`, `scene/{Hole.tsx,holeShader.ts,holeList.ts,chipProjection.ts,chipDriver.ts,palette.ts}`, `content/rivals.ts`, `styles.css` (toast, chip, reduced-motion blocks), `game/rivalTuning.ts` (DEV overrides). Screenshots under `.planning/phases/04-rival-holes/ui-review/` (ignored by `.planning/ui-reviews/.gitignore` only for that directory; this folder is outside it, so do not commit the PNGs).
+
+---
+
+## Fixes applied
+
+- **Fix 1, occluded rival lip (71e8017):** rival lips are now depth tested (`lipDepthTest(slot)`), so a building hides a rival's lip together with its cut-out. The player's lip (slot 0) keeps `depthTest:false` (Phase 3 rim readability). Still worth a look on device.
+- **Fix 2, provoking the toast (d0275eb):** DEV-only `?grace=N` shortens the opening grace (clamped 0..25, ignored in production). It drives both the player's swallow protection and the rivals' hunt clock, so the toast, stacking and 360px wrap can be screenshotted early (for example `?rivals=7&aggr=1&speed=1.25&grace=0`). Toast visuals are still unseen live.
+- **Fix 3, chip pin and clutter (f739559, 0bc7ea2, 65989e7):** a chip is hidden when under 30 percent of its rim box is on screen, and where two chips overlap the one for the rival farther from the player is hidden (nearest first, no hidden chip hides another). The swallow-toast on-screen flag follows the rim, not the declutter.
+- **Minor, `--white` (945afbd):** `.hud__event` and `.rival-chip__inner` use `var(--white)`. The older `.hud__stage-banner` `#fff` (Phase 2 rule) was left alone.
+- **Not done:** the 360x640 Results and Gobbler-vs-Rusty checks (Open items 2 and 5) need a live pass.
