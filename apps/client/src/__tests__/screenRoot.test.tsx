@@ -1,16 +1,16 @@
 import { Fragment, type ReactElement, type ReactNode, isValidElement } from 'react';
 import { describe, expect, it } from 'vitest';
-import { INITIAL_HUD } from '../game/store';
+import { type HudSnapshot, INITIAL_HUD } from '../game/store';
 import { Hud } from '../ui/Hud';
 import { PauseMenu } from '../ui/PauseMenu';
 import { ScreenView } from '../ui/ScreenRoot';
 
 // No DOM in this suite, so check what React reconciles on: the root element type and
 // the Hud's slot. Same type at the same slot means the Hud is kept, not remounted.
-const playing = { ...INITIAL_HUD, screen: 'playing' as const, stageSeq: 1 };
-const paused = { ...playing, screen: 'paused' as const, pauseReason: 'manual' as const };
+const playing: HudSnapshot = { ...INITIAL_HUD, screen: 'playing', stageSeq: 1 };
+const paused: HudSnapshot = { ...playing, screen: 'paused', pauseReason: 'manual' };
 
-function slots(hud: typeof playing): { root: ReactElement; children: ReactNode[] } {
+function slots(hud: HudSnapshot): { root: ReactElement; children: ReactNode[] } {
   const root = ScreenView({ hud }) as ReactElement<{ children: ReactNode[] }>;
   return { root, children: root.props.children };
 }
