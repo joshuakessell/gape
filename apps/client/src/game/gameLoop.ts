@@ -11,21 +11,26 @@ import {
 } from '@gape/shared';
 import { MAX_DT, PLAY_BOUNDS, holeState, speedForRadius } from '../holeState';
 import { readMoveInput } from '../input/useHoleControls';
-import type { HoleView } from '../physics/propBodies';
 import { stepPhysics } from '../physics/world';
+import { holeById, holeViews } from './holes';
 import { allPropsGone } from './propsRuntime';
+import { stepRivals } from './rivalSystem';
 import { noteExtension, noteStageUp, publishHud, round } from './session';
-
-function holeView(dt: number): HoleView {
-  const { pos, growth } = holeState;
-  return { id: 0, x: pos.x, z: pos.z, radius: growth.radius, tier: growth.tier, dt };
-}
 
 // The drawn and physical opening glides to its stage's radius; a new object only when it moved.
 function easeHoleRadius(dt: number): void {
   const { growth } = holeState;
   const radius = easeRadius(growth.radius, stageRadius(growth.tier), dt);
   if (radius !== growth.radius) holeState.growth = { ...growth, radius };
+}
+
+// Each hole's points from this frame's physics step, by hole id.
+function applyPoints(scored: readonly number[]): void {
+  for (let id = 0; id < scored.length; id++) {
+    const points = scored[id]!;
+    const hole = points > 0 ? holeById(String(id)) : undefined;
+    if (hole) hole.growth = applyEaten(hole.growth, points);
+  }
 }
 
 // Checked every running frame (one comparison when nothing is reached), and
@@ -37,15 +42,15 @@ function applyBenchmarks(): void {
   if (allPropsGone()) round.state = endRound(round.state, 'cleared');
 }
 
-/** The one simulation step per frame: move, physics, grow, benchmarks, tick, publish. Runs only mid-round. */
+/** The one simulation step per frame: move, rivals, physics, grow, benchmarks, tick, publish. Runs only mid-round. */
 export function stepGame(rawDt: number): void {
   if (round.state.status !== 'running') return;
   const dt = clampDt(rawDt, MAX_DT);
   const speed = speedForRadius(holeState.growth.radius);
   holeState.pos = stepHole(holeState.pos, readMoveInput(), { speed, dt, bounds: PLAY_BOUNDS });
+  stepRivals(dt);
   easeHoleRadius(dt);
-  const eaten = stepPhysics([holeView(dt)])[0] ?? 0;
-  if (eaten > 0) holeState.growth = applyEaten(holeState.growth, eaten);
+  applyPoints(stepPhysics(holeViews(dt)));
   applyBenchmarks();
   noteStageUp(holeState.growth.tier);
   round.state = tickRound(round.state, dt);

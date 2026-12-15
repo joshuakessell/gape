@@ -17,6 +17,8 @@ import { holeState, resetHole } from '../holeState';
 import { resetPhysics } from '../physics/world';
 import { STAGE_UP_BUZZ_MS, buzz } from './haptics';
 import { resetProps } from './propsRuntime';
+import { startRivals, stopRivals } from './rivalSystem';
+import { currentRivalConfig } from './rivalTuning';
 import { resetStageFx, triggerPulse } from './stageFx';
 import { type Cue, type PauseReason, type PhysicsStatus, type Screen, setHud } from './store';
 
@@ -103,6 +105,7 @@ export function isPlayPending(): boolean {
 
 /** The single reset list: everything a new round starts from. */
 export function resetGame(): void {
+  stopRivals(); // before the physics reset, which then leaves only the player's ring on
   resetHole();
   resetProps();
   // After resetProps: body poses come from the reseeded pose buffer.
@@ -123,6 +126,7 @@ export function startRound(): void {
   const { status } = round.state;
   if (status !== 'ready' && status !== 'ended') return;
   resetGame();
+  startRivals(currentRivalConfig());
   round.state = beginRound(round.state);
   publishHud();
 }
