@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Rival Holes
 status: executing
-stopped_at: Completed 04-01-PLAN.md
-last_updated: "2026-12-15T05:30:14.294Z"
+stopped_at: Completed 04-02-PLAN.md
+last_updated: "2026-12-15T05:38:16.613Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: c59170a3cf02d10a28faf317161ed9409c4216b8
+state_head: 974864d34105c5d1ae9e945c3fb6a891fb84fe33
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 33
-  completed_plans: 25
+  completed_plans: 26
   percent: 20
 ---
 
@@ -74,6 +74,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 03 P07 | 5 min | 3 tasks | 12 files |
 | Phase 03 P08 | 4 min | 3 tasks | 10 files |
 | Phase 4 P01 | 10min | 3 tasks | 7 files |
+| Phase 04 P02 | 12min | 3 tasks | 14 files |
 
 ## Accumulated Context
 
@@ -112,6 +113,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Camera pulled back 3x along the iso direction with near 1 and far 300; depth range proven analytically for every stage and phone aspect
 - [Phase 4]: HOLE_SWALLOW_BONUS is 10; hole swallows resolve smallest victim first into smallest strictly larger containing hole
 - [Phase 4]: MAX_RIVALS 7, MAX_HOLES 8, rival speed clamped 0.1..1.25 of player speed
+- [Phase 04]: 04-02: a rest prop goes to the nearest taking hole, exact ties to the lower id; a pit prop answers to its owner only
+- [Phase 04]: 04-02: stepPhysics(views) returns points per hole id; ring slots are created once and only enabled or disabled
 
 ### Pending Todos
 
@@ -136,8 +139,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T05:30:14.136Z
-Stopped at: Completed 04-01-PLAN.md
+Last session: 2026-12-15T05:38:16.443Z
+Stopped at: Completed 04-02-PLAN.md
 Resume file: None
 
 ## Deferred Verification
