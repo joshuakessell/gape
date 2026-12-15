@@ -59,3 +59,15 @@ No spacing change; HUD pills, safe areas and Results layout hold at 390 and 740 
 
 ## Files Audited
 05-UI-SPEC.md, 05-0{1..9}-SUMMARY.md, apps/client/src/models/material.ts, scene/PropSlot.tsx, scene/palette.ts, ui/PhysicsReadout.tsx, ui/Title.tsx, content/city.ts, content/manifest.ts, content/modelIndex.json; screenshots in `ui-review/`.
+
+## Fixes applied
+
+Applied after the review (branch `claude/project-thread-7n5095`). Headless only: none of this is verified on a phone.
+
+1. **Saturated props (Pillar 3), fixed (e4a28f1).** Per-row `saturation` in `tools/asset-pipeline/assets.json`: shipping-container, jersey-barrier, atm-kiosk, dump-truck, dumpster 0.6 (mean colours moved from signal red, saturation 0.7 to 1.0, to brick and rust, 0.34 to 0.49); e-scooter 0.65; hvac-unit and cafe-chair 0.9. Fire-hydrant red and traffic-cone orange keep the default. The luma exceptions on the three dark reds are gone because the calmer colours reach the 0.30 floor without the cap. The `garden-shed` named in the request is not in `assets.json` (no model, so nothing to change); the blue prop on the plaza was most likely the hvac-unit or e-scooter. Needs a phone look to confirm the new level is calm enough.
+2. **Duplicate React key (Pillar 6), fixed (2c052a6).** Not PropSlot or ModelWarmup (slot keys and warm-up uuids are unique; checked over all 66 slots). The cause was `ui/Hud.tsx`: after a time extension the clock div and the "+Ns" span are siblings that both used `key={hud.extensionSeq}`. Keys are now `timer-N` and `extension-N`; a happy-dom render test steps through several extensions and fails on any "same key" console error.
+3. **Car colour (Pillar 3), no pipeline fault.** Colour normalisation only scales brightness (and applies the row's saturation, default 1.15); the six cars have gain 1.00. The raw model textures are themselves beige and grey (mean saturation 0.04 to 0.06 for sedan, suv, minivan, compact-hatchback, kei-smart-car, pickup-truck), so the cars read as one family because the source says so. Documented in `tools/asset-pipeline/README.md`. Getting varied car colours needs new source textures or a per-prop tint in the game (not done). The pink dump truck is now a muted rust red via the saturation change in item 1.
+4. **DPR governor (Pillar 6 open items 3 and 4).** The threshold is now relative to the display cadence and a healthy session can raise the remembered start tier (486a924), so a 30 fps-capped phone is no longer stepped down for its cadence. Open items 1 to 4 in the UI-SPEC still need the phone pass.
+
+Not addressed: the Title hole logo overlapping the scene hole, the DEV fps panel overlap and the two timer pills in portrait-late.png (all dev-only or Phase 4 / design calls).
+

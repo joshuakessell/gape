@@ -109,6 +109,7 @@ findings:
   total: 16
   necessity: 0
 status: issues_found
+fix_status: 9 of 9 warnings fixed, 5 of 7 info items fixed (IN-01 and IN-05 deferred)
 ---
 
 # Phase 5: Code Review Report
@@ -147,6 +148,8 @@ The findings below are correctness and robustness gaps, mostly in the asset pipe
 
 ### WR-01: Render budget test samples at 6-unit spacing and misses a real excess at stage 5
 
+**Status:** fixed (a0389c0). Sweep at 1 unit plus quarter-unit hill-climb, assertion at 95 percent of each cap; landscaping-rock 300 to 120 tris, street-lamp and floodlight-mast 700 to 480. Stage 5 worst case 452,504 to 413,076 (91.8 percent, 36,924 headroom). Cap unchanged.
+
 **File:** `apps/client/src/__tests__/renderBudget.test.ts:15`
 **Issue:** `GRID = 6` places hole positions on a coarse lattice, and the test reports stage 5 at 449,485 of 450,000. I reran the same costing code with a 1-unit step (a temporary test file, since removed):
 
@@ -170,6 +173,8 @@ const GRID = 1; // fine enough that the sampled worst case is the real worst cas
 ```
 
 ### WR-02: Texture brightening stops after 3 passes, so five `lumaException` rows are justified by a false reason
+
+**Status:** fixed (b8e4b34, e4a28f1). Up to 8 passes aiming 3 percent above the floor; six false lumaExceptions removed and the rows reconverted. The remaining three (shipping-container, atm-kiosk, dump-truck) were later removed too once UI-1 desaturation made them reach the floor. No lumaException remains in assets.json.
 
 **File:** `tools/asset-pipeline/src/texture.ts:79`, `tools/asset-pipeline/assets.json:15-19`
 **Issue:** The loop `for (pass = 1; pass < TEXTURE_MAX_PASSES; ...)` runs at most two corrective encodes and then gives up. The luma floor is also targeted exactly (0.30), with no margin for WebP re-quantisation. Result in the committed index:
@@ -199,6 +204,8 @@ Then remove the `lumaException` from the rows that no longer need it. Keep it on
 
 ### WR-03: `convert --only` (or a missing or typo'd `--index`) prunes every other committed model
 
+**Status:** fixed (bc4dc57). --only stops when the index file is missing; prune never deletes the file of a row that is in the list but has no entry. Tests for both.
+
 **File:** `tools/asset-pipeline/src/run.ts:75-86`
 **Issue:** When a row is not selected and has no previous entry (index missing, `--index` pointing at a typo, or a bad merge of `modelIndex.json`), `processRow` drops it from `models`. `pruneOutputs` then treats every output file of those rows as unreferenced and unlinks it. The raw files are deliberately outside the repo, so the only recovery is `git checkout`. Pruning is reasonable for a full run. For a partial run it turns "convert one model" into "delete the other 63".
 
@@ -211,6 +218,8 @@ const pruned = only === null ? await pruneOutputs(options.modelsDir, models) : [
 Add a test: an `--only` run with a missing index leaves the other files in place.
 
 ### WR-04: Bake stage mishandles non-uniform scale and mirrored node matrices
+
+**Status:** fixed (a1ea3eb). Normals use the inverse transpose; a negative determinant reverses winding. Unit and end-to-end tests (rotation, non-uniform scale, mirror). All 64 committed models reconvert to identical bytes, so none had such a node.
 
 **File:** `tools/asset-pipeline/src/convert.ts:91-94`, `tools/asset-pipeline/src/geometry.ts` (`applyMatrix`)
 **Issue:** `applyMatrix(..., 'normal')` multiplies normals by the linear part of the world matrix and renormalises. The correct transform is the inverse transpose, so any non-uniform node scale gives wrong normals and therefore wrong Lambert lighting. A matrix with negative determinant (a mirrored node, which generators do emit) flips triangle winding. After the bake the node is reset to identity, so the mesh becomes inside-out under front-face culling. `doubleSided` defaults to false, so such a model would be invisible or wrongly lit with no diagnostic. The tests only cover a pure translation (`convert.test.ts` "bakes a non-identity node transform").
@@ -227,6 +236,8 @@ Alternatively throw `row "<id>": node transform is mirrored, not supported`. Add
 
 ### WR-05: Extra vertex attributes would silently corrupt the output when simplification compacts vertices
 
+**Status:** fixed (46de962). Every vertex attribute is remapped with the compaction (any typed array); missing NORMAL or TEXCOORD_0 and morph targets are rejected with a named error. Test with COLOR_0.
+
 **File:** `tools/asset-pipeline/src/convert.ts:55-70`
 **Issue:** `simplifyStage` reindexes and compacts only POSITION, NORMAL and TEXCOORD_0, then calls `setArray` on those three accessors. If the raw primitive also carries COLOR_0, TEXCOORD_1, TANGENT or similar, those accessors keep the old vertex count while the index buffer now refers to the compacted numbering. The result is mismatched accessor counts or wrongly assigned data. `singlePrimitive` validates mesh and primitive counts and the base-colour texture, but not the attribute set. Nothing in `convert.ts` or `geometry.ts` checks `listSemantics()` at all.
 
@@ -242,6 +253,8 @@ Also reject missing NORMAL or UV with a row-named error. `floats()` already does
 
 ### WR-06: `check` cannot detect an `assets.json` edit that was not reconverted
 
+**Status:** fixed (c8d261a). check compares rowSha and fails on stale entries; also rejects a lumaException on a texture that is dark below the gain cap.
+
 **File:** `tools/asset-pipeline/src/check.ts:86-95`
 **Issue:** `check` verifies that each row has an entry, the file hash, the byte count and the budgets. It never compares `entry.rowSha` with `rowSha(row)`. Editing a row's `archetype`, `class`, `yaw`, `fit`, `alsoFor` or `saturation` and forgetting to run `convert` therefore passes `check` (and the CI test that mirrors it). The client reads the stale index, so the game ships the old archetype mapping or fit. The README advertises `check` as the guard that "the same checks run in CI".
 
@@ -256,12 +269,16 @@ This needs the row list threaded into the per-entry check, plus a test.
 
 ### WR-07: DPR governor misreads a 30 fps display cap as slowness and persists the downgrade forever
 
+**Status:** fixed (486a924). Slow threshold = max(20 ms, 1.2 x best frame time seen); a healthy session (10 windows) remembers a start tier one step higher. Live tier still never rises in a session.
+
 **File:** `apps/client/src/scene/quality.ts:9,80`, `apps/client/src/scene/Quality.tsx:28`
 **Issue:** The slow threshold is an absolute 20 ms mean frame time. Devices that cap rAF at 30 fps (iOS Low Power Mode, some Android battery savers, thermal presets) always average about 33 ms regardless of GPU load. The governor steps 2 to 1.5 to 1.25 within three windows (about 10 s) and writes the lowered tier to `gape.dpr`. The machine is not struggling, so lowering resolution does not help. The tier is then restored on every later load: `startTier` can only lower, nothing ever raises it, and the stored value is never cleared. One bad session permanently degrades quality on a capable phone.
 
 **Fix:** Make the threshold relative to the observed display cadence (for example, slow only if the mean exceeds 1.2 times the median of a calibration window and exceeds 20 ms). Alternatively, expire the stored tier (store `{tier, at}` and ignore it after some days or when the device ratio changes), or do not persist steps taken in the first N seconds after a screen change.
 
 ### WR-08: Model boot uses `requestIdleCallback` without a timeout and can be starved on a busy phone
+
+**Status:** fixed (b3397a2). scheduleBoot passes { timeout: 1000 }; unit test with fake timers.
 
 **File:** `apps/client/src/main.tsx:21`
 **Issue:** `ModelWarmup` correctly passes `{ timeout: 2000 }` because a busy Title may never go idle. `bootAssets` does not. On a slow phone the render loop runs continuously from the first frame, and idle periods can be rare or absent, so model loading (and physics) may be deferred indefinitely. The phase's own acceptance criterion is that all models arrive within a bounded time. The previous code had the same pattern for physics only. This phase raised the stakes by chaining about 64 model fetches behind it.
@@ -272,6 +289,8 @@ if (typeof requestIdleCallback === 'function') requestIdleCallback(() => void bo
 ```
 
 ### WR-09: `pumpOnce` can strand a model if the upload throws
+
+**Status:** fixed (7649a93). A throwing upload marks the model failed and the pump carries on; test added.
 
 **File:** `apps/client/src/models/pump.ts:5-10`
 **Issue:** `takeDecoded()` removes the model from the queue before `upload(model)` runs. If `upload` throws (context loss, a `gl.initTexture` error), the exception escapes `useFrame` and R3F's loop. The model is gone from the queue, stays in status `decoded` forever, and is never marked ready or failed. `modelCounts()` then never reaches `ready + failed === total`, so the E2E wait times out and the readout is stuck. The `failed` path exists exactly for this, but the pump does not use it.
@@ -288,11 +307,15 @@ Add a pump test with a throwing upload.
 
 ### IN-01: Titleinteractive spec compares a polled timestamp against event timestamps
 
+**Status:** not fixed (-). Opt-in E2E spec; left for the phone pass.
+
 **File:** `packages/e2e/tests/titleInteractive.spec.ts:97`
 **Issue:** `titleInteractiveMs` is the time `waitFor` observed the Play button, which includes Playwright polling latency under 4x CPU throttle. `firstModelMs` is the CDP request event time. A model request that legitimately starts a few hundred ms after Play really became visible, but before it was observed, fails `firstModelMs >= titleInteractiveMs`. That is a flaky false negative, and it matters here because the E2E run is opt-in and slow. The same file's `expect.poll(...).toBe(MODEL_COUNT)` would never settle if a retried fetch produced two `requestfinished` events for one model.
 **Fix:** Compare against a page-side first-contentful marker (for example a `performance.mark` set when Play mounts), or assert `>= titleInteractiveMs - tolerance`. Use `toBeGreaterThanOrEqual(MODEL_COUNT)` for the count.
 
 ### IN-02: Asset list accepts unknown fields, so a typo in `assets.json` is silently ignored
+
+**Status:** fixed (5ee0737). Unknown row fields are rejected by name.
 
 **File:** `tools/asset-pipeline/src/assetList.ts:155-169`
 **Issue:** `validateAssetList` checks known fields only, then returns `raw as AssetList`. A misspelt optional field (`doublesided`, `lumaexception`, `saturaton`, `alsofor`) passes validation. It is also hashed into `rowSha`, so it triggers a reconvert but has no effect. The author believes the setting is applied.
@@ -300,17 +323,23 @@ Add a pump test with a throwing upload.
 
 ### IN-03: Index file is written non-atomically and read without shape validation
 
+**Status:** fixed (d01c9b8). Index written to a temp file then renamed; shape validated on read; a malformed file name means reconvert. An unreadable index is an error naming the file, not an empty index.
+
 **File:** `tools/asset-pipeline/src/outputs.ts:61-84`
 **Issue:** `writeFile` truncates `modelIndex.json` in place. An interrupt mid-write leaves a truncated file, and the next `readIndex` throws a bare `SyntaxError`, blocking every later `convert` until `git checkout`. `readIndex` also does `JSON.parse(...) as ModelIndex` with no check that `models` is an array, so a hand-edited index crashes later in `run.ts` with an unhelpful message. `upToDate` passes `prev.file` straight to `insideDir`, so a malformed `file` throws a path error instead of triggering a reconvert.
 **Fix:** Write to `file + '.tmp'` then `rename`. Validate `version === 1 && Array.isArray(models)` in `readIndex`, and treat an unreadable or mismatched index as empty (and say so).
 
 ### IN-04: `check` crashes with a raw ENOENT when the models directory does not exist
 
+**Status:** fixed (c8d261a). check reports "models directory ... does not exist" instead of throwing.
+
 **File:** `tools/asset-pipeline/src/check.ts:70`
 **Issue:** `checkOrphans` calls `readdirSync(modelsDir)` unguarded. A fresh checkout without `public/models` (or a typo'd path in tests) produces a stack trace instead of the per-problem lines the command promises.
 **Fix:** Catch ENOENT and report `models directory missing`. Return `[]` for orphans, and let `checkFile` report each missing file.
 
 ### IN-05: Test assertions are weaker than their names claim
+
+**Status:** not fixed (-). Test-strength gaps (React tree dispose test, whenIdle test, three/examples/jsm guard alias) left for a later test-hardening pass.
 
 **File:** `apps/client/src/__tests__/resetGpu.test.ts:13-58`, `apps/client/src/__tests__/modelWarmup.test.ts`, `apps/client/src/__tests__/modelLoaderGuard.test.ts:12-16`
 **Issue:** Three separate gaps:
@@ -322,11 +351,15 @@ Add a pump test with a throwing upload.
 
 ### IN-06: Index validation does not check archetypes against the manifest
 
+**Status:** fixed (comment and cleanup) (50148bf). The manifest imports models.ts, so the archetype check cannot move into parseModelIndex; the header now says it lives in modelAssets.test.ts, and buildModel disposes the baked geometry in a finally.
+
 **File:** `apps/client/src/content/models.ts:109-114`
 **Issue:** The header comment promises a bad index is a "startup invariant". `parseModelIndex` checks shapes, but not that `archetype` and `alsoFor` exist in `MANIFEST`. An unknown archetype only surfaces at load time, when `defOf` in `build.ts` throws and the whole model is marked failed. `buildModel` also does not dispose `baked` or the loaded material if `fitToHull` throws. Those are CPU-only (nothing is on the GPU yet), so this is cosmetic. `modelAssets.test.ts` covers the check, but only in tests.
 **Fix:** Either move the archetype check into `parseModelIndex` (with the manifest passed in, or exposed as a second startup assertion), or reword the comment. Wrap the loop in `buildModel` with `try/finally` for `baked.dispose()`.
 
 ### IN-07: `INIT_CWD` fallback can mis-resolve relative `--src` paths when the CLI is run outside pnpm
+
+**Status:** fixed (2c6d4f5). INIT_CWD is trusted only when npm_lifecycle_event is set.
 
 **File:** `tools/asset-pipeline/src/paths.ts:15-18`
 **Issue:** `resolveCliPath` prefers `process.env.INIT_CWD`. If the shell inherited a stale `INIT_CWD` from an earlier `npm`/`pnpm` invocation (common in terminals started from a package script, or in CI), running `tsx src/cli.ts convert --src ./raw` directly resolves `./raw` against that old directory. The convert command then reads from, and writes beside, the wrong place with no hint.
