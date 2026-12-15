@@ -4,6 +4,7 @@ import {
   type BodyDims,
   type PhaseInput,
   type Quat,
+  carryWeight,
   clampPitVy,
   dimsFor,
   horizontalScale,
@@ -72,7 +73,7 @@ describe('scoreDepth and dimsFor', () => {
   it('derives half extents from a prop definition', () => {
     const def: PropDef = {
       id: 'cone', shape: 'cone', class: 'small', footprintRadius: 0.4, height: 1,
-      topple: true, points: 2, color: '#fff', spawnCount: 1, maxInstances: 1,
+      points: 2, color: '#fff', spawnCount: 1, maxInstances: 1,
     };
     expect(dimsFor(def)).toEqual({ shape: 'cone', halfWidth: 0.4, halfHeight: 0.5 });
   });
@@ -127,5 +128,12 @@ describe('pit control rules', () => {
     expect(shouldRetire(-1, 4.1)).toBe(true);
     expect(shouldRetire(-1, 3.9)).toBe(false);
     expect(shouldRetire(0.5, 0)).toBe(false);
+  });
+
+  it('carries in proportion to the hole speed, fully from 4 u/s', () => {
+    expect(carryWeight(0)).toBe(0);
+    expect(carryWeight(2)).toBe(0.5);
+    expect(carryWeight(12)).toBe(1);
+    expect(carryWeight(-1)).toBe(0);
   });
 });

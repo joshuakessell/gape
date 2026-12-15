@@ -12,8 +12,6 @@ export interface PropDef {
   /** Radius of the ground footprint — the circle that must fit inside the hole. */
   footprintRadius: number;
   height: number;
-  /** Tall props tip over (no points) when the hole is only partly under them. */
-  topple: boolean;
   points: number;
   color: string;
   /** How many to scatter in the world for Phase 1. */
