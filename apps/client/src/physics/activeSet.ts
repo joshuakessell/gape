@@ -1,6 +1,7 @@
 // The active set: which props the per-frame loops must visit. A sleeping prop at rest whose
-// centre is clear of the opening cannot change phase, start resisting or retire, so the loops
-// skip it and never read its body. Work then follows the hole, not the city (PHY-03).
+// centre is clear of the opening cannot change phase, start resisting or retire, so the phase and
+// retire loops skip it and never read its body. The pose sync (syncPoses) and the fallen and pit
+// loops still make a cheap per-body check each frame; only the expensive work follows the hole (PHY-03).
 import { POSE_STRIDE, poses, propPhases } from '../game/propsRuntime';
 import type { HoleView, PropBodies } from './propBodies';
 import { wobbleT } from './wobble';
