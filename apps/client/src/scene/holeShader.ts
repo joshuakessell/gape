@@ -33,7 +33,8 @@ export const holeFragmentShader = /* glsl */ `
     vec3 ground = mix(uGroundColor, uGroundColor + 0.06, gridFactor(vWorldXZ));
     vec3 hole = mix(vec3(0.0), uHoleColor, smoothstep(0.0, r, d));
     // A stage-up pulse widens the rim band and brightens it toward white.
-    float rim = smoothstep(0.35 * (1.0 + 1.5 * uPulse), 0.0, abs(d - r));
+    // Edges in order (edge0 < edge1): reversed edges are undefined in GLSL and differ across phone GPUs.
+    float rim = 1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * uPulse), abs(d - r));
     vec3 rimColor = mix(uRimColor, vec3(1.0), 0.5 * uPulse);
     vec3 col = mix(d < r ? hole : ground, rimColor, rim * 0.9);
     gl_FragColor = vec4(col, 1.0);
