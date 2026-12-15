@@ -78,7 +78,23 @@ Plans:
   3. The hole advances through distinct size stages as it scores, each prop belongs to a size class, and the hole only swallows classes its current stage allows.
   4. A prop that is too big for the current stage visibly resists (wobbles or blocks) instead of falling in, and the same prop can be swallowed after the hole reaches the right stage.
   5. Reaching a new stage gives clear, noticeable feedback (a visual cue plus the stage change in the HUD).
-**Plans**: TBD
+**Plans**: 7 plans
+
+Plans:
+**Wave 1**
+- [ ] 02-01-PLAN.md — Physics tracer: Rapier rigid-body props drawn from body poses, fall-in scoring through the opening, lazy engine load, a city that sleeps until touched
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 02-06-PLAN.md — Rim and reset: wider props catch on the kinematic rim ring, and Play Again puts every body back exactly
+- [ ] 02-07-PLAN.md — Camera eases out and hole speed grows with the hole's radius
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 02-02-PLAN.md — Size stages on score thresholds with one radius each, class gating, and too-big props that wobble
+- [ ] 02-03-PLAN.md — Play waits for the physics engine (Loading...), retry on a failed load, guard against static imports
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 02-04-PLAN.md — Robust physics: carry and clamps for props in the opening, backstops, non-overlapping layout, settle tests, a driven tip-in check, DEV timing readout
+- [ ] 02-05-PLAN.md — Stage-up feedback: banner and live text, rim pulse and haptic
 
 ### Phase 3: Dense City
 **Goal**: The play area is a believable, dense city of roads, sidewalks, blocks, parks and buildings, filled with a wide range of props that sit where they belong (built from primitive placeholder shapes until real assets arrive), and it plays smoothly with physics on a phone.
