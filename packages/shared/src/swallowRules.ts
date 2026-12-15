@@ -1,5 +1,5 @@
 import type { PropDef, PropShape } from './manifest.js';
-import { KILL_Y, PIT_MAX_VY, PIT_TIMEOUT, WOBBLE_LEVER, WOBBLE_MIN_HALF_WIDTH } from './physicsConfig.js';
+import { CARRY_FULL_SPEED, KILL_Y, PIT_MAX_VY, PIT_TIMEOUT, WOBBLE_LEVER, WOBBLE_MIN_HALF_WIDTH } from './physicsConfig.js';
 
 /** Where a prop is in its life: on the ground, over the opening, or swallowed. */
 export type PropPhase = 'rest' | 'pit' | 'gone';
@@ -114,4 +114,12 @@ export function isCommitted(lowestY: number): boolean {
 /** True when a body must end: non-finite, below KILL_Y, or committed in the opening for longer than PIT_TIMEOUT. */
 export function shouldRetire(y: number, committedSeconds: number): boolean {
   return !Number.isFinite(y) || y < KILL_Y || committedSeconds > PIT_TIMEOUT;
+}
+
+/**
+ * How much of the hole's velocity a committed prop takes on (0 to 1): a parked hole carries nothing,
+ * so a prop tipping over its rim can move; a hole at CARRY_FULL_SPEED or faster carries it completely.
+ */
+export function carryWeight(holeSpeed: number): number {
+  return Math.min(1, Math.max(0, holeSpeed / CARRY_FULL_SPEED));
 }

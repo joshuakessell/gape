@@ -1,6 +1,7 @@
 import {
   PIT_MAX_HSPEED,
   RING_TELEPORT,
+  carryWeight,
   clampPitVy,
   horizontalScale,
   isCommitted,
@@ -37,16 +38,18 @@ export function holeVelocity(view: HoleView): HoleVelocity {
 
 /**
  * Before a substep, steady one prop in the opening: a prop that has dropped part-way in rides with
- * the hole, then its upward speed and its horizontal speed relative to the hole are capped,
- * so a moving rim can neither throw it out nor leave it behind.
+ * the hole (fully once the hole moves, not at all while it is parked, so a prop tipping over a
+ * parked rim is free to move), then its upward speed and its horizontal speed relative to the hole
+ * are capped, so a moving rim can neither throw it out nor leave it behind.
  */
 export function controlPit(pb: PropBodies, uid: number, hv: HoleVelocity): void {
   const body = pb.bodies[uid]!;
   const t = body.translation();
   const v = body.linvel();
   const committed = isCommitted(lowestPointY(pb.dims[uid]!, t.y, body.rotation()));
-  const rx = committed ? 0 : v.x - hv.x;
-  const rz = committed ? 0 : v.z - hv.z;
+  const keep = committed ? 1 - carryWeight(Math.hypot(hv.x, hv.z)) : 1;
+  const rx = (v.x - hv.x) * keep;
+  const rz = (v.z - hv.z) * keep;
   const k = horizontalScale(rx, rz, PIT_MAX_HSPEED);
   const next = { x: hv.x + rx * k, y: clampPitVy(v.y), z: hv.z + rz * k };
   if (next.x !== v.x || next.y !== v.y || next.z !== v.z) body.setLinvel(next, true);

@@ -102,3 +102,5 @@ export const PIT_MAX_HSPEED = 14;
 export const KILL_Y = -20;
 /** Seconds a prop may stay committed below ground in the opening before it ends. */
 export const PIT_TIMEOUT = 4;
+/** Hole speed at and above which a committed prop is carried completely; slower holes carry it in proportion. */
+export const CARRY_FULL_SPEED = 4;
