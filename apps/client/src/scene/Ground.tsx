@@ -1,13 +1,13 @@
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import type { ShaderMaterial } from 'three';
 import { stageFx } from '../game/stageFx';
-import { holeState, PLAY_BOUNDS } from '../holeState';
+import { CITY } from '../content/city';
+import { holeState } from '../holeState';
 import { GROUND_MARGIN } from './cameraConfig';
+import { buildGroundGeometry } from './groundGeometry';
 import { REDUCED_MOTION } from './reducedMotion';
 import { type HoleUniforms, holeFragmentShader, holeVertexShader, makeHoleUniforms } from './holeShader';
-
-const SIZE = (Math.max(PLAY_BOUNDS.halfW, PLAY_BOUNDS.halfH) + GROUND_MARGIN) * 2;
 
 // Read uniforms straight off the material so updates reach the GPU regardless of
 // how R3F applies the initial `uniforms` prop.
@@ -22,11 +22,12 @@ function syncUniforms(mat: ShaderMaterial | null): void {
 export function Ground() {
   const matRef = useRef<ShaderMaterial>(null);
   const initialUniforms = useMemo(() => makeHoleUniforms(REDUCED_MOTION), []); // seeds the material once
+  const geometry = useMemo(() => buildGroundGeometry(CITY, GROUND_MARGIN).geometry, []);
+  useEffect(() => () => geometry.dispose(), [geometry]);
   useFrame(() => syncUniforms(matRef.current));
 
   return (
-    <mesh rotation-x={-Math.PI / 2}>
-      <planeGeometry args={[SIZE, SIZE, 1, 1]} />
+    <mesh geometry={geometry}>
       <shaderMaterial
         ref={matRef}
         vertexShader={holeVertexShader}

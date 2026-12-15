@@ -11,3 +11,6 @@ export * from './stages.js';
 export * from './growth.js';
 export * from './round.js';
 export * from './stick.js';
+export * from './city/types.js';
+export * from './city/zones.js';
+export * from './city/generate.js';
