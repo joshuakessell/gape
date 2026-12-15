@@ -65,13 +65,13 @@ function placeOne(def: PropDef, uid: number, ctx: PlaceCtx): PlacedProp {
   return { uid, defId: def.id, pos: { x: c.x, z: c.z }, rotationY: ctx.rng() * Math.PI * 2 };
 }
 
-/** Scatter every archetype's spawnCount across the play area from one seed. */
+/** Scatter every archetype's spawnCount (0 when absent) across the play area from one seed. */
 export function placeProps(manifest: ContentManifest, bounds: Bounds, seed: number): PlacedProp[] {
   const ctx: PlaceCtx = { rng: mulberry32(seed), bounds, placed: [] };
   const placed: PlacedProp[] = [];
   let uid = 0;
   for (const def of manifest.props) {
-    for (let i = 0; i < def.spawnCount; i++) placed.push(placeOne(def, uid++, ctx));
+    for (let i = 0; i < (def.spawnCount ?? 0); i++) placed.push(placeOne(def, uid++, ctx));
   }
   return placed;
 }

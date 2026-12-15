@@ -1,11 +1,16 @@
 import { type PropDef, DEFAULT_ROUND_CONFIG, STAGES, TIERS, benchmarkAt, circumscribedRadius, stageAllows } from '@gape/shared';
 import { describe, expect, it } from 'vitest';
+import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
 import { stepGame } from '../game/gameLoop';
 import { resetGame, startRound } from '../game/session';
 import { START_RADIUS, holeState } from '../holeState';
 
-const total = (defs: PropDef[]): number => defs.reduce((sum, d) => sum + d.points * d.spawnCount, 0);
+const placedCount = new Map<string, number>();
+for (const p of CITY.props) placedCount.set(p.defId, (placedCount.get(p.defId) ?? 0) + 1);
+
+/** Points available from these archetypes: each one's points times how many the city places. */
+const total = (defs: PropDef[]): number => defs.reduce((sum, d) => sum + d.points * (placedCount.get(d.id) ?? 0), 0);
 const allowedBy = (stage: number): PropDef[] => MANIFEST.props.filter((d) => stageAllows(stage, d.class));
 
 describe('stage table against the real manifest', () => {

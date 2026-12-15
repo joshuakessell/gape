@@ -35,6 +35,12 @@ describe('placeProps', () => {
     expect(placed.filter((p) => p.defId === 'pole').length).toBe(2);
   });
 
+  it('treats a missing spawnCount as 0', () => {
+    const bare: PropDef = { id: 'pole', shape: 'cylinder', class: 'medium', footprintRadius: 0.2, height: 4, points: 5, color: '#aaa' };
+    const placed = placeProps({ props: [manifest.props[0]!, bare] }, bounds, 42);
+    expect(placed.map((p) => p.defId)).toEqual(['cube', 'cube', 'cube']);
+  });
+
   it('is deterministic and assigns unique uids', () => {
     const a = placeProps(manifest, bounds, 42);
     const b = placeProps(manifest, bounds, 42);

@@ -1,5 +1,6 @@
 import { DEFAULT_ROUND_CONFIG, PLACE_GAP, SPAWN_CLEAR_RADIUS, benchmarkAt, hullEncloses, placeProps, placementRadius } from '@gape/shared';
 import { describe, expect, it } from 'vitest';
+import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
 import { PLAY_BOUNDS } from '../holeState';
 
@@ -10,12 +11,12 @@ interface Circle {
 }
 
 describe('Phase 1 prop supply', () => {
-  it('has room in every instance buffer', () => {
-    for (const def of MANIFEST.props) expect(def.maxInstances).toBeGreaterThanOrEqual(def.spawnCount);
+  it('places at least one prop of every archetype', () => {
+    for (const def of MANIFEST.props) expect(CITY.props.some((p) => p.defId === def.id), def.id).toBe(true);
   });
 
-  it('places at most 300 props', () => {
-    const total = MANIFEST.props.reduce((n, d) => n + d.spawnCount, 0);
+  it('keeps the legacy scatter at or under 300 props', () => {
+    const total = MANIFEST.props.reduce((n, d) => n + (d.spawnCount ?? 0), 0);
     expect(total).toBeLessThanOrEqual(300);
   });
 
@@ -24,7 +25,8 @@ describe('Phase 1 prop supply', () => {
   });
 
   it('holds enough points to reach the 13th benchmark', () => {
-    const points = MANIFEST.props.reduce((n, d) => n + d.points * d.spawnCount, 0);
+    const worth = new Map(MANIFEST.props.map((d) => [d.id, d.points]));
+    const points = CITY.props.reduce((n, p) => n + (worth.get(p.defId) ?? 0), 0);
     expect(points).toBeGreaterThanOrEqual(benchmarkAt(12, DEFAULT_ROUND_CONFIG));
   });
 
