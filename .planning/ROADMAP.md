@@ -106,7 +106,28 @@ Plans:
   2. Props appear where they belong: lamps and benches on sidewalks, cars on roads, trees in parks, buildings on lots, with nothing floating, buried or overlapping a building.
   3. The city has wide prop variety across every size class, from litter up to buildings, so every hole stage always has something it can swallow and something bigger to aim for.
   4. With the full city loaded, physics and frame rate stay smooth on a mid-range phone, with distant props asleep or culled.
-**Plans**: TBD
+**Plans**: 8 plans
+
+Plans:
+**Wave 1**
+- [ ] 03-01-PLAN.md — City ground: seeded zone generator in @gape/shared drawn as one vertex-coloured ground mesh, play area and walls grown to the city, kerbs, lane marks, parking lines and a rim outline with a contrast test
+- [ ] 03-02-PLAN.md — Rectangular and multi-part props: hull plus parts with an exact lowest point, a collider per part, merged vertex colours; cars and trees
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 03-03-PLAN.md — Zone placement engine: line, scatter, grid and fill rules per zone kind, non-overlapping seeded placement, half-block chunks with contiguous uids
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 03-04-PLAN.md — The round plays on the placed city: runtime and renderer on CITY.props, physics test harness isolates subjects, tuning reads placed props
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 03-05-PLAN.md — Buildings fill the lots: tower class only Abyss swallows, buildings that resist then fall in, seeded body tints
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 03-06-PLAN.md — Every size class everywhere: seven new primitive archetypes, full rule table, every archetype swallowable at its stage, rebalanced supply, Phase 2 scatter retired
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 03-07-PLAN.md — Physics stays cheap: active-set gate on the per-frame loops, full-city headless budget test, counter-based remaining, dirty-only Play Again reset
+- [ ] 03-08-PLAN.md — Only what is on screen is drawn: chunk frustum culling with compacted instance buffers, camera pull-back with no clipping, rim lip over towers, DEV readout counts
 
 ### Phase 4: Rival Holes
 **Goal**: Rival AI holes roam the city competing with the player for the same props and growing on their own, a larger hole can swallow a smaller one, and rival count, aggression and speed are tunable and cheap enough for a phone.
@@ -144,6 +165,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 |-------|----------------|--------|-----------|
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
-| 3. Dense City | 0/0 | Not started | - |
+| 3. Dense City | 0/8 | Planned | - |
 | 4. Rival Holes | 0/0 | Not started | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |
