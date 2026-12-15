@@ -44,9 +44,12 @@ export function buildModel(root: Object3D, entry: ModelEntry): LoadedModel {
   const material = modelMaterial(configureModelTexture(baseColorMap(mesh)), { doubleSided: entry.doubleSided });
   const baked = bakeMesh(mesh);
   const geometries = new Map<string, BufferGeometry>();
-  for (const archetype of [entry.archetype, ...entry.alsoFor]) {
-    geometries.set(archetype, fitToHull({ geometry: baked, entry, def: defOf(archetype) }));
+  try {
+    for (const archetype of [entry.archetype, ...entry.alsoFor]) {
+      geometries.set(archetype, fitToHull({ geometry: baked, entry, def: defOf(archetype) }));
+    }
+  } finally {
+    baked.dispose(); // also when a fit throws, so a failed model leaves no intermediate geometry behind
   }
-  baked.dispose();
   return { id: entry.id, material, geometries };
 }

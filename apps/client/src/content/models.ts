@@ -4,6 +4,9 @@ import modelIndex from './modelIndex.json';
 // The client's view of the generated model index (tools/asset-pipeline writes it, never edited by hand).
 // Everything is validated once at module load: a bad index is a startup invariant, like CITY, so a broken
 // file name or size can never reach a URL or a scale. Lookups use Maps, never plain-object keys.
+// Archetype ids are only checked for shape here: the manifest imports this module, so it cannot be imported back.
+// That every archetype and alsoFor id is a manifest archetype is asserted in modelAssets.test.ts (and fails the
+// model at load time through build.ts), not at module load.
 
 export type ModelClass = 'small' | 'medium' | 'large' | 'huge' | 'tower';
 
