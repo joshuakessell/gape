@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { subscribeSessionEvents } from '../game/session';
 import { type HudSnapshot, getHud, subscribeHud } from '../game/store';
-import { liveMessage } from './format';
+import { cueKey, liveMessage } from './format';
 import { Hud } from './Hud';
 import { PauseMenu } from './PauseMenu';
 import { Results } from './Results';
@@ -30,7 +30,8 @@ export function ScreenRoot() {
     <>
       <ScreenView hud={hud} />
       <p className="sr-only" aria-live="polite">
-        {liveMessage(hud)}
+        {/* keyed per cue: a repeated message replaces the node, so it is announced again */}
+        <span key={cueKey(hud)}>{liveMessage(hud)}</span>
       </p>
     </>
   );

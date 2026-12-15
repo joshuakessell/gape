@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stepGame } from '../game/gameLoop';
 import {
   getEpoch,
+  noteExtension,
   pauseGame,
   publishHud,
   resetGame,
@@ -12,6 +13,7 @@ import {
   toTitle,
 } from '../game/session';
 import { getHud } from '../game/store';
+import { liveMessage } from '../ui/format';
 import { holeState } from '../holeState';
 
 const DT = 1 / 32;
@@ -48,6 +50,20 @@ describe('pause', () => {
     const before = round.state.timeLeft;
     stepGame(10);
     expect(round.state.timeLeft).toBe(before - 0.05);
+  });
+
+  it('does not repeat the last cue to the live region after a resume', () => {
+    startRound();
+    noteExtension(1);
+    publishHud();
+    expect(liveMessage(getHud())).toBe('Goal reached, plus 20 seconds');
+    pauseGame('manual');
+    expect(liveMessage(getHud())).toBe('');
+    resumeGame();
+    expect(liveMessage(getHud())).toBe('');
+    noteExtension(1);
+    publishHud();
+    expect(liveMessage(getHud())).toBe('Goal reached, plus 20 seconds');
   });
 
   it('ignores pause and resume when they do not match the screen', () => {

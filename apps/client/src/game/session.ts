@@ -148,6 +148,7 @@ export function resumeGame(): void {
   if (round.state.status !== 'paused') return;
   round.state = resumeRound(round.state);
   pauseReason = null;
+  lastCue = null; // the cue was already announced; resuming must not speak it again
   publishHud();
 }
 

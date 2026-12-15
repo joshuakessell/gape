@@ -3,6 +3,7 @@ import { INITIAL_HUD } from '../game/store';
 import {
   LOW_TIME_SECONDS,
   captionAria,
+  cueKey,
   formatClock,
   isLowTime,
   liveMessage,
@@ -54,9 +55,8 @@ describe('liveMessage', () => {
   it('announces round end and goals, nothing otherwise', () => {
     expect(liveMessage({ ...INITIAL_HUD, screen: 'results' })).toBe('Round over');
     expect(liveMessage({ ...INITIAL_HUD, screen: 'playing' })).toBe('');
-    expect(liveMessage({ ...INITIAL_HUD, screen: 'playing', extensionSeq: 2, extensionSeconds: 40 })).toBe(
-      'Goal reached, plus 40 seconds',
-    );
+    const goal = { ...INITIAL_HUD, screen: 'playing' as const, lastCue: 'goal' as const };
+    expect(liveMessage({ ...goal, extensionSeq: 2, extensionSeconds: 40 })).toBe('Goal reached, plus 40 seconds');
   });
 });
 
@@ -98,5 +98,25 @@ describe('stage-up live text', () => {
     expect(liveMessage(goal)).toBe('Goal reached, plus 40 seconds');
     expect(liveMessage({ ...goal, lastCue: 'stage', stageSeq: 1, tier: 2 })).toBe('Stage up! Sinkhole');
     expect(liveMessage({ ...playing, lastCue: 'stage', stageSeq: 0 })).toBe('');
+  });
+});
+
+describe('live-region cues as events', () => {
+  const goal = { ...INITIAL_HUD, screen: 'playing' as const, lastCue: 'goal' as const, extensionSeconds: 20 };
+
+  it('gives two identical goal messages two different keys, so both are announced', () => {
+    const first = { ...goal, extensionSeq: 1 };
+    const second = { ...goal, extensionSeq: 2 };
+    expect(liveMessage(second)).toBe(liveMessage(first));
+    expect(cueKey(second)).not.toBe(cueKey(first));
+  });
+
+  it('counts goals and stage-ups on the same key', () => {
+    expect(cueKey({ ...goal, extensionSeq: 1, stageSeq: 1 })).toBe(2);
+  });
+
+  it('stays silent when the cue was cleared, or while paused', () => {
+    expect(liveMessage({ ...goal, extensionSeq: 2, lastCue: null })).toBe('');
+    expect(liveMessage({ ...goal, extensionSeq: 2, screen: 'paused' })).toBe('');
   });
 });

@@ -39,16 +39,24 @@ export function stageUpText(tier: number): string {
   return `Stage up! ${stageName(tier)}`;
 }
 
-/** Polite live-region text: stage-ups, goals and the round ending, never the ticking timer. */
+/**
+ * Polite live-region text: stage-ups, goals and the round ending, never the ticking
+ * timer. Cues are events: the session clears the last cue on resume, so a resume
+ * never speaks an old one.
+ */
 export function liveMessage(hud: HudSnapshot): string {
   if (hud.screen === 'results') return 'Round over';
-  if (hud.screen === 'playing' && hud.lastCue === 'stage' && hud.stageSeq > 0) {
-    return stageUpText(hud.tier);
-  }
-  if (hud.screen === 'playing' && hud.extensionSeq > 0) {
+  if (hud.screen !== 'playing') return '';
+  if (hud.lastCue === 'stage' && hud.stageSeq > 0) return stageUpText(hud.tier);
+  if (hud.lastCue === 'goal' && hud.extensionSeq > 0) {
     return `Goal reached, plus ${hud.extensionSeconds} seconds`;
   }
   return '';
+}
+
+/** Changes with every cue, so two identical messages in a row still replace the live-region node. */
+export function cueKey(hud: HudSnapshot): number {
+  return hud.extensionSeq + hud.stageSeq;
 }
 
 /** Friendly gap to the goal; '' once the goal is met. */
