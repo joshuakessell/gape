@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 05
 current_phase_name: Real Assets & Phone Hardening
 status: executing
-stopped_at: Completed 05-03-PLAN.md
-last_updated: "2026-12-15T08:15:38.241Z"
+stopped_at: Completed 05-04-PLAN.md
+last_updated: "2026-12-15T08:25:11.097Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: e6a20e7bbd2b786c026166d8c6d3993c94ceb6e8
+state_head: 6bbda0e00897568bd380b633c4a255f96057455f
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 42
-  completed_plans: 36
+  completed_plans: 37
   percent: 20
 ---
 
@@ -85,6 +85,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 5 P01 | 20min | 3 tasks | 25 files |
 | Phase 5 P02 | 10min | 2 tasks | 7 files |
 | Phase 05 P03 | 15min | 2 tasks | 6 files |
+| Phase 5 P04 | 15min | 3 tasks | 38 files |
 
 ## Accumulated Context
 
@@ -137,6 +138,7 @@ Recent decisions affecting current work:
 - [Phase 5]: 05-01: modelIndex entry names the mean colour field color; unused vertices compacted after simplify; --only leaves rows without an entry out of the index
 - [Phase 5]: 05-02: variantRange = floor(variants) when finite and >=1, else tint count; model index = floor(variant / max(1,tints)) mod models
 - [Phase 05]: 05-03: stored DPR tier can only lower the start tier, never raise it; Canvas dpr is a constant number
+- [Phase 5]: 05-04: MODEL_ALBEDO_GAIN 1.2 for every model; ten dark-texture rows carry a lumaException; no yaw or anchor changes after the contact-sheet pass
 
 ### Pending Todos
 
@@ -161,8 +163,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T08:15:38.030Z
-Stopped at: Completed 05-03-PLAN.md
+Last session: 2026-12-15T08:25:10.876Z
+Stopped at: Completed 05-04-PLAN.md
 Resume file: None
 
 ## Deferred Verification

@@ -173,7 +173,7 @@ Plans:
   3. On a throttled mobile connection (for example the DevTools Fast 4G profile) the title screen becomes interactive quickly while compressed city assets load progressively instead of blocking first load.
   4. A full round with real assets, physics and rivals holds a smooth frame rate on a mid-range phone from start to results (target 60 fps, no sustained dips below about 30).
   5. Moving between title, round, pause, results and Play Again shows no frame hitches, even with the full assets and physics loaded.
-**Plans**: 3/9 plans executed
+**Plans**: 4/9 plans executed
 
 Plans:
 **Wave 1**
@@ -182,7 +182,7 @@ Plans:
 - [x] 05-03-PLAN.md — Adaptive DPR governor: pure one-way state machine over tiers 2, 1.5, 1.25, frame driver calling setDpr, start tier remembered under gape.dpr, suppressed while hidden or transitioning
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 05-04-PLAN.md — All 17 archetypes mapped to 55 of Joshua's models, converted and committed; validated client index, bake, fit and Lambert material proven on every GLB in node; pipeline check and report commands and the add-a-new-asset README
+- [x] 05-04-PLAN.md — All 17 archetypes mapped to 55 of Joshua's models, converted and committed; validated client index, bake, fit and Lambert material proven on every GLB in node; pipeline check and report commands and the add-a-new-asset README
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 05-05-PLAN.md — Real models in the city: model store, lazy loader chunk, boot after physics, one instanced slot per (archetype, model) with the primitive as fallback, variants spread over every model
@@ -209,4 +209,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
 | 3. Dense City | 8/8 | In Progress | - |
 | 4. Rival Holes | 9/9 | In Progress | - |
-| 5. Real Assets & Phone Hardening | 3/9 | In Progress | - |
+| 5. Real Assets & Phone Hardening | 4/9 | In Progress | - |
