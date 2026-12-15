@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Dense City
 status: executing
-stopped_at: Completed 02-05-PLAN.md
-last_updated: "2026-12-15T03:35:47.804Z"
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-12-15T03:41:45.747Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 03 execution started
-state_head: 6228b63fa6b5c0c9328305aedd3bbef0caba7df7
+state_head: 10a26b342e02d4aa0ec804b8f74351bc35c51fc0
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 24
-  completed_plans: 16
+  completed_plans: 17
   percent: 20
 ---
 
@@ -28,8 +28,8 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 03 (Dense City) — EXECUTING
-Plan: 1 of 8
-Status: Executing Phase 03
+Plan: 2 of 8
+Status: Ready to execute
 Last activity: 2026-12-15 — Phase 03 execution started
 
 Progress: [██░░░░░░░░] 20%
@@ -65,6 +65,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 02 P03 | 12min | 2 tasks | 9 files |
 | Phase 02 P04 | 25min | 3 tasks | 18 files |
 | Phase 02 P05 | 15min | 2 tasks | 13 files |
+| Phase 03 P01 | 8 min | 3 tasks | 18 files |
 
 ## Accumulated Context
 
@@ -88,6 +89,9 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-04: carry weight scales with hole speed (0 parked, full from 4 u/s) so a lamp tipping over a parked rim is not pinned
 - [Phase 02]: 02-04: seeded layout separates props by circumscribed radius plus 0.1 with 2 units clear at the start point
 - [Phase 02]: 02-05: noteStageUp runs after benchmarks each frame so a same-frame goal and stage-up announce the stage-up; rim pulse decays only in Hole useFrame
+- [Phase 03]: City zones are half-open rects from one seeded stream; quadrant uses shuffled per 2x2 quadrant
+- [Phase 03]: Ground slab half extent = groundHalfExtent(PLAY_BOUNDS) (64.5 for the 118-wide city)
+- [Phase 03]: Dark rim outline #11161f in hole shader; world grid and park paths dropped
 
 ### Pending Todos
 
@@ -112,8 +116,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T02:06:29.319Z
-Stopped at: Completed 02-05-PLAN.md
+Last session: 2026-12-15T03:41:45.613Z
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None
 
 ## Deferred Verification

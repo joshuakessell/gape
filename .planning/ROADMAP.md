@@ -106,11 +106,11 @@ Plans:
   2. Props appear where they belong: lamps and benches on sidewalks, cars on roads, trees in parks, buildings on lots, with nothing floating, buried or overlapping a building.
   3. The city has wide prop variety across every size class, from litter up to buildings, so every hole stage always has something it can swallow and something bigger to aim for.
   4. With the full city loaded, physics and frame rate stay smooth on a mid-range phone, with distant props asleep or culled.
-**Plans**: 8 plans
+**Plans**: 1/8 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 03-01-PLAN.md — City ground: seeded zone generator in @gape/shared drawn as one vertex-coloured ground mesh, play area and walls grown to the city, kerbs, lane marks, parking lines and a rim outline with a contrast test
+- [x] 03-01-PLAN.md — City ground: seeded zone generator in @gape/shared drawn as one vertex-coloured ground mesh, play area and walls grown to the city, kerbs, lane marks, parking lines and a rim outline with a contrast test
 - [ ] 03-02-PLAN.md — Rectangular and multi-part props: hull plus parts with an exact lowest point, a collider per part, merged vertex colours; cars and trees
 
 **Wave 2** *(blocked on Wave 1 completion)*
@@ -165,6 +165,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 |-------|----------------|--------|-----------|
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
-| 3. Dense City | 0/8 | Planned | - |
+| 3. Dense City | 1/8 | In Progress | - |
 | 4. Rival Holes | 0/0 | Not started | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |
