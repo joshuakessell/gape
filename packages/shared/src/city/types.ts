@@ -87,7 +87,10 @@ export interface ChunkedProp extends ZonedProp {
   chunk: number;
 }
 
-/** A chunked prop and its tint choice: an index into its archetype's tints (0 when it has none). */
+/**
+ * A chunked prop and its seeded variant, in [0, variantRange): the tint index is variant mod tints and the
+ * model index is floor(variant / max(1, tints)) mod models (0 when the archetype has neither).
+ */
 export interface CityProp extends ChunkedProp {
   variant: number;
 }

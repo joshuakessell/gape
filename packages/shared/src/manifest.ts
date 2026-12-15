@@ -49,6 +49,12 @@ export interface PropDef {
    * colour times part colour, so white parts show the tint and darker parts a darker shade). Absent: no tint.
    */
   tints?: string[];
+  /**
+   * How many seeded variants a placed prop of this archetype draws from; defaults to the tint count (0
+   * without tints). The client sets tints times models so one draw picks both: the tint index is
+   * variant mod tints and the model index is floor(variant / tints) mod models.
+   */
+  variants?: number;
 }
 
 /** The full set of prop archetypes available to a map. */

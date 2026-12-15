@@ -3,6 +3,7 @@ import { SPAWN_CLEAR_RADIUS, mulberry32 } from '../layout.js';
 import { type PropDef, circumscribedRadius } from '../manifest.js';
 import { CITY_GAP, ZONE_MARGIN, footprintBox, insideRect, isAxisYaw, rectsOverlap, shrinkRect } from '../city/boxes.js';
 import { generateCity } from '../city/generate.js';
+import { variantRange } from '../city/variants.js';
 import { placeRules } from '../city/place.js';
 import { slotsFor } from '../city/slots.js';
 import type { CityContent, CityModel, CityParams, PropRule, Rect, Zone } from '../city/types.js';
@@ -317,5 +318,37 @@ describe('prop variants', () => {
     const bare = generateCity(PARAMS, SWEEP).props.map(key);
     expect(bare.length).toBeGreaterThan(100);
     expect(tinted).toEqual(bare);
+  });
+
+  it('draws over the variants range of an archetype without tints', () => {
+    const content: CityContent = { ...SWEEP, manifest: { props: [ROUND, { ...SQUARE, variants: 6 }, CAR] } };
+    const squares = generateCity(PARAMS, content).props.filter((p) => p.defId === 'square');
+    expect(squares.length).toBeGreaterThan(10);
+    for (const p of squares) {
+      expect(Number.isInteger(p.variant)).toBe(true);
+      expect(p.variant).toBeGreaterThanOrEqual(0);
+      expect(p.variant).toBeLessThan(6);
+    }
+    expect(new Set(squares.map((p) => p.variant)).size).toBeGreaterThanOrEqual(3);
+  });
+
+  it('falls back to the tint count for a bad variants value and floors a fraction', () => {
+    const tinted = { ...SQUARE, tints: ['#111111', '#222222', '#333333'] };
+    for (const bad of [0, -2, NaN, Infinity]) expect(variantRange({ ...tinted, variants: bad })).toBe(3);
+    expect(variantRange({ ...SQUARE, variants: 0 })).toBe(0);
+    expect(variantRange({ ...tinted, variants: 2.5 })).toBe(2);
+    expect(variantRange(tinted)).toBe(3);
+    expect(variantRange(ROUND)).toBe(0);
+  });
+
+  it('never moves a prop when variants are set', () => {
+    const content: CityContent = {
+      ...SWEEP,
+      manifest: { props: [{ ...ROUND, variants: 4 }, { ...SQUARE, variants: 9 }, { ...CAR, tints: ['#aa0000'], variants: 5 }] },
+    };
+    const withVariants = generateCity(PARAMS, content).props.map(key);
+    expect(withVariants.length).toBeGreaterThan(100);
+    expect(withVariants).toEqual(generateCity(PARAMS, SWEEP).props.map(key));
+    expect(generateCity(PARAMS, content)).toEqual(generateCity(PARAMS, content));
   });
 });
