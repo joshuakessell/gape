@@ -41,20 +41,36 @@ function endStick(refs: StickRefs): void {
   ring.style.opacity = '0';
 }
 
+const WINDOW_END_EVENTS = ['resize', 'orientationchange'] as const;
+// Backstop: a release that lands outside the layer (after capture was lost)
+// still ends the stick.
+const WINDOW_RELEASE_EVENTS = ['pointerup', 'pointercancel'] as const;
+
 /** Any interruption (resize, rotation, hidden tab, unmount) releases the stick. */
 function useReleaseOnInterrupt(refs: StickRefs): void {
   useEffect(() => {
     const end = (): void => endStick(refs);
-    window.addEventListener('resize', end);
-    window.addEventListener('orientationchange', end);
+    const release = (e: globalThis.PointerEvent): void => {
+      if (refs.active.current?.id === e.pointerId) end();
+    };
+    WINDOW_END_EVENTS.forEach((t) => window.addEventListener(t, end));
+    WINDOW_RELEASE_EVENTS.forEach((t) => window.addEventListener(t, release));
     document.addEventListener('visibilitychange', end);
     return () => {
-      window.removeEventListener('resize', end);
-      window.removeEventListener('orientationchange', end);
+      WINDOW_END_EVENTS.forEach((t) => window.removeEventListener(t, end));
+      WINDOW_RELEASE_EVENTS.forEach((t) => window.removeEventListener(t, release));
       document.removeEventListener('visibilitychange', end);
       clearStick();
     };
   }, [refs]);
+}
+
+/**
+ * Capture can drop mid-drag with the button still down (seen with CDP input);
+ * keep steering then and let pointerup/pointercancel end the stick.
+ */
+function stillHeld(e: PointerEvent<HTMLDivElement>): boolean {
+  return e.type === 'lostpointercapture' && e.buttons !== 0;
 }
 
 function useStickHandlers(refs: StickRefs, onFirstTouch: () => void) {
@@ -73,7 +89,7 @@ function useStickHandlers(refs: StickRefs, onFirstTouch: () => void) {
     moveKnob(refs.knob.current, knob.x, knob.z);
   };
   const onEnd = (e: PointerEvent<HTMLDivElement>): void => {
-    if (refs.active.current?.id === e.pointerId) endStick(refs);
+    if (refs.active.current?.id === e.pointerId && !stillHeld(e)) endStick(refs);
   };
   return { onPointerDown, onPointerMove, onPointerUp: onEnd, onPointerCancel: onEnd, onLostPointerCapture: onEnd };
 }
