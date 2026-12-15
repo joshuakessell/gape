@@ -7,6 +7,7 @@ import { getHud } from '../game/store';
 import { START_RADIUS, holeState } from '../holeState';
 import { isolate } from '../physics/debug';
 import { lastResetCount } from '../physics/propReset';
+import { ringSlot, setHoleRings } from '../physics/rings';
 import { physicsStats } from '../physics/world';
 import { bootPhysics, byIsolation, isolated } from './physicsKit';
 
@@ -102,9 +103,24 @@ describe('full reset', () => {
     expect(placedProps).toBe(props);
     expect(poses).toBe(poseBuffer);
     expect(holeState.pressed).toBe(pressed);
-    expect(start.stats).toMatchObject({ ready: true, bodies: placedProps.length, enabled: placedProps.length, awake: 0, ringRadius: START_RADIUS });
+    expect(start.stats).toMatchObject({ ready: true, bodies: placedProps.length, enabled: placedProps.length, awake: 0, ringRadius: START_RADIUS, rings: 1 });
     expect(start.stats.ringX).toBeCloseTo(0, 6);
     expect(start.stats.ringZ).toBeCloseTo(0, 6);
+  });
+
+  it('Play Again leaves only the player ring on, with the same ring bodies every round', () => {
+    const rivals = [1, 2, 3].map((id) => ({ id, x: id * 10, z: 30, radius: 1.5 }));
+    resetGame();
+    setHoleRings([{ id: 0, x: 0, z: 0, radius: START_RADIUS }, ...rivals]);
+    const handles = [0, 1, 2, 3].map((id) => ringSlot(id)!.body.handle);
+    expect(physicsStats().rings).toBe(4);
+    startRound();
+    expect(physicsStats().rings).toBe(1);
+    setHoleRings([{ id: 0, x: 0, z: 0, radius: START_RADIUS }, ...rivals]);
+    expect([0, 1, 2, 3].map((id) => ringSlot(id)!.body.handle)).toEqual(handles);
+    resetGame();
+    expect(physicsStats().rings).toBe(1);
+    expectBodiesReset();
   });
 
   it('resets only the bodies a round touched, and nothing on an immediate second reset', () => {

@@ -10,7 +10,7 @@ import {
   updatePhases,
 } from './propBodies';
 import type { Rapier } from './rapierLoader';
-import { freeRings, initRings, ringSlot, setHoleRings, settleRings, stepRings, syncRings } from './rings';
+import { enabledRingCount, freeRings, initRings, ringSlot, setHoleRings, settleRings, stepRings, syncRings } from './rings';
 import { beginVisits } from './activeSet';
 import { type HoleVelocity, controlPits, holeVelocities, resetPitControl, retireAll } from './pitControl';
 import { statsOf } from './physicsStats';
@@ -153,7 +153,7 @@ export function propBodiesOrNull(): PropBodies | null {
   return state.props;
 }
 
-/** Counts and drift for tests and debugging (walks every body: never call it per frame). */
+/** Counts and drift for tests and debugging, and how many rings are on (walks every body: never call it per frame). */
 export function physicsStats() {
-  return statsOf(state.props, ringSlot(0));
+  return { ...statsOf(state.props, ringSlot(0)), rings: enabledRingCount() };
 }

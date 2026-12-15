@@ -9,7 +9,8 @@ import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, poses } from '../game/propsRuntime';
 import { debugTeleport } from '../physics/debug';
 import { physicsStats } from '../physics/world';
-import { AWAY, bootPhysics, frames, isolated, poseY, velY } from './physicsKit';
+import { disableHoleRing, enabledRingCount, ringSlot, setHoleRings } from '../physics/rings';
+import { AWAY, bootPhysics, frames, framesMulti, isolated, poseY, velY } from './physicsKit';
 
 const points = (defId: string): number => MANIFEST.props.find((d) => d.id === defId)!.points;
 
@@ -122,5 +123,54 @@ describe('physics hole', () => {
     debugTeleport(cone.uid, -25);
     expect(frames(1, AWAY)).toBe(0);
     expect(propPhases.get(cone.uid)).toBe('gone');
+  });
+});
+
+describe('ring pool', () => {
+  const starts = [
+    { id: 0, x: 0, z: 0, radius: 1.5 },
+    { id: 1, x: 28, z: 28, radius: 1.5 },
+    { id: 2, x: -28, z: 28, radius: 2.0 },
+  ];
+
+  it('places and sizes a ring for every hole it is given', () => {
+    setHoleRings(starts);
+    expect(enabledRingCount()).toBe(3);
+    expect(ringSlot(1)!.body.translation()).toMatchObject({ x: 28, y: 0, z: 28 });
+    expect(ringSlot(2)!.radius).toBeCloseTo(2.0, 6);
+  });
+
+  it('switches off one ring and leaves the others', () => {
+    setHoleRings(starts);
+    disableHoleRing(1);
+    expect(enabledRingCount()).toBe(2);
+    expect(ringSlot(1)!.body.isEnabled()).toBe(false);
+    expect(ringSlot(0)!.body.isEnabled()).toBe(true);
+    disableHoleRing(7); // no ring was ever made for this id
+    expect(enabledRingCount()).toBe(2);
+  });
+
+  it('never holds a pit prop with a disabled ring: it falls and is retired without crediting another hole', () => {
+    const pebble = isolated('pebble');
+    const second = { id: 1, x: pebble.pos.x, z: pebble.pos.z, radius: 1.5, tier: 0 };
+    for (let i = 0; i < 30 && propPhases.get(pebble.uid) !== 'pit'; i++) framesMulti(1, [{ ...AWAY, id: 0 }, second]);
+    expect(propPhases.get(pebble.uid)).toBe('pit');
+    disableHoleRing(1);
+    let credited = 0;
+    for (let i = 0; i < 900 && propPhases.get(pebble.uid) !== 'gone'; i++) credited += framesMulti(1, [{ ...AWAY, id: 0 }])[0]!;
+    expect(propPhases.get(pebble.uid)).toBe('gone');
+    expect(credited).toBe(0);
+  });
+
+  it('is back to the player ring alone after a reset and reuses the same bodies next round', () => {
+    setHoleRings(starts);
+    const handles = [0, 1, 2].map((id) => ringSlot(id)!.body.handle);
+    resetGame();
+    expect(enabledRingCount()).toBe(1);
+    expect(physicsStats().rings).toBe(1);
+    setHoleRings(starts);
+    expect([0, 1, 2].map((id) => ringSlot(id)!.body.handle)).toEqual(handles);
+    resetGame();
+    expect(enabledRingCount()).toBe(1);
   });
 });
