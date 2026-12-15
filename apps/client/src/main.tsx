@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
-import { ensurePhysics } from './game/physicsBoot';
+import { bootAssets } from './game/modelBoot';
 import { applyRivalOverrides } from './game/rivalTuning';
 import './styles.css';
 
@@ -17,6 +17,6 @@ createRoot(root).render(
   </StrictMode>,
 );
 
-// Load the physics engine after the Title has rendered, so the first paint never waits for it.
-if (typeof requestIdleCallback === 'function') requestIdleCallback(() => void ensurePhysics());
-else setTimeout(() => void ensurePhysics(), 0);
+// After the Title has rendered, load the physics engine and then the models, so the first paint never waits for either.
+if (typeof requestIdleCallback === 'function') requestIdleCallback(() => void bootAssets());
+else setTimeout(() => void bootAssets(), 0);
