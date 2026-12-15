@@ -14,6 +14,7 @@ import {
   secondsLeftOf,
 } from '@gape/shared';
 import { holeState, resetHole } from '../holeState';
+import { resetPhysics } from '../physics/world';
 import { resetProps } from './propsRuntime';
 import { type PauseReason, type Screen, setHud } from './store';
 
@@ -69,6 +70,8 @@ export function publishHud(): void {
 export function resetGame(): void {
   resetHole();
   resetProps();
+  // After resetProps: body poses come from the reseeded pose buffer.
+  resetPhysics({ x: holeState.pos.x, z: holeState.pos.z, radius: holeState.growth.radius });
   round.state = initialRound(DEFAULT_ROUND_CONFIG);
   extensionSeq = 0;
   extensionSeconds = 0;

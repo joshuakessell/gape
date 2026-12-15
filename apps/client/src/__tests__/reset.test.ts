@@ -1,13 +1,17 @@
 import { applyEaten, initialGrowth } from '@gape/shared';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { stepGame } from '../game/gameLoop';
-import { markGone, placedProps, propPhases } from '../game/propsRuntime';
+import { placedProps, poses, propPhases, remaining } from '../game/propsRuntime';
 import { getEpoch, publishHud, resetGame, round, startRound, toTitle } from '../game/session';
 import { getHud } from '../game/store';
 import { START_RADIUS, holeState } from '../holeState';
+import { physicsStats } from '../physics/world';
+import { bootPhysics, byIsolation } from './physicsKit';
 
 const DT = 1 / 32;
 const CAP = 4000;
+
+beforeAll(bootPhysics);
 
 function stepUntilResults(): void {
   let i = 0;
@@ -22,22 +26,30 @@ function phases() {
   return [...propPhases.values()];
 }
 
+// Eat the most isolated pebble through the real loop, grow, then run the clock out.
 function dirtyRoundToResults(): void {
-  holeState.pos = { x: 5, z: -3 };
-  holeState.pressed.add('KeyD');
-  for (let i = 0; i < 8; i++) holeState.growth = applyEaten(holeState.growth, 1);
-  for (const uid of [0, 1, 2]) markGone(uid);
-  holeState.pressed.clear();
+  const pebble = byIsolation('pebble')[0]!;
+  holeState.pos = { ...pebble.pos };
+  holeState.growth = { ...holeState.growth, radius: 1.5, tier: 4 };
+  const before = holeState.growth.score;
+  for (let i = 0; i < 200 && propPhases.get(pebble.uid) !== 'gone'; i++) stepGame(DT);
+  if (holeState.growth.score <= before) throw new Error('the pebble was never eaten');
+  for (let i = 0; i < 8; i++) holeState.growth = applyEaten(holeState.growth, 3);
+  round.state = { ...round.state, timeLeft: 1 };
   stepUntilResults();
 }
 
 function snapshot() {
+  const stats: Partial<ReturnType<typeof physicsStats>> = physicsStats();
+  delete stats.maxPoseDrift; // drift is float noise, not state
   return structuredClone({
     pos: holeState.pos,
     growth: holeState.growth,
     phases: phases(),
+    poses: Array.from(poses),
     round: round.state,
     hud: getHud(),
+    stats,
   });
 }
 
@@ -48,7 +60,7 @@ describe('full reset', () => {
     startRound();
     expect(holeState.growth.tier).toBe(0);
     dirtyRoundToResults();
-    expect(holeState.growth.tier).toBe(1);
+    expect(holeState.growth.score).toBeGreaterThan(0);
 
     startRound();
     expect(holeState.pos).toEqual({ x: 0, z: 0 });
@@ -67,6 +79,7 @@ describe('full reset', () => {
     const map = propPhases;
     const props = placedProps;
     const pressed = holeState.pressed;
+    const poseBuffer = poses;
     for (let cycle = 0; cycle < 3; cycle++) {
       dirtyRoundToResults();
       startRound();
@@ -74,7 +87,18 @@ describe('full reset', () => {
     }
     expect(propPhases).toBe(map);
     expect(placedProps).toBe(props);
+    expect(poses).toBe(poseBuffer);
     expect(holeState.pressed).toBe(pressed);
+    expect(start.stats).toMatchObject({ ready: true, bodies: 260, enabled: 260, awake: 0, ringRadius: START_RADIUS });
+    expect(start.stats.ringX).toBeCloseTo(0, 6);
+    expect(start.stats.ringZ).toBeCloseTo(0, 6);
+  });
+
+  it('every prop is at rest and counted right after resetGame', () => {
+    resetGame();
+    expect(remaining()).toBe(260);
+    for (const phase of phases()) expect(phase).toBe('rest');
+    expect(physicsStats()).toMatchObject({ enabled: 260, awake: 0 });
   });
 
   it('double taps on Play Again and Back to Title reset once', () => {
