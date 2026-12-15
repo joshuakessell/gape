@@ -49,9 +49,14 @@ export interface CityParams {
 
 /**
  * Where candidate positions come from inside one zone. `line` runs along the zone's long axis on its
- * centreline (offset 0) or on two lines at plus and minus the offset.
+ * centreline (offset 0) or on two lines at plus and minus the offset; `scatter` draws uniform positions
+ * from a density per unit area; `grid` is a regular lattice; `fill` is the zone centre.
  */
-export type SlotPattern = { kind: 'line'; offset: number; spacing: number; start?: number };
+export type SlotPattern =
+  | { kind: 'line'; offset: number; spacing: number; start?: number }
+  | { kind: 'scatter'; perArea: number }
+  | { kind: 'grid'; spacing: number }
+  | { kind: 'fill' };
 
 /** One placement rule: put this archetype into every zone of this kind, by this pattern. */
 export interface PropRule {

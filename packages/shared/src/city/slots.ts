@@ -22,7 +22,29 @@ function lineSlots(zone: Zone, p: LinePattern): Vec2[] {
   );
 }
 
-/** Candidate positions for a pattern inside one zone. */
-export function slotsFor(zone: Zone, pattern: SlotPattern): Vec2[] {
-  return lineSlots(zone, pattern);
+function scatterSlots(zone: Zone, perArea: number, rng: () => number): Vec2[] {
+  const { x0, z0, x1, z1 } = zone.rect;
+  const count = Math.floor((x1 - x0) * (z1 - z0) * perArea + rng());
+  const out: Vec2[] = [];
+  for (let i = 0; i < count; i++) {
+    const x = x0 + rng() * (x1 - x0);
+    out.push({ x, z: z0 + rng() * (z1 - z0) });
+  }
+  return out;
+}
+
+/** Spacing / 2 from the low corner, then every spacing while inside; x outer, z inner. */
+function gridSlots(zone: Zone, spacing: number): Vec2[] {
+  const { x0, z0, x1, z1 } = zone.rect;
+  const zs = stops(z1 - z0, spacing, spacing / 2);
+  return stops(x1 - x0, spacing, spacing / 2).flatMap((x) => zs.map((z) => ({ x: x0 + x, z: z0 + z })));
+}
+
+/** Candidate positions for a pattern inside one zone; only `scatter` draws from the stream. */
+export function slotsFor(zone: Zone, pattern: SlotPattern, rng: () => number): Vec2[] {
+  if (pattern.kind === 'line') return lineSlots(zone, pattern);
+  if (pattern.kind === 'scatter') return scatterSlots(zone, pattern.perArea, rng);
+  if (pattern.kind === 'grid') return gridSlots(zone, pattern.spacing);
+  const { x0, z0, x1, z1 } = zone.rect;
+  return [{ x: (x0 + x1) / 2, z: (z0 + z1) / 2 }];
 }

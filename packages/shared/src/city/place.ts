@@ -12,10 +12,21 @@ function failRule(index: number, why: string): never {
 const isAbove = (v: number | undefined, min: number): boolean => v !== undefined && Number.isFinite(v) && v > min;
 const isAtLeast = (v: number | undefined, min: number): boolean => v !== undefined && Number.isFinite(v) && v >= min;
 
-function checkPattern(index: number, p: SlotPattern): void {
-  if (!isAbove(p.spacing, 0)) failRule(index, 'spacing must be a finite number above 0');
+type LinePattern = Extract<SlotPattern, { kind: 'line' }>;
+
+function checkLine(index: number, p: LinePattern): void {
   if (!isAtLeast(p.offset, 0)) failRule(index, 'offset must be a finite number of at least 0');
   if (p.start !== undefined && !isAtLeast(p.start, 0)) failRule(index, 'start must be a finite number of at least 0');
+}
+
+function checkPattern(index: number, p: SlotPattern): void {
+  if (p.kind === 'fill') return;
+  if (p.kind === 'scatter') {
+    if (!isAtLeast(p.perArea, 0)) failRule(index, 'density must be a finite number of at least 0');
+    return;
+  }
+  if (!isAbove(p.spacing, 0)) failRule(index, 'spacing must be a finite number above 0');
+  if (p.kind === 'line') checkLine(index, p);
 }
 
 /** Throw a named error for the first invalid rule; returns the archetypes by id. Called at startup. */
@@ -71,7 +82,7 @@ function placeInZone(run: RuleRun, zone: Zone): void {
   const boxes = run.boxes.get(zone.id) ?? [];
   run.boxes.set(zone.id, boxes);
   const zc = { inner: shrinkRect(zone.rect, ZONE_MARGIN), boxes };
-  for (const pos of slotsFor(zone, run.rule.pattern)) {
+  for (const pos of slotsFor(zone, run.rule.pattern, run.rng)) {
     const { keep, yaw } = drawCandidate(run.rule, zone, run.rng);
     const box = footprintBox(run.def, pos, yaw);
     if (!keep || !fits(box, { pos, def: run.def }, zc)) continue;
