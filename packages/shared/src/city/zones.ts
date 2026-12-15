@@ -29,7 +29,7 @@ export function assertCityParams(p: CityParams): void {
   if (2 * p.sidewalk >= p.block) fail('sidewalk', 'is too wide for the block');
   requireCount(p.lotsPerSide, 'lotsPerSide', 1);
   requireUses(p.quadrantUses);
-  if (!Number.isFinite(p.seed)) fail('seed', 'must be finite');
+  if (!Number.isInteger(p.seed) || p.seed < 0 || p.seed >= 0xffffffff) fail('seed', 'must be an integer from 0 to 4294967294');
 }
 
 /** Half the city's width: blocks, roads between them and an outer ring road. */

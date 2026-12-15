@@ -156,6 +156,9 @@ describe('assertCityParams', () => {
     expect(bad({ block: Number.POSITIVE_INFINITY })).toThrow(/block/);
     expect(bad({ sidewalk: 0 })).toThrow(/sidewalk/);
     expect(bad({ seed: Number.NaN })).toThrow(/seed/);
+    expect(bad({ seed: 1.5 })).toThrow(/seed/);
+    expect(bad({ seed: -1 })).toThrow(/seed/);
+    expect(bad({ seed: 0xffffffff })).toThrow(/seed/);
   });
 
   it('rejects a sidewalk too wide for the block', () => {
