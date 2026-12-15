@@ -112,6 +112,8 @@ The findings below are robustness gaps in culling and a few latent or maintainab
 
 ### WR-01: Culling uses each prop's home chunk, so props that have moved can be hidden while on screen
 
+**Status: fixed** (commit `fix(03): WR-01`). `visibleSlice` now also draws props in the pit and props displaced from their seeded pose (`isDisplaced` in `propsRuntime.ts`: centre moved over 0.02 or rotation changed), whatever their home chunk's mask says. Tests in `propCulling.test.ts` (pit, moved, tipped, jitter under tolerance, reset) fail without the fix.
+
 **File:** `apps/client/src/scene/propCulling.ts:82-88` (box construction at 26-42)
 **Issue:** `visibleSlice` keeps a prop when `cullState.mask[p.chunk] === 1`. `p.chunk` is the chunk of the seeded position, and `chunkBox` is built from seeded poses only. The pose the prop is drawn at (`poses[...]`) comes from the physics engine and can leave that box. That happens in three cases:
 - A pit prop that stays committed is carried at full speed by a moving hole (`controlPit` with `carryWeight`). The 4 s `PIT_TIMEOUT` backstop exists for exactly this case.
@@ -127,6 +129,8 @@ if (cullState.mask[p.chunk] === 1 || isMoving(p.uid)) out.push(p);
 Add a test that parks a pit or awake prop in a hidden chunk and expects it to be drawn.
 
 ### WR-02: Chunk box containment depends on a hand-kept constant, and the camera slack is clipped away for the biggest props
+
+**Status: fixed** (commit `fix(03): WR-02`). `CHUNK_PAD` is the largest circumscribed radius in the manifest, the hulls are capped first and `CAMERA_SLACK` (now exported) is added after. The pad test is strict equality. A slack-containment test was added; this city has no tower at a chunk edge, so it passed before the fix too and guards the structure rather than reproducing the clip.
 
 **File:** `apps/client/src/scene/propCulling.ts:11,14,37-41`
 **Issue:** `CHUNK_PAD = 4` is hardcoded against the largest circumscribed radius (3.54, the tower). `chunkBox` expands the hull union by `CAMERA_SLACK` (0.5) and then intersects with the `cap` (chunk rectangle padded by `CHUNK_PAD`). Two consequences:
@@ -146,11 +150,15 @@ The cap's xz clamp then only trims nothing and acts as an assertion, and the exi
 
 ### IN-01: The active-set comment overstates what the skip covers; `syncPoses`, `scoreFallen` and `controlPits` still walk every body
 
+**Status: fixed** (comment reworded in `activeSet.ts`). No code change.
+
 **File:** `apps/client/src/physics/activeSet.ts:1-4`, `apps/client/src/physics/propBodies.ts:245-263`
 **Issue:** The header says skipped props are never read ("the loops skip it and never read its body", "work follows the hole, not the city"). That holds for `updatePhases` and `retireAll`. `syncPoses` still calls `body.isEnabled()` and `body.isSleeping()` (two WASM calls) for every body every frame through `needsWrite`. `scoreFallen` and `controlPits` also do a Map lookup per body per frame. The budget test passes with this, and performance is out of v1 scope, so this is a documentation and expectations gap rather than a defect.
 **Fix:** Reword the comment to name the loops the skip actually covers. If a later phase needs the city-independent cost, keep a compact awake list in `needsWrite` and iterate only that.
 
 ### IN-02: `Zone.axis` for square zones is decided by an exact float comparison
+
+**Status: not fixed.** Latent only with non-dyadic params; the game's params are exact. Left for a later phase.
 
 **File:** `packages/shared/src/city/zones.ts:65`
 **Issue:** `const alongZ = rect.z1 - rect.z0 > rect.x1 - rect.x0` has no tolerance, but the type doc promises "'x' for squares". With the game params every coordinate is an exact binary value, so squares are exact. With non-dyadic params (for example a road of 0.1) a square lot can differ by one ulp between its x and z extents and get axis `'z'`. That silently rotates the `yaw: 'axis'` fill props (lot buildings) by a quarter turn, and still deterministically. It is latent only.
@@ -158,11 +166,15 @@ The cap's xz clamp then only trims nothing and acts as an assertion, and the exi
 
 ### IN-03: `assertCityParams` accepts seeds that alias to the same city
 
+**Status: fixed** (commit `fix(03): IN-03`). The seed must be an integer from 0 to 4294967294; test cases added in `cityZones.test.ts`.
+
 **File:** `packages/shared/src/city/zones.ts:32`, `packages/shared/src/layout.ts:16`
 **Issue:** The seed check is only `Number.isFinite`. `mulberry32` truncates with `seed >>> 0`, so 1.2 and 1.7 give the same city, -1 equals 4294967295, and a seed of 2^32-1 makes the variant stream (`seed + 1`) wrap to the stream of seed 0. For client and future server agreement on "the same seed gives the same city", a mismatch in how a seed is represented would not be caught.
 **Fix:** Require `Number.isInteger(seed) && seed >= 0 && seed + 1 <= 0xffffffff` in `assertCityParams`.
 
 ### IN-04: Necessity - `CAMERA_SLACK` guards a one-frame camera lag that the frame order does not produce
+
+**Status: not fixed (necessity finding, out of scope for the fix run).** The slack is kept; its comment now names the `CameraRig`-before-`Props` ordering it insures against.
 
 **File:** `apps/client/src/scene/propCulling.ts:13-14`
 **Category:** necessity

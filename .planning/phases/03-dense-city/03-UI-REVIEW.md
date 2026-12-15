@@ -55,3 +55,14 @@ Frame rate was 21-39 FPS under software GL (not representative of device). Drag 
 - .planning/phases/03-dense-city/03-UI-SPEC.md, 03-01..03-08 plans/summaries (listing)
 - Rendered app at http://127.0.0.1:5173 (screenshots in ui-review/)
 - apps/client/src/scene/* and content/* (sizes and layout reviewed via the render; not line-by-line)
+
+## Fixes applied
+
+Applied 2026-12-15 after the audit (top 3 priority fixes), each in its own commit (`fix(03): UI-1`, `UI-2`, `UI-3`).
+
+1. **Map edge** - The ground already reached `GROUND_MARGIN` past `PLAY_BOUNDS` (so `PLAY_BOUNDS` is unchanged and no clear colour shows); the problem was its colour. `OUTSIDE_COLOR` is now a muted water blue `#2f6a82` that shares no hue with the park grass. Tests: blue-dominant and at least 40 channel distance from every zone colour; `GROUND_MARGIN` covers the view reach at every stage radius. UI-SPEC row updated.
+2. **Dark props on asphalt** - Litter (`#a9bcc4`), car tints (`#ee6275`, `#5b9ae6`) and the road-placed props now reach 3:1 on the road; lamps (`#4b5563`), crates (`#6e3d0f`), kiosks (`#4a4552`), signs (plate `#1f55b0`) and tree crowns (`#1a4d24`, `#1b4a25`) now reach 3:1 on the pale ground or grass they stand on. New `propContrast.test.ts` checks every archetype: 3:1 against at least one zone it is placed on, and against the road when placed there; tinted archetypes must pass for every tint. Exception, documented in the test: building and tower on the mid-tone lot. Limits: light props cannot reach 3:1 against both the dark road and the pale sidewalk, so sidewalk-only and plaza-only props were darkened (crates and kiosks, not lightened) and bins were left as they were, because the dark-green bin already reaches 3.27:1 on the sidewalk and bins are not placed on roads. Contrast is on flat base colours, before lighting.
+3. **Rim on dark lot and tall buildings** - The lot tone is `#77746e` (was `#8d8a84`) so both the cream rim (3.3:1) and the dark outline (3.9:1) reach 3:1 against it; the outline band is thicker (edges 0.08 to 0.17) and stronger (0.95). Buildings were lowered, not faded: building 5 to 4 and tower 11 to 8.5, with a test that no prop is taller than half the 18-unit start view. Occlusion fade was the dearer option (a per-instance alpha path plus screen-space tests for hundreds of instances).
+
+Not addressed (items 4 to 6 of the audit, dev-only): the FPS stats panel overlapping the Pothole label, the DEV readout wrapping in portrait, and the title hole ring. The fixes are untested in a browser: the changes were checked by unit tests, not by re-capturing screenshots.
+
