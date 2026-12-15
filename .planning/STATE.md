@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 04
 current_phase_name: Rival Holes
 status: executing
-stopped_at: Completed 04-03-PLAN.md
-last_updated: "2026-12-15T05:41:55.031Z"
+stopped_at: Completed 04-04-PLAN.md
+last_updated: "2026-12-15T05:46:07.117Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 04 execution started
-state_head: 4bf49793b3e711302a84a0c8ef4c5df56da3861a
+state_head: 65927e47c36d8876d4d118f5eaebc05e080a94ba
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 33
-  completed_plans: 27
+  completed_plans: 28
   percent: 20
 ---
 
@@ -76,6 +76,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 4 P01 | 10min | 3 tasks | 7 files |
 | Phase 04 P02 | 12min | 3 tasks | 14 files |
 | Phase 04 P03 | 10min | 3 tasks | 8 files |
+| Phase 4 P04 | 20min | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -117,6 +118,8 @@ Recent decisions affecting current work:
 - [Phase 04]: 04-02: a rest prop goes to the nearest taking hole, exact ties to the lower id; a pit prop answers to its owner only
 - [Phase 04]: 04-02: stepPhysics(views) returns points per hole id; ring slots are created once and only enabled or disabled
 - [Phase 04]: 04-03: Decision.target is a string hole id or null; chunkSpan takes a Vec2 centre (max-params 3)
+- [Phase 4]: 04-04: PLAYER_ID is string '0' and rival ids String(index+1) because HoleCore.id is a string
+- [Phase 4]: 04-04: cut-out wins by painting holes smallest-first in one shader loop of MAX_HOLES
 
 ### Pending Todos
 
@@ -141,8 +144,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T05:41:54.836Z
-Stopped at: Completed 04-03-PLAN.md
+Last session: 2026-12-15T05:46:06.856Z
+Stopped at: Completed 04-04-PLAN.md
 Resume file: None
 
 ## Deferred Verification
