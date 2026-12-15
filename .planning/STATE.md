@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Dense City
 status: executing
-stopped_at: Completed 03-04-PLAN.md
-last_updated: "2026-12-15T03:59:26.722Z"
+stopped_at: Completed 03-05-PLAN.md
+last_updated: "2026-12-15T04:06:33.735Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 03 execution started
-state_head: 56e529961b228c91a242d7d8edc147b1d17244b0
+state_head: 73d0cb7b4bc4064d521d0a5ab1f7037b2433a197
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 24
-  completed_plans: 20
+  completed_plans: 21
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 03 (Dense City) — EXECUTING
-Plan: 5 of 8
+Plan: 6 of 8
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 03 execution started
 
@@ -69,6 +69,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 03 P02 | 6 min | 2 tasks | 19 files |
 | Phase 03 P03 | 6 min | 3 tasks | 11 files |
 | Phase 03 P04 | 7 min | 2 tasks | 15 files |
+| Phase 03 P05 | 11 min | 2 tasks | 20 files |
 
 ## Accumulated Context
 
@@ -100,6 +101,7 @@ Recent decisions affecting current work:
 - [Phase 03]: placedProps is CITY.props itself (readonly CityProp[]); uid equals index
 - [Phase 03]: Physics tests isolate each subject (radius 6) after startRound and park the hole at AWAY (origin)
 - [Phase 03]: PropDef spawnCount and maxInstances are optional (legacy scatter only); instance capacity comes from the placed list
+- [Phase 03]: Tower is the fifth class in CLASS_ORDER (only Abyss swallows it); every lot holds one building or tower via two fill rules first in PROP_RULES; tints come from a second stream (seed + 1) so they never move a prop
 
 ### Pending Todos
 
@@ -124,8 +126,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T03:59:26.604Z
-Stopped at: Completed 03-04-PLAN.md
+Last session: 2026-12-15T04:06:33.585Z
+Stopped at: Completed 03-05-PLAN.md
 Resume file: None
 
 ## Deferred Verification

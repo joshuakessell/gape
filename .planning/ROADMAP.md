@@ -106,7 +106,7 @@ Plans:
   2. Props appear where they belong: lamps and benches on sidewalks, cars on roads, trees in parks, buildings on lots, with nothing floating, buried or overlapping a building.
   3. The city has wide prop variety across every size class, from litter up to buildings, so every hole stage always has something it can swallow and something bigger to aim for.
   4. With the full city loaded, physics and frame rate stay smooth on a mid-range phone, with distant props asleep or culled.
-**Plans**: 4/8 plans executed
+**Plans**: 5/8 plans executed
 
 Plans:
 **Wave 1**
@@ -120,7 +120,7 @@ Plans:
 - [x] 03-04-PLAN.md — The round plays on the placed city: runtime and renderer on CITY.props, physics test harness isolates subjects, tuning reads placed props
 
 **Wave 4** *(blocked on Wave 3 completion)*
-- [ ] 03-05-PLAN.md — Buildings fill the lots: tower class only Abyss swallows, buildings that resist then fall in, seeded body tints
+- [x] 03-05-PLAN.md — Buildings fill the lots: tower class only Abyss swallows, buildings that resist then fall in, seeded body tints
 
 **Wave 5** *(blocked on Wave 4 completion)*
 - [ ] 03-06-PLAN.md — Every size class everywhere: seven new primitive archetypes, full rule table, every archetype swallowable at its stage, rebalanced supply, Phase 2 scatter retired
@@ -165,6 +165,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5 (decimal insertions s
 |-------|----------------|--------|-----------|
 | 1. Playable Round Loop | 9/9 | Complete    | 2026-12-14 |
 | 2. Physical Swallowing & Size Stages | 7/7 | In Progress | - |
-| 3. Dense City | 4/8 | In Progress | - |
+| 3. Dense City | 5/8 | In Progress | - |
 | 4. Rival Holes | 0/0 | Not started | - |
 | 5. Real Assets & Phone Hardening | 0/0 | Not started | - |
