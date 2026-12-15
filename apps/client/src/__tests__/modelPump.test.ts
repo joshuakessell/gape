@@ -33,4 +33,22 @@ describe('pumpOnce', () => {
     expect(store.statusOf('b')).toBe('ready');
     expect(pump.pumpOnce(upload)).toBe(false);
   });
+
+  it('marks a model failed, not stuck decoded, when its upload throws, and carries on with the next one', async () => {
+    const { pump, store } = await fresh();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    store.noteDecoded(fake('a'));
+    store.noteDecoded(fake('b'));
+    const upload = vi.fn((m: LoadedModel) => {
+      if (m.id === 'a') throw new Error('context lost');
+    });
+    expect(pump.pumpOnce(upload)).toBe(true);
+    expect(store.statusOf('a')).toBe('failed');
+    expect(store.readyModel('any', 'a')).toBeNull();
+    expect(warn).toHaveBeenCalledOnce();
+    expect(pump.pumpOnce(upload)).toBe(true);
+    expect(store.statusOf('b')).toBe('ready');
+    expect(pump.pumpOnce(upload)).toBe(false);
+    warn.mockRestore();
+  });
 });
