@@ -12,7 +12,12 @@ import { cameraAt } from './cameraKit';
 const MAX_TRIANGLES = 450_000;
 const MAX_TRIANGLES_FIRST_STAGE = 200_000;
 const MAX_DRAW_CALLS = 70;
-const GRID = 6;
+// One unit apart. At 6 the sweep missed 3,019 triangles of a real stage-5 excess (449,485 reported, 452,504 at 1),
+// because the culling cost jumps whenever a chunk box crosses a frustum edge, which a coarse lattice steps over.
+const GRID = 1;
+// A deliberate soft budget: the sampled worst case must stay this far under every cap, so a model change or a
+// position the grid still misses cannot push a real frame past the cap (the 6 to 1 step moved stage 5 by 0.7 percent).
+const HEADROOM = 0.95;
 const CANVASES = [
   { name: '390x844', w: 390, h: 844 },
   { name: '844x390', w: 844, h: 390 },
@@ -61,30 +66,70 @@ function gridPositions(): { x: number; z: number }[] {
   return out;
 }
 
+type Canvas = (typeof CANVASES)[number];
+interface Spot {
+  pos: { x: number; z: number };
+  canvas: Canvas;
+}
+
 interface Worst extends Cost {
   where: string;
+  spot: Spot | null;
   mean: number;
   samples: number;
 }
 
-const newWorst = (): Worst => ({ triangles: 0, drawCalls: 0, where: '', mean: 0, samples: 0 });
+const newWorst = (): Worst => ({ triangles: 0, drawCalls: 0, where: '', spot: null, mean: 0, samples: 0 });
 
 /** Fold one hole position's cost into the running worst cases and the triangle sum. */
-function record(result: { triangles: Worst; drawCalls: Worst }, cost: Cost, where: string): void {
-  if (cost.triangles > result.triangles.triangles) Object.assign(result.triangles, { ...cost, where });
-  if (cost.drawCalls > result.drawCalls.drawCalls) Object.assign(result.drawCalls, { ...cost, where });
+function record(result: { triangles: Worst; drawCalls: Worst }, cost: Cost, at: { where: string; spot: Spot }): void {
+  if (cost.triangles > result.triangles.triangles) Object.assign(result.triangles, { ...cost, ...at });
+  if (cost.drawCalls > result.drawCalls.drawCalls) Object.assign(result.drawCalls, { ...cost, ...at });
   result.triangles.mean += cost.triangles;
   result.triangles.samples += 1;
+}
+
+function costAt(spot: Spot, radius: number): Cost {
+  updateVisibleChunks(cameraAt(spot.pos, radius, spot.canvas));
+  return costNow();
+}
+
+const STEP = 0.25;
+const REACH = 1.5;
+
+interface Probe {
+  radius: number;
+  describe: (spot: Spot) => string;
+}
+
+/** Quarter-unit neighbours of a spot, itself included. */
+function* around(spot: Spot): Generator<Spot> {
+  for (let dx = -REACH; dx <= REACH; dx += STEP) {
+    for (let dz = -REACH; dz <= REACH; dz += STEP) yield { pos: { x: spot.pos.x + dx, z: spot.pos.z + dz }, canvas: spot.canvas };
+  }
+}
+
+function keepIfWorse(worst: Worst, spot: Spot, probe: Probe): void {
+  const cost = costAt(spot, probe.radius);
+  if (cost.triangles > worst.triangles) Object.assign(worst, { ...cost, spot, where: probe.describe(spot) });
+}
+
+/** Hill-climb from the grid maximum at quarter-unit steps: the cost jumps between grid points, so look beside the worst one. */
+function refine(worst: Worst, probe: Probe): void {
+  for (let round = 0; round < 4 && worst.spot; round++) {
+    const before = worst.triangles;
+    for (const spot of around(worst.spot)) keepIfWorse(worst, spot, probe);
+    if (worst.triangles === before) return;
+  }
 }
 
 function sweepStage(stage: number): { triangles: Worst; drawCalls: Worst } {
   const radius = STAGES[stage]!.radius;
   const result = { triangles: newWorst(), drawCalls: newWorst() };
   const cases = CANVASES.flatMap((canvas) => gridPositions().map((pos) => ({ canvas, pos })));
-  for (const { canvas, pos } of cases) {
-    updateVisibleChunks(cameraAt(pos, radius, canvas));
-    record(result, costNow(), `stage ${stage + 1} (${radius}) hole (${pos.x}, ${pos.z}) canvas ${canvas.name}`);
-  }
+  const describe = (spot: Spot): string => `stage ${stage + 1} (${radius}) hole (${spot.pos.x}, ${spot.pos.z}) canvas ${spot.canvas.name}`;
+  for (const spot of cases) record(result, costAt(spot, radius), { where: describe(spot), spot });
+  refine(result.triangles, { radius, describe });
   cullState.mask.fill(1);
   result.triangles.mean /= result.triangles.samples;
   return result;
@@ -105,8 +150,7 @@ describe('render budget over the real culling', () => {
   it.each(STAGES.map((_, stage) => stage))('keeps stage index %i under the triangle and draw-call budget everywhere', (stage) => {
     const { triangles, drawCalls } = sweeps[stage]!;
     const limit = stage === 0 ? MAX_TRIANGLES_FIRST_STAGE : MAX_TRIANGLES;
-    expect(triangles.triangles, `triangles at ${triangles.where}`).toBeLessThanOrEqual(limit);
-    expect(triangles.triangles, `triangles at ${triangles.where}`).toBeLessThanOrEqual(MAX_TRIANGLES);
+    expect(triangles.triangles, `triangles at ${triangles.where}`).toBeLessThanOrEqual(limit * HEADROOM);
     expect(drawCalls.drawCalls, `draw calls at ${drawCalls.where}`).toBeLessThanOrEqual(MAX_DRAW_CALLS);
   });
 

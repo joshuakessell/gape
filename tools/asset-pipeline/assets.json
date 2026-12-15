@@ -1,7 +1,7 @@
 {
   "version": 1,
   "assets": [
-    { "id": "landscaping-rock", "src": "landscaping-rock.glb", "archetype": "pebble", "class": "small", "yaw": 0, "saturation": 0.12 },
+    { "id": "landscaping-rock", "src": "landscaping-rock.glb", "archetype": "pebble", "class": "small", "yaw": 0, "tris": 120, "saturation": 0.12 },
     { "id": "traffic-cone", "src": "traffic-cone.glb", "archetype": "cone", "class": "small", "yaw": 0 },
     { "id": "bollard-fence-post", "src": "bollard-fence-post.glb", "archetype": "can", "class": "small", "yaw": 0 },
     { "id": "parking-meter", "src": "parking-meter.glb", "archetype": "can", "class": "small", "yaw": 0 },
@@ -10,8 +10,8 @@
     { "id": "lawn-ornament", "src": "lawn-ornament.glb", "archetype": "litter", "class": "small", "yaw": 0 },
     { "id": "curbside-trash-can", "src": "curbside-trash-can.glb", "archetype": "bin", "class": "medium", "yaw": 0 },
     { "id": "wheelie-recycle-bin", "src": "wheelie-recycle-bin.glb", "archetype": "bin", "class": "medium", "yaw": 0 },
-    { "id": "street-lamp", "src": "street-lamp.glb", "archetype": "lamp", "class": "medium", "yaw": 0, "fit": "height", "anchor": "base" },
-    { "id": "floodlight-mast", "src": "floodlight-mast.glb", "archetype": "lamp", "class": "medium", "yaw": 0, "fit": "height" },
+    { "id": "street-lamp", "src": "street-lamp.glb", "archetype": "lamp", "class": "medium", "yaw": 0, "tris": 480, "fit": "height", "anchor": "base" },
+    { "id": "floodlight-mast", "src": "floodlight-mast.glb", "archetype": "lamp", "class": "medium", "yaw": 0, "tris": 480, "fit": "height" },
     { "id": "fire-hydrant", "src": "fire-hydrant.glb", "archetype": "hydrant", "class": "medium", "yaw": 0, "tris": 1000 },
     { "id": "park-bench", "src": "park-bench.glb", "archetype": "bench", "class": "medium", "yaw": 0 },
     { "id": "bus-stop-bench", "src": "bus-stop-bench.glb", "archetype": "bench", "class": "medium", "yaw": 0 },
