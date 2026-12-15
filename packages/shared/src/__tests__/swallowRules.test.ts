@@ -4,11 +4,15 @@ import {
   type BodyDims,
   type PhaseInput,
   type Quat,
+  clampPitVy,
   dimsFor,
+  horizontalScale,
+  isCommitted,
   lowestPointY,
   nextPhase,
   resists,
   scoreDepth,
+  shouldRetire,
   wobbleLever,
   wobbleSide,
 } from '../swallowRules.js';
@@ -96,5 +100,32 @@ describe('wobbleLever', () => {
   it('is 0.8 of the half width, never less than 0.8 of 0.5', () => {
     expect(wobbleLever(0.25)).toBe(0.8 * 0.5);
     expect(wobbleLever(1.8)).toBe(0.8 * 1.8);
+  });
+});
+
+describe('pit control rules', () => {
+  it('clamps only the upward speed', () => {
+    expect(clampPitVy(5)).toBe(3);
+    expect(clampPitVy(-10)).toBe(-10);
+  });
+
+  it('scales a horizontal speed down to the max and leaves slower ones alone', () => {
+    expect(horizontalScale(20, 0, 14)).toBeCloseTo(0.7, 6);
+    expect(horizontalScale(3, 4, 14)).toBe(1);
+    expect(horizontalScale(0, 0, 14)).toBe(1);
+  });
+
+  it('calls a prop committed only when its lowest point is below -0.05', () => {
+    expect(isCommitted(-0.06)).toBe(true);
+    expect(isCommitted(-0.05)).toBe(false);
+    expect(isCommitted(0)).toBe(false);
+  });
+
+  it('retires non-finite, lost and stuck bodies only', () => {
+    expect(shouldRetire(NaN, 0)).toBe(true);
+    expect(shouldRetire(-21, 0)).toBe(true);
+    expect(shouldRetire(-1, 4.1)).toBe(true);
+    expect(shouldRetire(-1, 3.9)).toBe(false);
+    expect(shouldRetire(0.5, 0)).toBe(false);
   });
 });

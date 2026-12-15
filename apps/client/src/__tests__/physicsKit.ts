@@ -4,7 +4,7 @@ import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, placedProps, poses } from '../game/propsRuntime';
 import { ensurePhysics } from '../game/physicsBoot';
 import type { HoleView } from '../physics/propBodies';
-import { stepPhysics } from '../physics/world';
+import { bodyVelocityY, stepPhysics } from '../physics/world';
 
 const FRAME = 1 / 60;
 
@@ -61,4 +61,9 @@ export function lowestY(uid: number): number {
   const o = uid * POSE_STRIDE;
   const q = { x: poses[o + 3]!, y: poses[o + 4]!, z: poses[o + 5]!, w: poses[o + 6]! };
   return lowestPointY(dimsOf(uid), poses[o + 1]!, q);
+}
+
+/** Vertical linear velocity of a prop's body. */
+export function velY(uid: number): number {
+  return bodyVelocityY(uid);
 }

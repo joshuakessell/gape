@@ -93,3 +93,12 @@ export const WOBBLE_SPEED = 2.0;
 export const WOBBLE_LEVER = 0.8;
 /** Thin props still get a lever of at least this half width, so a lamp rocks visibly. */
 export const WOBBLE_MIN_HALF_WIDTH = 0.5;
+
+/** Fastest upward speed a prop in the opening may have, so a moving rim never launches it. */
+export const PIT_MAX_VY = 3;
+/** Fastest horizontal speed a prop in the opening may have relative to the hole itself. */
+export const PIT_MAX_HSPEED = 14;
+/** A body below this height is lost to the world and ends. */
+export const KILL_Y = -20;
+/** Seconds a prop may stay committed below ground in the opening before it ends. */
+export const PIT_TIMEOUT = 4;

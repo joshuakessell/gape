@@ -1,5 +1,5 @@
 import type { PropDef, PropShape } from './manifest.js';
-import { WOBBLE_LEVER, WOBBLE_MIN_HALF_WIDTH } from './physicsConfig.js';
+import { KILL_Y, PIT_MAX_VY, PIT_TIMEOUT, WOBBLE_LEVER, WOBBLE_MIN_HALF_WIDTH } from './physicsConfig.js';
 
 /** Where a prop is in its life: on the ground, over the opening, or swallowed. */
 export type PropPhase = 'rest' | 'pit' | 'gone';
@@ -93,4 +93,25 @@ export function wobbleSide(prevT: number, nextT: number, period: number): number
 /** Distance from the prop's centre at which a wobble kick is applied. */
 export function wobbleLever(halfWidth: number): number {
   return WOBBLE_LEVER * Math.max(halfWidth, WOBBLE_MIN_HALF_WIDTH);
+}
+
+/** Upward speed of a prop in the opening, capped so the rim never throws it out. */
+export function clampPitVy(vy: number): number {
+  return Math.min(vy, PIT_MAX_VY);
+}
+
+/** Factor (at most 1) that brings a horizontal velocity down to `max` while keeping its direction. */
+export function horizontalScale(vx: number, vz: number, max: number): number {
+  const speed = Math.hypot(vx, vz);
+  return speed <= max || speed === 0 ? 1 : max / speed;
+}
+
+/** True once a prop's lowest point is below ground by more than GROUND_EPS: it has dropped into the opening. */
+export function isCommitted(lowestY: number): boolean {
+  return lowestY < -GROUND_EPS;
+}
+
+/** True when a body must end: non-finite, below KILL_Y, or committed in the opening for longer than PIT_TIMEOUT. */
+export function shouldRetire(y: number, committedSeconds: number): boolean {
+  return !Number.isFinite(y) || y < KILL_Y || committedSeconds > PIT_TIMEOUT;
 }

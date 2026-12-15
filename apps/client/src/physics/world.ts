@@ -1,18 +1,6 @@
-import {
-  GRAVITY_Y,
-  GROUND_FRICTION,
-  GROUND_GROUPS,
-  GROUND_HALF_EXTENT,
-  MAX_SUBSTEPS,
-  PHYSICS_STEP,
-  RING_TELEPORT,
-  WALL_GROUPS,
-  WALL_HALF_HEIGHT,
-  WALL_HALF_THICKNESS,
-  WALL_MARGIN,
-} from '@gape/shared';
+import { GRAVITY_Y, MAX_SUBSTEPS, PHYSICS_STEP, RING_TELEPORT } from '@gape/shared';
 import type { World } from '@dimforge/rapier3d-compat';
-import { PLAY_BOUNDS, START_RADIUS } from '../holeState';
+import { START_RADIUS } from '../holeState';
 import { placedProps, propPhases } from '../game/propsRuntime';
 import {
   type HoleView,
@@ -25,7 +13,9 @@ import {
 } from './propBodies';
 import { type HoleBody, createHoleBody, moveHoleBody, placeHoleBody, resizeHoleBody } from './holeBody';
 import type { Rapier } from './rapierLoader';
+import { type HoleVelocity, controlPit, holeVelocity, resetPitControl, retireLost } from './pitControl';
 import { kick, resetWobble } from './wobble';
+import { addGround, addWalls } from './worldStatic';
 
 interface PhysicsState {
   world: World | null;
@@ -39,35 +29,6 @@ interface PhysicsState {
 // One world for the whole page; created once after the engine loads.
 const state: PhysicsState = { world: null, props: null, ring: null, ringAt: { x: 0, z: 0 }, accumulator: 0 };
 const NO_POINTS: readonly number[] = Object.freeze([]);
-
-function addGround(R: Rapier, world: World): void {
-  const body = world.createRigidBody(R.RigidBodyDesc.fixed());
-  const desc = R.ColliderDesc.cuboid(GROUND_HALF_EXTENT, 0.5, GROUND_HALF_EXTENT)
-    .setTranslation(0, -0.5, 0)
-    .setCollisionGroups(GROUND_GROUPS)
-    .setFriction(GROUND_FRICTION);
-  world.createCollider(desc, body);
-}
-
-function wallDesc(R: Rapier, half: { x: number; z: number }, at: { x: number; z: number }) {
-  return R.ColliderDesc.cuboid(half.x, WALL_HALF_HEIGHT, half.z)
-    .setTranslation(at.x, WALL_HALF_HEIGHT, at.z)
-    .setCollisionGroups(WALL_GROUPS);
-}
-
-// Four fixed walls just outside the play area stop props in both phases.
-function addWalls(R: Rapier, world: World): void {
-  const { halfW, halfH } = PLAY_BOUNDS;
-  const edgeX = halfW + WALL_MARGIN + WALL_HALF_THICKNESS;
-  const edgeZ = halfH + WALL_MARGIN + WALL_HALF_THICKNESS;
-  const long = { x: halfW + WALL_MARGIN + 2 * WALL_HALF_THICKNESS, z: WALL_HALF_THICKNESS };
-  const wide = { x: WALL_HALF_THICKNESS, z: halfH + WALL_MARGIN + 2 * WALL_HALF_THICKNESS };
-  const body = world.createRigidBody(R.RigidBodyDesc.fixed());
-  world.createCollider(wallDesc(R, long, { x: 0, z: edgeZ }), body);
-  world.createCollider(wallDesc(R, long, { x: 0, z: -edgeZ }), body);
-  world.createCollider(wallDesc(R, wide, { x: edgeX, z: 0 }), body);
-  world.createCollider(wallDesc(R, wide, { x: -edgeX, z: 0 }), body);
-}
 
 // Bodies created asleep all wake on the first step: step once, then sleep them
 // again so the whole city costs almost nothing until the hole reaches it.
@@ -119,16 +80,40 @@ function ringStep(ring: HoleBody, view: HoleView, k: number): void {
   moveHoleBody(ring, from.x + (view.x - from.x) * k, from.z + (view.z - from.z) * k);
 }
 
-function runSteps(world: World, ring: HoleBody, view: HoleView): void {
+interface StepCtx {
+  world: World;
+  ring: HoleBody;
+  props: PropBodies;
+  hv: HoleVelocity;
+}
+
+function controlPits(props: PropBodies, hv: HoleVelocity): void {
+  for (let uid = 0; uid < props.bodies.length; uid++) {
+    if (propPhases.get(uid) === 'pit') controlPit(props, uid, hv);
+  }
+}
+
+function runSteps(ctx: StepCtx, view: HoleView): void {
   state.accumulator += view.dt;
   const n = substepsFor(state.accumulator);
   for (let i = 0; i < n; i++) {
-    ringStep(ring, view, (i + 1) / n);
-    world.step();
+    ringStep(ctx.ring, view, (i + 1) / n);
+    controlPits(ctx.props, ctx.hv);
+    ctx.world.step();
     state.accumulator -= PHYSICS_STEP;
   }
   if (n > 0) state.ringAt = { x: view.x, z: view.z };
   if (n === MAX_SUBSTEPS) state.accumulator = 0; // drop time beyond the cap instead of spiralling
+}
+
+// Backstops after the steps: lost or stuck bodies end, and their points join the frame's.
+function retireAll(props: PropBodies, dt: number, scored: number[]): void {
+  for (let uid = 0; uid < props.bodies.length; uid++) {
+    const phase = propPhases.get(uid);
+    if (phase === undefined || phase === 'gone') continue;
+    const points = retireLost(props, uid, dt);
+    if (points > 0) scored.push(points);
+  }
 }
 
 /** Advance the world by one frame; returns the points of every prop that fell in this frame. */
@@ -137,9 +122,10 @@ export function stepPhysics(view: HoleView): readonly number[] {
   if (!world || !props || !ring) return NO_POINTS;
   syncRing(ring, view);
   updatePhases(props, view);
-  runSteps(world, ring, view);
+  runSteps({ world, ring, props, hv: holeVelocity(view) }, view);
   syncPoses(props);
   const scored = scoreFallen(props);
+  retireAll(props, view.dt, scored);
   return scored.length > 0 ? scored : NO_POINTS;
 }
 
@@ -152,6 +138,7 @@ export function resetPhysics(hole: { x: number; z: number; radius: number }): vo
   state.ringAt = { x: hole.x, z: hole.z };
   state.accumulator = 0;
   resetWobble();
+  resetPitControl();
   resetPropBodies(props);
   settleSleep(world, props); // modified bodies wake on the next step, so step once then sleep (Pitfall 1)
 }
@@ -159,6 +146,19 @@ export function resetPhysics(hole: { x: number; z: number; radius: number }): vo
 /** Give one prop a wobble kick on side 1 or -1 (tests and DEV tuning); does nothing before the engine is ready. */
 export function kickProp(uid: number, side: number): void {
   if (state.props) kick(state.props, uid, side);
+}
+
+/** A body's vertical speed (tests); 0 before the engine is ready. */
+export function bodyVelocityY(uid: number): number {
+  return state.props?.bodies[uid]?.linvel().y ?? 0;
+}
+
+/** Set a body's height and wake it (tests only); does nothing before the engine is ready. */
+export function debugTeleport(uid: number, y: number): void {
+  const body = state.props?.bodies[uid];
+  if (!body) return;
+  const t = body.translation();
+  body.setTranslation({ x: t.x, y, z: t.z }, true);
 }
 
 function driftOf(props: PropBodies, uid: number): number {

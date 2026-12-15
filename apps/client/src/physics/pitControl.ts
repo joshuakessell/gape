@@ -1,0 +1,82 @@
+import {
+  PIT_MAX_HSPEED,
+  RING_TELEPORT,
+  clampPitVy,
+  horizontalScale,
+  isCommitted,
+  lowestPointY,
+  shouldRetire,
+} from '@gape/shared';
+import { markGone, placedProps, propPhases } from '../game/propsRuntime';
+import type { HoleView, PropBodies } from './propBodies';
+
+/** Horizontal velocity of the hole in units per second. */
+export interface HoleVelocity {
+  x: number;
+  z: number;
+}
+
+/** Seconds each prop has spent committed below ground; the backstop in retireLost reads it. */
+const committedT = new Float32Array(placedProps.length);
+const NO_MOTION: HoleVelocity = Object.freeze({ x: 0, z: 0 });
+let lastHole: { x: number; z: number } | null = null;
+
+/**
+ * The hole's velocity this frame, measured from how far its centre moved since the last frame.
+ * Zero on the first frame after create or reset and across a placement jump.
+ */
+export function holeVelocity(view: HoleView): HoleVelocity {
+  const from = lastHole;
+  lastHole = { x: view.x, z: view.z };
+  if (!from || view.dt <= 0) return NO_MOTION;
+  const dx = view.x - from.x;
+  const dz = view.z - from.z;
+  if (Math.hypot(dx, dz) > RING_TELEPORT) return NO_MOTION;
+  return { x: dx / view.dt, z: dz / view.dt };
+}
+
+/**
+ * Before a substep, steady one prop in the opening: a prop that has dropped part-way in rides with
+ * the hole, then its upward speed and its horizontal speed relative to the hole are capped,
+ * so a moving rim can neither throw it out nor leave it behind.
+ */
+export function controlPit(pb: PropBodies, uid: number, hv: HoleVelocity): void {
+  const body = pb.bodies[uid]!;
+  const t = body.translation();
+  const v = body.linvel();
+  const committed = isCommitted(lowestPointY(pb.dims[uid]!, t.y, body.rotation()));
+  const rx = committed ? 0 : v.x - hv.x;
+  const rz = committed ? 0 : v.z - hv.z;
+  const k = horizontalScale(rx, rz, PIT_MAX_HSPEED);
+  const next = { x: hv.x + rx * k, y: clampPitVy(v.y), z: hv.z + rz * k };
+  if (next.x !== v.x || next.y !== v.y || next.z !== v.z) body.setLinvel(next, true);
+}
+
+function advanceCommitted(pb: PropBodies, uid: number, dt: number): number {
+  const body = pb.bodies[uid]!;
+  const t = body.translation();
+  const committed = isCommitted(lowestPointY(pb.dims[uid]!, t.y, body.rotation()));
+  committedT[uid] = committed ? committedT[uid]! + dt : 0;
+  return t.y;
+}
+
+/**
+ * After the steps, end a prop that is lost: non-finite, below the world, or stuck in the opening
+ * for too long. Returns the points to add: a prop in the opening scores (the player swallowed it),
+ * a lost prop at rest is hidden for nothing.
+ */
+export function retireLost(pb: PropBodies, uid: number, dt: number): number {
+  const y = advanceCommitted(pb, uid, dt);
+  if (!shouldRetire(y, committedT[uid]!)) return 0;
+  const points = propPhases.get(uid) === 'pit' ? pb.defs[uid]!.points : 0;
+  pb.bodies[uid]!.setEnabled(false);
+  markGone(uid);
+  committedT[uid] = 0;
+  return points;
+}
+
+/** Forget every committed clock and the last hole position (Play Again). */
+export function resetPitControl(): void {
+  committedT.fill(0);
+  lastHole = null;
+}
