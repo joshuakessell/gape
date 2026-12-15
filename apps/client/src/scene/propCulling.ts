@@ -1,15 +1,31 @@
 import { Box3, type Camera, Frustum, Matrix4, Vector3 } from 'three';
-import { type Chunk, type CityProp, circumscribedRadius } from '@gape/shared';
+import { type Chunk, type CityProp, type PropDef, circumscribedRadius, fitScale, hullSize } from '@gape/shared';
 import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
+import { modelsFor } from '../content/models';
 import { isDisplaced, propPhases, remaining } from '../game/propsRuntime';
 
 /**
- * The most a chunk's hulls may reach past its rectangle: the largest circumscribed prop radius in the manifest
- * (3.54 for a tower), so a prop whose centre is in the chunk but whose hull pokes out is still inside the cap.
- * Derived, so a bigger archetype widens it instead of being silently clipped.
+ * How far an archetype's props reach sideways from their centre: the larger of the hull's circumscribed radius
+ * and, for each model that serves it, the fitted scale times the model's horizontal reach. A model can poke
+ * past the hull (a lamp arm or sign plate on a `height` fit, a model filling a cylinder hull's square box), so
+ * culling by the hull alone would hide it while part of it is still on screen. Fitted height never exceeds
+ * the hull height, so only the sideways reach widens.
  */
-export const CHUNK_PAD = Math.max(...MANIFEST.props.map(circumscribedRadius));
+export function propReach(def: PropDef): number {
+  const hull = hullSize(def);
+  const modelReaches = modelsFor(def.id).map((m) => fitScale({ w: m.bbox[0], h: m.bbox[1], d: m.bbox[2] }, hull, m.fit) * m.reach);
+  return Math.max(circumscribedRadius(def), ...modelReaches);
+}
+
+const REACH = new Map(MANIFEST.props.map((d) => [d.id, propReach(d)]));
+
+/**
+ * The most a chunk's hulls may reach past its rectangle: the largest prop reach in the manifest (3.54 for a
+ * tower, more for a model that overhangs), so a prop whose centre is in the chunk but whose hull or model pokes
+ * out is still inside the cap. Derived, so a bigger archetype or model widens it instead of being silently clipped.
+ */
+export const CHUNK_PAD = Math.max(...REACH.values());
 
 /**
  * Extra reach on every side of a chunk's hulls, added after the cap so it is never clipped away. It is
@@ -22,7 +38,7 @@ const DEFS = new Map(MANIFEST.props.map((d) => [d.id, d]));
 
 /**
  * One 3D box per chunk: the union of its props' upright hull boxes (ground to top, centre plus or minus the
- * circumscribed radius) held inside the chunk rectangle padded by CHUNK_PAD and from just under the ground to
+ * reach) held inside the chunk rectangle padded by CHUNK_PAD and from just under the ground to
  * its tallest prop plus 1, then grown by the camera slack. It is tighter than the padded rectangle (a road chunk holds
  * only small props) and still contains every hull, so culling by it never hides a prop that is on screen.
  * An empty chunk has no box: it has nothing to draw.
@@ -33,7 +49,7 @@ function chunkBox(chunk: Chunk): Box3 | null {
   for (let i = chunk.first; i < chunk.first + chunk.count; i++) {
     const p = CITY.props[i]!;
     const def = DEFS.get(p.defId)!;
-    const r = circumscribedRadius(def);
+    const r = REACH.get(def.id)!;
     hulls.expandByPoint(new Vector3(p.pos.x - r, 0, p.pos.z - r));
     hulls.expandByPoint(new Vector3(p.pos.x + r, def.height, p.pos.z + r));
   }

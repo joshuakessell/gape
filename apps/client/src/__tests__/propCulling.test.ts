@@ -1,25 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { OrthographicCamera, Vector3 } from 'three';
-import { STAGES, circumscribedRadius, mulberry32, type CityProp } from '@gape/shared';
+import { type OrthographicCamera, Vector3 } from 'three';
+import { STAGES, circumscribedRadius, fitScale, hullSize, mulberry32, type CityProp } from '@gape/shared';
 import { CITY } from '../content/city';
 import { MANIFEST } from '../content/manifest';
+import { modelsFor } from '../content/models';
 import { POSE_STRIDE, isDisplaced, poseState, poses, propPhases, propsByDef, resetProps } from '../game/propsRuntime';
-import { CAMERA_FAR, CAMERA_NEAR, CAMERA_OFFSET, CAMERA_PULLBACK, zoomForViewport } from '../scene/cameraConfig';
-import { CAMERA_SLACK, CHUNK_PAD, chunkBoxOf, cullState, drawStats, noteDrawn, updateVisibleChunks, visibleSlice } from '../scene/propCulling';
-
-
-/** A camera built like drei's OrthographicCamera on a w x h canvas, following a hole at (x, z) at a radius. */
-function cameraAt(hole: { x: number; z: number }, radius: number, canvas = { w: 390, h: 844 }): OrthographicCamera {
-  const { x, z } = hole;
-  const { w, h } = canvas;
-  const cam = new OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, CAMERA_NEAR, CAMERA_FAR);
-  cam.zoom = zoomForViewport(w, h, radius);
-  cam.position.set(x + CAMERA_OFFSET.x * CAMERA_PULLBACK, CAMERA_OFFSET.y * CAMERA_PULLBACK, z + CAMERA_OFFSET.z * CAMERA_PULLBACK);
-  cam.lookAt(x, 0, z);
-  cam.updateProjectionMatrix();
-  cam.updateMatrixWorld();
-  return cam;
-}
+import { CAMERA_SLACK, CHUNK_PAD, chunkBoxOf, cullState, drawStats, noteDrawn, propReach, updateVisibleChunks, visibleSlice } from '../scene/propCulling';
+import { cameraAt } from './cameraKit';
 
 const visibleChunks = (): number => cullState.mask.reduce((n, v) => n + v, 0);
 const radiusOf = (stage: number): number => STAGES[stage]!.radius;
@@ -55,16 +42,34 @@ describe('updateVisibleChunks', () => {
     expect(cullState.version).toBeGreaterThan(v);
   });
 
-  it('derives the chunk pad from the largest circumscribed prop radius in the manifest', () => {
-    const widest = Math.max(...MANIFEST.props.map(circumscribedRadius));
+  it('derives the chunk pad from the largest prop reach in the manifest', () => {
+    const widest = Math.max(...MANIFEST.props.map(propReach));
     expect(CHUNK_PAD).toBe(widest);
+    expect(CHUNK_PAD).toBeGreaterThanOrEqual(Math.max(...MANIFEST.props.map(circumscribedRadius)));
   });
 });
 
-/** The 8 corners of a prop's upright hull box: the circumscribed square around its centre, from the ground to its top. */
+describe('propReach', () => {
+  it('is at least the circumscribed radius, and at least the fitted reach of every model of the archetype', () => {
+    for (const def of MANIFEST.props) {
+      expect(propReach(def), def.id).toBeGreaterThanOrEqual(circumscribedRadius(def));
+      for (const m of modelsFor(def.id)) {
+        const scale = fitScale({ w: m.bbox[0], h: m.bbox[1], d: m.bbox[2] }, hullSize(def), m.fit);
+        expect(propReach(def), `${def.id}/${m.id}`).toBeGreaterThanOrEqual(scale * m.reach - 1e-9);
+      }
+    }
+  });
+
+  it.each(['lamp', 'sign'])('is wider than the circumscribed radius for %s, whose model overhangs its slender hull', (id) => {
+    const def = DEFS.get(id)!;
+    expect(propReach(def)).toBeGreaterThan(circumscribedRadius(def));
+  });
+});
+
+/** The 8 corners of a prop's upright reach box: the prop reach around its centre, from the ground to its top. */
 function hullCorners(p: CityProp): Vector3[] {
   const def = DEFS.get(p.defId)!;
-  const r = circumscribedRadius(def);
+  const r = propReach(def);
   const at = (dx: number, y: number, dz: number): Vector3 => new Vector3(p.pos.x + dx * r, y * def.height, p.pos.z + dz * r);
   return [-1, 1].flatMap((dx) => [0, 1].flatMap((y) => [-1, 1].map((dz) => at(dx, y, dz))));
 }
@@ -76,7 +81,7 @@ const anyCornerOnScreen = (p: CityProp, cam: OrthographicCamera): boolean =>
   hullCorners(p).some((c) => insideClip(c.project(cam)));
 
 describe('chunk boxes', () => {
-  it('contain the upright hull box of every prop in the chunk', () => {
+  it('contain the upright reach box of every prop in the chunk', () => {
     for (const p of CITY.props) {
       const box = chunkBoxOf(p.chunk)!;
       for (const c of hullCorners(p)) expect(box.containsPoint(c), `prop ${p.uid}`).toBe(true);
