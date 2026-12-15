@@ -173,7 +173,29 @@ Plans:
   3. On a throttled mobile connection (for example the DevTools Fast 4G profile) the title screen becomes interactive quickly while compressed city assets load progressively instead of blocking first load.
   4. A full round with real assets, physics and rivals holds a smooth frame rate on a mid-range phone from start to results (target 60 fps, no sustained dips below about 30).
   5. Moving between title, round, pause, results and Play Again shows no frame hitches, even with the full assets and physics loaded.
-**Plans**: TBD
+**Plans**: 9 plans
+
+Plans:
+**Wave 1**
+- [ ] 05-01-PLAN.md — Asset pipeline tracer: tools/asset-pipeline with exact-pinned gltf-transform, meshoptimizer and sharp; simplify, WebP, quantise and meshopt, normalise, hash-named outputs and a generated index; skip, --only, --force and safe prune; the real traffic cone committed
+- [ ] 05-02-PLAN.md — Shared fit maths (hull size, contain and height fit, fill ratio) and an optional PropDef.variants so one seeded draw picks both tint and model without moving any prop
+- [ ] 05-03-PLAN.md — Adaptive DPR governor: pure one-way state machine over tiers 2, 1.5, 1.25, frame driver calling setDpr, start tier remembered under gape.dpr, suppressed while hidden or transitioning
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 05-04-PLAN.md — All 17 archetypes mapped to 55 of Joshua's models, converted and committed; validated client index, bake, fit and Lambert material proven on every GLB in node; pipeline check and report commands and the add-a-new-asset README
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 05-05-PLAN.md — Real models in the city: model store, lazy loader chunk, boot after physics, one instanced slot per (archetype, model) with the primitive as fallback, variants spread over every model
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 05-06-PLAN.md — Progressive loading: nearest-to-spawn order, 6 concurrent fetches with one retry, one GPU upload per frame, uploads ignored by the DPR governor, models and tier on the DEV readout
+- [ ] 05-07-PLAN.md — No hitches, bounded cost: idle warm-up of the model shader, no dispose or reload across Play Again, culling widened by model reach, visible-triangle and draw-call budget at every stage
+
+**Wave 5** *(blocked on Wave 4 completion)*
+- [ ] 05-08-PLAN.md — Optional new archetypes (mailbox, bicycle, planter, shrub, picnic, fountain) through the README path, each kept only if the full suite stays green
+
+**Wave 6** *(blocked on Wave 5 completion)*
+- [ ] 05-09-PLAN.md — Measured on a throttled phone profile: pinned Playwright, gzip server, Fast 4G title-interactive and progressive-load spec, transition hitch smoke with E2E-only hooks, immutable caching for hashed files
 **UI hint**: yes
 
 ## Progress
