@@ -36,12 +36,12 @@ function buzzIfPlayerAte(events: readonly HoleSwallow[]): void {
 
 /**
  * Resolve and apply this frame's hole-vs-hole swallows; call after props are scored, before benchmarks.
- * Returns whether the frame produced a HUD event (see noteHoleEvents).
+ * elapsed is the round time in seconds. Returns whether the frame produced a HUD event (see noteHoleEvents).
  */
-export function applyHoleSwallows(): boolean {
+export function applyHoleSwallows(elapsed: number): boolean {
   if (rivals.length === 0) return false; // a lone player has nobody to eat or be eaten by
   const events = resolveHoleSwallows(allHoles());
   for (const e of events) applyOne(e);
   if (!endIfPlayerEaten(events)) buzzIfPlayerAte(events);
-  return noteHoleEvents(events);
+  return noteHoleEvents(events, elapsed);
 }

@@ -8,6 +8,7 @@ import { setRivalConfig } from '../game/rivalTuning';
 import { getHud } from '../game/store';
 import { holeState } from '../holeState';
 import { enabledRingCount, ringSlot } from '../physics/rings';
+import { noteOnScreen, resetChipState } from '../ui/chipRegistry';
 import { bootPhysics, isolated } from './physicsKit';
 
 const DT = 1 / 60;
@@ -20,6 +21,7 @@ beforeEach(() => {
   vi.stubGlobal('navigator', { vibrate });
 });
 afterEach(() => {
+  resetChipState();
   vi.unstubAllGlobals();
   if (round.state.status === 'paused') resumeGame();
   round.state = { ...round.state, status: 'ended' };
@@ -231,6 +233,7 @@ describe('swallow events', () => {
     rivals[0]!.pos = { ...at };
     rivals[0]!.growth = { radius: 2.7, tier: 2, score: 50 };
     rivals[1]!.pos = { ...at };
+    noteOnScreen(rivals[1]!.id, true);
     stepGame(DT);
     const [big, small] = [rivals[0]!, rivals[1]!];
     expect(getHud().holeEvent).toEqual({
@@ -348,5 +351,75 @@ describe('final place', () => {
     stepGame(DT);
     toTitle();
     expect(getHud()).toMatchObject({ ...clear, rivalCount: 0 });
+  });
+});
+
+describe('which swallow events are announced', () => {
+  /** Two rivals on one spot, the first big enough to eat the second. */
+  function rivalMeetsRival(): void {
+    setRivalConfig({ ...DEFAULT_RIVAL_CONFIG, count: 2 });
+    startRound();
+    const at = isolated('pebble').pos;
+    rivals[0]!.pos = { ...at };
+    rivals[0]!.growth = { radius: 2.7, tier: 2, score: 50 };
+    rivals[1]!.pos = { ...at };
+  }
+
+  it('keeps the swallow but makes no event, seq step or cue when the victim was off screen', () => {
+    rivalMeetsRival();
+    noteOnScreen(rivals[1]!.id, false);
+    stepGame(DT);
+    expect(rivals[1]!.alive).toBe(false);
+    expect(rivals[0]!.growth.score).toBe(50 + swallowGain(0));
+    expect(getHud().eventSeq).toBe(0);
+    expect(getHud().holeEvent).toBeNull();
+    expect(getHud().lastCue).not.toBe('hole');
+  });
+
+  it('announces it when the victim was on screen', () => {
+    rivalMeetsRival();
+    noteOnScreen(rivals[1]!.id, true);
+    stepGame(DT);
+    expect(getHud().eventSeq).toBe(1);
+    expect(getHud().holeEvent?.kind).toBe('rival');
+    expect(getHud().lastCue).toBe('hole');
+  });
+
+  /** A player eats rival 0 now; rival 1 is eaten by rival 2 after the given seconds of round time. */
+  function youThenRival(gap: number): void {
+    setRivalConfig({ ...DEFAULT_RIVAL_CONFIG, count: 3 });
+    startRound();
+    announcedBigPlayer();
+    rivalAt(0, 0);
+    stepGame(DT);
+    const at = isolated('pebble').pos;
+    rivals[1]!.pos = { ...at };
+    rivals[2]!.pos = { ...at };
+    rivals[2]!.growth = { radius: 2.7, tier: 2, score: 50 };
+    noteOnScreen(rivals[1]!.id, true);
+    round.state = { ...round.state, elapsed: round.state.elapsed + gap };
+    stepGame(DT);
+  }
+
+  it('drops rival news 1 s after a "you" toast and keeps the "you" event', () => {
+    youThenRival(1);
+    expect(rivals[1]!.alive).toBe(false);
+    expect(getHud().eventSeq).toBe(1);
+    expect(getHud().holeEvent?.kind).toBe('you');
+  });
+
+  it('keeps rival news 2.5 s after a "you" toast', () => {
+    youThenRival(2.5);
+    expect(getHud().eventSeq).toBe(2);
+    expect(getHud().holeEvent?.kind).toBe('rival');
+  });
+
+  it('always toasts a "you" event, on screen or not', () => {
+    startRound();
+    announcedBigPlayer();
+    rivalAt(0, 0);
+    noteOnScreen(rivals[0]!.id, false);
+    stepGame(DT);
+    expect(getHud().holeEvent?.kind).toBe('you');
   });
 });

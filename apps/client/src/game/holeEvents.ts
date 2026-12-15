@@ -3,6 +3,7 @@
 // cue counters; session.ts publishes it and resets it. Kept out of session.ts for file size.
 import { type HoleSwallow, type Place, type RoundStatus, placeOf } from '@gape/shared';
 import { PLAYER_ID } from '../holeState';
+import { wasOnScreen } from '../ui/chipRegistry';
 import { allHoles, rivalById } from './holes';
 
 export type { Place };
@@ -23,6 +24,10 @@ let seq = 0;
 let latest: HoleEvent | null = null;
 let place: Readonly<Place> | null = null;
 let rivals = 0;
+let lastYouAt = -Infinity;
+
+/** Rival news waits this many seconds of round time after a 'you' toast, so it never cuts that one short. */
+export const YOU_TOAST_HOLD = 2.0;
 
 /** Record which rival swallowed the player. */
 export function noteSwallowedBy(name: string): void {
@@ -40,22 +45,26 @@ function youEvent(events: readonly HoleSwallow[]): HoleEvent | null {
   return victims.length > 0 ? { kind: 'you', victims } : null;
 }
 
-// The first rival-versus-rival swallow in resolution order, or null.
-function rivalEvent(events: readonly HoleSwallow[]): HoleEvent | null {
+// The first rival-versus-rival swallow whose victim was on screen, unless a 'you' toast is still fresh.
+function rivalEvent(events: readonly HoleSwallow[], elapsed: number): HoleEvent | null {
+  if (elapsed - lastYouAt < YOU_TOAST_HOLD) return null;
   for (const e of events) {
     const [eater, victim] = [refOf(e.killer), refOf(e.victim)];
-    if (eater && victim) return { kind: 'rival', eater, victim };
+    if (eater && victim && wasOnScreen(e.victim)) return { kind: 'rival', eater, victim };
   }
   return null;
 }
 
 /**
  * Turn one frame's swallows into at most one event, created once so the HUD snapshot does not churn.
- * Returns whether an event was made; a frame where only the player was eaten makes none.
+ * elapsed is round time in seconds. Returns whether an event was made; a frame where only the player
+ * was eaten, or rival news the player could not see or that would replace a fresh 'you' toast, makes none.
  */
-export function noteHoleEvents(events: readonly HoleSwallow[]): boolean {
-  const next = youEvent(events) ?? rivalEvent(events);
+export function noteHoleEvents(events: readonly HoleSwallow[], elapsed: number): boolean {
+  const mine = youEvent(events);
+  const next = mine ?? rivalEvent(events, elapsed);
   if (!next) return false;
+  if (mine) lastYouAt = elapsed;
   seq += 1;
   latest = next;
   return true;
@@ -79,6 +88,7 @@ export function resetHoleEvents(): void {
   latest = null;
   place = null;
   rivals = 0;
+  lastYouAt = -Infinity;
 }
 
 /** The name of the rival that swallowed the player this round, or null. */

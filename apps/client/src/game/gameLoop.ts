@@ -53,7 +53,7 @@ export function stepGame(rawDt: number): void {
   stepRivals(dt);
   easeHoleRadius(dt);
   applyPoints(stepPhysics(holeViews(dt)));
-  const swallowed = applyHoleSwallows();
+  const swallowed = applyHoleSwallows(round.state.elapsed);
   applyBenchmarks();
   if (swallowed) noteHoleCue();
   noteStageUp(holeState.growth.tier);
