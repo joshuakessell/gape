@@ -30,7 +30,7 @@ first six.
 | Median bot score at 30 s | 194 (bots dead) | 401 |
 | Pace ratio at 15 s | 1.14 | 0.77 |
 | Pace ratio at 30 s | **1.69** | **0.73** |
-| Best rival reaches stage 2 (90 pts) | yes | yes (median best rival 720 at 60 s, stage 4) |
+| Best rival reaches stage 2 (90 pts) | yes | yes (median rival 720 at 60 s, stage 4) |
 
 Rival-only speed sweep with the grace in place (eight bots, 30 s pace ratio): speed 0.85 gives 1.08, 0.70 gives 1.17,
 0.65 gives 0.73, 0.60 gives 0.68 with nobody ever swallowed in 60 s (too passive). The step between 0.70 and 0.65 is partly
