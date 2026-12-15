@@ -1,7 +1,7 @@
 // Pure UI formatting. Title Case for stage names lives here, not in
 // @gape/shared, because it is presentation only.
 import { TIERS } from '@gape/shared';
-import type { HoleEvent } from '../game/holeEvents';
+import type { HoleEvent, Place } from '../game/holeEvents';
 import type { HudSnapshot } from '../game/store';
 
 /** Seconds as M:SS, floored, never negative. */
@@ -105,4 +105,32 @@ export function resultsSubline(hud: HudSnapshot): string {
   if (hud.score === 0) return 'Drag onto the small stuff first, then work your way up.';
   if (hud.endReason === 'cleared') return 'You ate everything in sight.';
   return pointsShortLine(hud.score, hud.benchmark);
+}
+
+/** English ordinal: 1st, 2nd, 3rd, 4th, 11th, 12th, 13th, 21st. */
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  return `${n}${suffix}`;
+}
+
+/** The place line, e.g. "2nd of 4". */
+export function placeLine(place: Readonly<Place>): string {
+  return `${ordinal(place.rank)} of ${place.total}`;
+}
+
+/** One Results stat: its label and value. */
+export interface StatRow {
+  label: string;
+  value: string;
+}
+
+/** The Results stats, Place first when the round had rivals, then Stage reached and Time survived. */
+export function statRows(hud: HudSnapshot): StatRow[] {
+  const rows: StatRow[] = [
+    { label: 'Stage reached', value: stageLabel(hud.tier) },
+    { label: 'Time survived', value: formatClock(hud.elapsed) },
+  ];
+  if (hud.rivalCount > 0 && hud.place) rows.unshift({ label: 'Place', value: placeLine(hud.place) });
+  return rows;
 }

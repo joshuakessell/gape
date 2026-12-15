@@ -1,21 +1,19 @@
 import { type CSSProperties, useEffect, useRef } from 'react';
 import { startRound, toTitle } from '../game/session';
 import type { HudSnapshot } from '../game/store';
-import { formatClock, resultsHeading, resultsSubline, stageLabel } from './format';
+import { resultsHeading, resultsSubline, statRows } from './format';
 
 const row = (i: number): CSSProperties => ({ '--i': i }) as CSSProperties;
 
 function Stats({ hud }: { hud: HudSnapshot }) {
   return (
     <dl className="stats">
-      <div className="stats__row" style={row(2)}>
-        <dt>Stage reached</dt>
-        <dd>{stageLabel(hud.tier)}</dd>
-      </div>
-      <div className="stats__row" style={row(3)}>
-        <dt>Time survived</dt>
-        <dd>{formatClock(hud.elapsed)}</dd>
-      </div>
+      {statRows(hud).map((stat, k) => (
+        <div key={stat.label} className="stats__row" style={row(k + 2)}>
+          <dt>{stat.label}</dt>
+          <dd>{stat.value}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

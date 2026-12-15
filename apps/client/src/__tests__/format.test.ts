@@ -8,6 +8,9 @@ import {
   formatClock,
   isLowTime,
   liveMessage,
+  ordinal,
+  placeLine,
+  statRows,
   swallowToastText,
   pointsShortLine,
   resultsHeading,
@@ -170,5 +173,38 @@ describe('swallow toast and live text', () => {
 
   it('changes the cue key when only eventSeq changes', () => {
     expect(cueKey({ ...playing, eventSeq: 2 })).not.toBe(cueKey({ ...playing, eventSeq: 1 }));
+  });
+});
+
+describe('ordinal and place', () => {
+  it('follows the English ordinal rule', () => {
+    const got = [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(ordinal);
+    expect(got).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st', '111th']);
+  });
+
+  it('writes the place line, tied places reading alike', () => {
+    expect(placeLine({ rank: 2, total: 4 })).toBe('2nd of 4');
+    expect(placeLine({ rank: 2, total: 4 })).toBe(placeLine({ rank: 2, total: 4 }));
+  });
+});
+
+describe('statRows', () => {
+  const ended = { ...INITIAL_HUD, screen: 'results' as const, tier: 2, elapsed: 75 };
+  const placed = { ...ended, rivalCount: 3, place: { rank: 2, total: 4 } };
+
+  it('puts Place first when there were rivals', () => {
+    expect(statRows(placed).map((r) => r.label)).toEqual(['Place', 'Stage reached', 'Time survived']);
+    expect(statRows(placed)[0]).toEqual({ label: 'Place', value: '2nd of 4' });
+  });
+
+  it('gives the Place row to every end reason', () => {
+    for (const endReason of ['timeout', 'swallowed', 'cleared'] as const) {
+      expect(statRows({ ...placed, endReason })[0]?.label).toBe('Place');
+    }
+  });
+
+  it('has only the two original rows with no rivals', () => {
+    expect(statRows(ended).map((r) => r.label)).toEqual(['Stage reached', 'Time survived']);
+    expect(statRows({ ...ended, place: { rank: 1, total: 1 } })).toHaveLength(2);
   });
 });
