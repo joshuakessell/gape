@@ -21,3 +21,5 @@ export * from './city/variants.js';
 export * from './city/generate.js';
 export * from './holes.js';
 export * from './rivals.js';
+export * from './rivalGoals.js';
+export * from './rivalAi.js';
