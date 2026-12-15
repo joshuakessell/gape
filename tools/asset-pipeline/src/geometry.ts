@@ -155,14 +155,17 @@ export function normalise(data: Float32Array, anchor: Anchor): Normalised {
   return { positions, scale, bbox: [width * scale, (b.max[1] - b.min[1]) * scale, depth * scale], reach };
 }
 
+/** Any typed array an attribute accessor can hold (float positions, normalised byte colours, ...). */
+export type VertexData = Float32Array | Uint8Array | Int8Array | Uint16Array | Int16Array | Uint32Array;
+
 export interface Stream {
-  data: Float32Array;
-  /** Floats per vertex. */
+  data: VertexData;
+  /** Elements per vertex. */
   size: number;
 }
 
-/** Drop vertices no index references, renumbering indices in first-use order. */
-export function compactVertices(indices: Uint32Array, streams: readonly Stream[]): { indices: Uint32Array; streams: Float32Array[] } {
+/** Drop vertices no index references, renumbering indices in first-use order. Every stream is remapped the same way. */
+export function compactVertices(indices: Uint32Array, streams: readonly Stream[]): { indices: Uint32Array; streams: VertexData[] } {
   const remap = new Map<number, number>();
   const out = indices.map((old) => {
     let next = remap.get(old);
@@ -173,7 +176,7 @@ export function compactVertices(indices: Uint32Array, streams: readonly Stream[]
     return next;
   });
   const packed = streams.map(({ data, size }) => {
-    const copy = new Float32Array(remap.size * size);
+    const copy = new (data.constructor as new (length: number) => VertexData)(remap.size * size);
     for (const [old, now] of remap) copy.set(data.subarray(old * size, old * size + size), now * size);
     return copy;
   });

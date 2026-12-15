@@ -5,10 +5,10 @@ import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import type { AssetRow } from './assetList.js';
 import { CLASS_BUDGETS, PIPELINE_VERSION } from './budgets.js';
-import { applyMatrix, compactVertices, determinant3, flipWinding, normalise, type Normalised, rotateYaw } from './geometry.js';
+import { applyMatrix, determinant3, flipWinding, normalise, type Normalised, rotateYaw } from './geometry.js';
 import { type ModelEntry, contentName, rowSha, sha256 } from './outputs.js';
 import { insideDir } from './paths.js';
-import { simplifyToBudget } from './simplify.js';
+import { floats, simplifyStage } from './simplifyStage.js';
 import { processTexture, type TextureResult } from './texture.js';
 
 export interface ConvertInput {
@@ -44,31 +44,6 @@ function stripNonColour(doc: Document): void {
   for (const mat of doc.getRoot().listMaterials()) {
     mat.setMetallicRoughnessTexture(null).setNormalTexture(null).setOcclusionTexture(null).setEmissiveTexture(null);
   }
-}
-
-function floats(prim: Primitive, name: string): Float32Array {
-  const array = prim.getAttribute(name)?.getArray();
-  if (!(array instanceof Float32Array)) throw new Error(`primitive ${name} must be 32-bit float`);
-  return array;
-}
-
-async function simplifyStage(prim: Primitive, targetTris: number): Promise<number> {
-  const indices = prim.getIndices();
-  if (!indices) throw new Error('primitive has no indices after weld');
-  const streams = [
-    { data: floats(prim, 'POSITION'), size: 3 },
-    { data: floats(prim, 'NORMAL'), size: 3 },
-    { data: floats(prim, 'TEXCOORD_0'), size: 2 },
-  ];
-  const result = await simplifyToBudget(
-    { indices: new Uint32Array(indices.getArray() ?? []), positions: streams[0]!.data, normals: streams[1]!.data, uvs: streams[2]!.data },
-    targetTris,
-  );
-  // Unused vertices must go now, or they would skew the bounds the bake stage measures.
-  const packed = compactVertices(result.indices, streams);
-  indices.setArray(packed.indices);
-  ['POSITION', 'NORMAL', 'TEXCOORD_0'].forEach((name, i) => prim.getAttribute(name)?.setArray(packed.streams[i]!));
-  return result.error;
 }
 
 function meshNode(prim: Primitive): GltfNode | undefined {

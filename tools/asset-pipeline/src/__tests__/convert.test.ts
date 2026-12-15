@@ -6,11 +6,15 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import { makeIo } from '../convert.js';
 import { readIndex } from '../outputs.js';
 import { runConvert } from '../run.js';
-import { type Fixture, ROW, makeFixture, runOptions, writeList, writeRaw } from './fixtures.js';
+import { type Fixture, type GlbOptions, ROW, makeFixture, runOptions, writeList, writeRaw } from './fixtures.js';
 
 async function convertOne(grey: number, nodeOffset?: [number, number, number], nodeScale?: [number, number, number]): Promise<{ fx: Fixture; doc: Document }> {
+  return convertWith({ grey, ...(nodeOffset ? { nodeOffset } : {}), ...(nodeScale ? { nodeScale } : {}) });
+}
+
+async function convertWith(options: GlbOptions): Promise<{ fx: Fixture; doc: Document }> {
   const fx = await makeFixture();
-  await writeRaw(fx, ROW.src, { grey, ...(nodeOffset ? { nodeOffset } : {}), ...(nodeScale ? { nodeScale } : {}) });
+  await writeRaw(fx, ROW.src, options);
   await writeList(fx, [ROW]);
   await runConvert(runOptions(fx));
   const [entry] = (await readIndex(fx.indexFile)).models;
@@ -97,6 +101,28 @@ describe('convert (synthetic GLB, no raw files needed)', () => {
     expect(Math.abs(facingFraction(mirrored.doc) - reference)).toBeLessThan(0.05);
     const stretched = await convertOne(128, undefined, [3, 1, 0.5]);
     expect(Math.abs(facingFraction(stretched.doc) - reference)).toBeLessThan(0.05);
+  });
+
+  it('remaps every extra vertex attribute with the compaction, so counts and values still line up', async () => {
+    const { doc } = await convertWith({ extraAttributes: true });
+    const prim = doc.getRoot().listMeshes()[0]!.listPrimitives()[0]!;
+    const count = prim.getAttribute('POSITION')!.getCount();
+    expect(prim.listSemantics()).toEqual(expect.arrayContaining(['COLOR_0', 'NORMAL', 'POSITION', 'TEXCOORD_0']));
+    for (const name of prim.listSemantics()) expect(prim.getAttribute(name)!.getCount(), name).toBe(count);
+    const uv0 = prim.getAttribute('TEXCOORD_0')!;
+    const colour = prim.getAttribute('COLOR_0')!;
+    for (let i = 0; i < count; i += 7) {
+      const a = uv0.getElement(i, [0, 0]);
+      expect(colour.getElement(i, [0, 0, 0, 0])[0]!).toBeCloseTo(a[0]!, 2);
+      expect(colour.getElement(i, [0, 0, 0, 0])[1]!).toBeCloseTo(a[1]!, 2);
+    }
+  });
+
+  it('names the missing attribute instead of failing generically', async () => {
+    const fx = await makeFixture();
+    await writeRaw(fx, ROW.src, { noNormals: true });
+    await writeList(fx, [ROW]);
+    await expect(runConvert(runOptions(fx))).rejects.toThrow(/row "blob".*no NORMAL attribute/);
   });
 
   it('writes an index entry that matches the output file', async () => {

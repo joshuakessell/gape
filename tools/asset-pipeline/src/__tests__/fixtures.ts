@@ -21,6 +21,10 @@ export interface GlbOptions {
   nodeOffset?: [number, number, number];
   /** Scale of the mesh node: non-uniform to test normals, negative to test mirroring. */
   nodeScale?: [number, number, number];
+  /** Add COLOR_0 (r = u, g = v) and TEXCOORD_1 (= uv) so compaction must remap them too. */
+  extraAttributes?: boolean;
+  /** Leave out the NORMAL attribute. */
+  noNormals?: boolean;
 }
 
 const LON = 40;
@@ -73,15 +77,19 @@ export async function buildGlb(options: GlbOptions = {}): Promise<Uint8Array> {
     .setNormalTexture(texture('normal'))
     .setMetallicRoughnessTexture(texture('mr'));
   const s = sphere();
-  const accessor = (type: 'VEC3' | 'VEC2' | 'SCALAR', array: Float32Array | Uint32Array): ReturnType<Document['createAccessor']> =>
+  const accessor = (type: 'VEC4' | 'VEC3' | 'VEC2' | 'SCALAR', array: Float32Array | Uint32Array): ReturnType<Document['createAccessor']> =>
     doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
   const prim = doc
     .createPrimitive()
     .setAttribute('POSITION', accessor('VEC3', s.positions))
-    .setAttribute('NORMAL', accessor('VEC3', s.normals))
     .setAttribute('TEXCOORD_0', accessor('VEC2', s.uvs))
     .setIndices(accessor('SCALAR', s.indices))
     .setMaterial(material);
+  if (!options.noNormals) prim.setAttribute('NORMAL', accessor('VEC3', s.normals));
+  if (options.extraAttributes) {
+    const colours = Float32Array.from({ length: s.uvs.length * 2 }, (_, k) => (k % 4 === 3 ? 1 : k % 4 === 2 ? 0 : s.uvs[Math.floor(k / 4) * 2 + (k % 4)]!));
+    prim.setAttribute('COLOR_0', accessor('VEC4', colours)).setAttribute('TEXCOORD_1', accessor('VEC2', s.uvs));
+  }
   const node = doc.createNode('mesh').setMesh(doc.createMesh().addPrimitive(prim)).setTranslation(options.nodeOffset ?? [0, 0, 0]).setScale(options.nodeScale ?? [1, 1, 1]);
   doc.createScene().addChild(doc.createNode('root').addChild(node));
   return new NodeIO().writeBinary(doc);

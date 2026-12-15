@@ -64,6 +64,14 @@ describe('applyMatrix and compactVertices', () => {
     expect([...out.indices]).toEqual([0, 1, 0]);
     expect([...out.streams[0]!]).toEqual([30, 10]);
   });
+
+  it('remaps streams of any element type and size with the same numbering', () => {
+    const colours = new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    const out = compactVertices(new Uint32Array([2, 0, 2]), [{ data: colours, size: 4 }, { data: new Float32Array([0, 1, 2]), size: 1 }]);
+    expect(out.streams[0]).toBeInstanceOf(Uint8Array);
+    expect([...out.streams[0]!]).toEqual([9, 10, 11, 12, 1, 2, 3, 4]);
+    expect([...out.streams[1]!]).toEqual([2, 0]);
+  });
 });
 
 /** Column-major 4x4 from a diagonal scale. */
