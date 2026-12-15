@@ -15,7 +15,9 @@ import {
 } from '@gape/shared';
 import { holeState, resetHole } from '../holeState';
 import { resetPhysics } from '../physics/world';
+import { STAGE_UP_BUZZ_MS, buzz } from './haptics';
 import { resetProps } from './propsRuntime';
+import { resetStageFx, triggerPulse } from './stageFx';
 import { type Cue, type PauseReason, type PhysicsStatus, type Screen, setHud } from './store';
 
 /** Mutable round state for the local game. */
@@ -51,6 +53,8 @@ export function noteStageUp(tier: number): void {
   announcedTier = tier;
   stageSeq += 1;
   lastCue = 'stage';
+  triggerPulse();
+  buzz(STAGE_UP_BUZZ_MS);
 }
 
 const SCREENS: Record<RoundStatus, Screen> = {
@@ -109,6 +113,7 @@ export function resetGame(): void {
   stageSeq = 0;
   announcedTier = 0;
   lastCue = null;
+  resetStageFx();
   pauseReason = null;
   epoch += 1;
 }

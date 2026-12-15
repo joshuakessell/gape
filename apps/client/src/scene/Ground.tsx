@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef } from 'react';
 import type { ShaderMaterial } from 'three';
+import { stageFx } from '../game/stageFx';
 import { holeState, PLAY_BOUNDS } from '../holeState';
 import { type HoleUniforms, holeFragmentShader, holeVertexShader, makeHoleUniforms } from './holeShader';
 
@@ -15,6 +16,7 @@ function syncUniforms(mat: ShaderMaterial | null): void {
   if (!u) return;
   u.uHoleCenter.value.set(holeState.pos.x, holeState.pos.z);
   u.uHoleRadius.value = holeState.growth.radius;
+  u.uPulse.value = stageFx.pulse;
 }
 
 export function Ground() {
