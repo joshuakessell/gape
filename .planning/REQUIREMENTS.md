@@ -32,11 +32,11 @@ Requirements for the single-player phone demo. Each maps to roadmap phases.
 
 - [x] **PHY-01**: Props are rigid bodies that rest, tip and tumble realistically
 - [x] **PHY-02**: Props over the hole's opening fall into it under physics; props larger than the opening catch on the rim
-- [ ] **PHY-03**: Physics stays smooth on a mid-range phone with the full city loaded (sleeping/culling for distant bodies)
+- [x] **PHY-03**: Physics stays smooth on a mid-range phone with the full city loaded (sleeping/culling for distant bodies)
 
 ### City & Content
 
-- [ ] **CITY-01**: The play area is a city layout of roads, sidewalks, blocks, parks and buildings
+- [x] **CITY-01**: The play area is a city layout of roads, sidewalks, blocks, parks and buildings
 - [x] **CITY-02**: Props are placed where they belong (lamps and benches on sidewalks, cars on roads, trees in parks, buildings on lots)
 - [x] **CITY-03**: The city has wide prop variety across every size class, from litter up to buildings
 - [ ] **CITY-04**: Props use real 3D models from Joshua's generated asset packs, converted to web-ready, phone-sized assets
@@ -115,10 +115,10 @@ Filled in by the roadmap. Phase numbers are roadmap phases (restart at 1); the a
 | GRW-02 | Phase 2 | Complete |
 | GRW-03 | Phase 2 | Complete |
 | GRW-04 | Phase 2 | Complete |
-| CITY-01 | Phase 3 | Pending |
+| CITY-01 | Phase 3 | Complete |
 | CITY-02 | Phase 3 | Complete |
 | CITY-03 | Phase 3 | Complete |
-| PHY-03 | Phase 3 | Pending |
+| PHY-03 | Phase 3 | Complete |
 | AI-01 | Phase 4 | Pending |
 | AI-02 | Phase 4 | Pending |
 | AI-03 | Phase 4 | Pending |

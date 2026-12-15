@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 03
 current_phase_name: Dense City
-status: executing
-stopped_at: Completed 03-07-PLAN.md
-last_updated: "2026-12-15T04:16:56.760Z"
+status: verifying
+stopped_at: Completed 03-08-PLAN.md
+last_updated: "2026-12-15T04:23:20.575Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 03 execution started
-state_head: e27044c255bf54fe20a61adcc95b11551e8405dc
+state_head: 327b2581e2db038593820d5770e16b491745c1e1
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 24
-  completed_plans: 23
+  completed_plans: 24
   percent: 20
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 
 Phase: 03 (Dense City) — EXECUTING
 Plan: 8 of 8
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-15 — Phase 03 execution started
 
 Progress: [██░░░░░░░░] 20%
@@ -72,6 +72,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 03 P05 | 11 min | 2 tasks | 20 files |
 | Phase 03 P06 | 6 min | 3 tasks | 13 files |
 | Phase 03 P07 | 5 min | 3 tasks | 12 files |
+| Phase 03 P08 | 4 min | 3 tasks | 10 files |
 
 ## Accumulated Context
 
@@ -106,6 +107,8 @@ Recent decisions affecting current work:
 - [Phase 03]: Tower is the fifth class in CLASS_ORDER (only Abyss swallows it); every lot holds one building or tower via two fill rules first in PROP_RULES; tints come from a second stream (seed + 1) so they never move a prop
 - [Phase 03]: 03-06: planner rule table passed every tuning assertion unchanged on seed 1337 (902 props, 5108 points); no chance or density tuned
 - [Phase 03]: 03-07: per-frame physics loops skip sleeping rest props clear of the hole (isIdleFar, opening radius + 0.5); Play Again resets only touched bodies
+- [Phase 03]: Chunk culling boxes are tight (member hull union plus 0.5 slack, capped at the rect padded by CHUNK_PAD) because the padded rectangle measured 23 visible chunks at Pothole against the bound of 16
+- [Phase 03]: Camera pulled back 3x along the iso direction with near 1 and far 300; depth range proven analytically for every stage and phone aspect
 
 ### Pending Todos
 
@@ -130,8 +133,8 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T04:16:56.642Z
-Stopped at: Completed 03-07-PLAN.md
+Last session: 2026-12-15T04:23:20.453Z
+Stopped at: Completed 03-08-PLAN.md
 Resume file: None
 
 ## Deferred Verification
