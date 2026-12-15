@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Physical Swallowing & Size Stages
-status: executing
-stopped_at: Completed 02-04-PLAN.md
-last_updated: "2026-12-15T02:03:28.180Z"
+status: verifying
+stopped_at: Completed 02-05-PLAN.md
+last_updated: "2026-12-15T02:06:29.404Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 02 execution started
-state_head: 7956cb2b4afd45d9cd2e41a1921db13e60ad7e91
+state_head: d882f7be936424052f44d918bab163a9e15499e4
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 15
+  completed_plans: 16
   percent: 20
 ---
 
@@ -29,7 +29,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 
 Phase: 02 (Physical Swallowing & Size Stages) — EXECUTING
 Plan: 7 of 7
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-15 — Phase 02 execution started
 
 Progress: [██░░░░░░░░] 20%
@@ -64,6 +64,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 02 P02 | 6 min | 2 tasks | 15 files |
 | Phase 02 P03 | 12min | 2 tasks | 9 files |
 | Phase 02 P04 | 25min | 3 tasks | 18 files |
+| Phase 02 P05 | 15min | 2 tasks | 13 files |
 
 ## Accumulated Context
 
@@ -86,6 +87,7 @@ Recent decisions affecting current work:
 - [Phase 02]: 02-03: Play stays focusable while Loading... shows; second tap joins the in-flight load
 - [Phase 02]: 02-04: carry weight scales with hole speed (0 parked, full from 4 u/s) so a lamp tipping over a parked rim is not pinned
 - [Phase 02]: 02-04: seeded layout separates props by circumscribed radius plus 0.1 with 2 units clear at the start point
+- [Phase 02]: 02-05: noteStageUp runs after benchmarks each frame so a same-frame goal and stage-up announce the stage-up; rim pulse decays only in Hole useFrame
 
 ### Pending Todos
 
@@ -110,6 +112,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T02:03:28.108Z
-Stopped at: Completed 02-04-PLAN.md
+Last session: 2026-12-15T02:06:29.319Z
+Stopped at: Completed 02-05-PLAN.md
 Resume file: None
