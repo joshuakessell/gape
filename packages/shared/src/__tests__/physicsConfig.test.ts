@@ -38,10 +38,14 @@ describe('collision groups', () => {
 
 describe('CLASS_MATERIAL', () => {
   it('has a heavy, low-bounce material for every size class', () => {
-    for (const cls of ['small', 'medium', 'large', 'huge'] as const) {
+    for (const cls of ['small', 'medium', 'large', 'huge', 'tower'] as const) {
       expect(CLASS_MATERIAL[cls].density).toBeGreaterThanOrEqual(1);
       expect(CLASS_MATERIAL[cls].restitution).toBeLessThanOrEqual(0.1);
     }
+  });
+
+  it('makes a tower at least as heavy as a huge prop', () => {
+    expect(CLASS_MATERIAL.tower.density).toBeGreaterThanOrEqual(CLASS_MATERIAL.huge.density);
   });
 });
 

@@ -19,9 +19,13 @@ export const CITY_PARAMS: CityParams = {
 /**
  * Where each archetype goes, in placement order (the order is part of the seeded result). Each rule names
  * the zone kind, a slot pattern, a keep chance and a yaw mode (unlisted: chance 1, free yaw). This is the
- * interim table for the eight archetypes that exist; 03-05 and 03-06 add buildings and the rest.
+ * table so far; 03-06 adds the remaining archetypes.
  */
 export const PROP_RULES: readonly PropRule[] = [
+  // Buildings claim the lots before anything else: a tower on about a third, a small building on the rest.
+  // A lot that got a tower rejects the building (same-zone overlap), so every lot holds exactly one.
+  { defId: 'tower', zone: 'lot', pattern: { kind: 'fill' }, chance: 0.35, yaw: 'axis' },
+  { defId: 'building', zone: 'lot', pattern: { kind: 'fill' }, chance: 1, yaw: 'axis' },
   // Cars park along the road edges, lined up with the road, and most slots stay empty so lanes read as streets.
   { defId: 'car', zone: 'road', pattern: { kind: 'line', offset: 2.0, spacing: 3.8 }, chance: 0.14, yaw: 'axis' },
   { defId: 'lamp', zone: 'sidewalk', pattern: { kind: 'line', offset: 0, spacing: 12 }, chance: 1 },

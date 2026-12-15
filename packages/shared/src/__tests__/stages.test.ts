@@ -18,6 +18,8 @@ describe('stageAllows', () => {
     expect(stageAllows(2, 'large')).toBe(true);
     expect(stageAllows(2, 'huge')).toBe(false);
     expect(stageAllows(3, 'huge')).toBe(true);
+    expect(stageAllows(3, 'tower')).toBe(false);
+    expect(stageAllows(4, 'tower')).toBe(true);
   });
 
   it('lets only the last stage take a class not in the list yet', () => {
@@ -33,9 +35,10 @@ describe('stageAllows', () => {
 
 describe('classRank', () => {
   it('follows CLASS_ORDER and is infinite for unknown names', () => {
-    expect(CLASS_ORDER).toEqual(['small', 'medium', 'large', 'huge']);
+    expect(CLASS_ORDER).toEqual(['small', 'medium', 'large', 'huge', 'tower']);
     expect(classRank('small')).toBe(0);
     expect(classRank('huge')).toBe(3);
+    expect(classRank('tower')).toBe(4);
     expect(classRank('building')).toBe(Number.POSITIVE_INFINITY);
   });
 });

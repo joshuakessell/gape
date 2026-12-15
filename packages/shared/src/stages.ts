@@ -21,8 +21,8 @@ export const STAGES: readonly Stage[] = [
   { index: 4, name: 'abyss', threshold: 380, radius: 5.2, maxClassRank: Number.POSITIVE_INFINITY },
 ];
 
-/** Size classes smallest to largest; a later phase adds bigger classes at the end. */
-export const CLASS_ORDER: readonly PropClass[] = ['small', 'medium', 'large', 'huge'];
+/** Size classes smallest to largest; a later phase adds bigger classes at the end. The tower comes last, so only Abyss swallows it. */
+export const CLASS_ORDER: readonly PropClass[] = ['small', 'medium', 'large', 'huge', 'tower'];
 
 /** Rank of a size class in CLASS_ORDER; Infinity for a name not in the list, so only the last stage takes it. */
 export function classRank(cls: string): number {

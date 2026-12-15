@@ -26,5 +26,21 @@ export const MANIFEST: ContentManifest = {
         { shape: 'cone', halfX: 1.4, height: 2.4, offset: { x: 0, y: 0.8, z: 0 }, color: '#2f7d3b' },
       ],
     },
+    // Buildings fill the city's lots: a small one (huge class, so Crater swallows it) and a tower (its own class, Abyss only).
+    // Toy scale: the tower's circumscribed radius 3.54 stays under the Abyss opening cap of 3.71. The roof band is visual only.
+    {
+      id: 'building', shape: 'box', class: 'huge', footprintRadius: 1.8, height: 5, points: 28, color: '#ffffff',
+      parts: [
+        { shape: 'box', halfX: 1.8, height: 4.6, offset: { x: 0, y: -0.2, z: 0 }, color: '#ffffff' },
+        { shape: 'box', halfX: 1.8, height: 0.4, offset: { x: 0, y: 2.3, z: 0 }, color: '#6b6b6b', collider: false },
+      ],
+    },
+    {
+      id: 'tower', shape: 'box', class: 'tower', footprintRadius: 2.5, height: 11, points: 60, color: '#ffffff',
+      parts: [
+        { shape: 'box', halfX: 2.5, height: 10.4, offset: { x: 0, y: -0.3, z: 0 }, color: '#ffffff' },
+        { shape: 'box', halfX: 2.5, height: 0.6, offset: { x: 0, y: 5.2, z: 0 }, color: '#6b6b6b', collider: false },
+      ],
+    },
   ],
 };

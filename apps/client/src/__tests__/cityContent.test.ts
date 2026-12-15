@@ -8,6 +8,7 @@ import {
   footprintBox,
   generateCity,
   insideRect,
+  isAxisYaw,
   lowestPointY,
   rectsOverlap,
 } from '@gape/shared';
@@ -24,6 +25,8 @@ const ALLOWED: Record<string, ZoneKind[]> = {
   kiosk: ['plaza'],
   car: ['road'],
   tree: ['park'],
+  building: ['lot'],
+  tower: ['lot'],
 };
 
 const DEFS = new Map<string, PropDef>(MANIFEST.props.map((d) => [d.id, d]));
@@ -57,6 +60,26 @@ describe('PROP_RULES and the generated props', () => {
       const quarterTurnsOdd = Math.abs(Math.round(c.rotationY / (Math.PI / 2))) % 2 === 1;
       expect(quarterTurnsOdd).toBe(z.axis === 'z');
     }
+  });
+
+  it('puts exactly one building or tower on every lot, centred and turned to the block', () => {
+    const lots = CITY.zones.filter((z) => z.kind === 'lot');
+    expect(lots.length).toBeGreaterThan(0);
+    for (const lot of lots) {
+      const on = CITY.props.filter((p) => p.zoneId === lot.id);
+      expect(on, `lot ${lot.id}`).toHaveLength(1);
+      expect(['building', 'tower']).toContain(on[0]!.defId);
+      expect(on[0]!.pos.x).toBeCloseTo((lot.rect.x0 + lot.rect.x1) / 2, 9);
+      expect(on[0]!.pos.z).toBeCloseTo((lot.rect.z0 + lot.rect.z1) / 2, 9);
+      expect(isAxisYaw(on[0]!.rotationY)).toBe(true);
+    }
+  });
+
+  it('places nothing but buildings and towers on lots, and both kinds occur', () => {
+    const onLots = CITY.props.filter((p) => zoneOf(p).kind === 'lot');
+    expect(onLots.every((p) => p.defId === 'building' || p.defId === 'tower')).toBe(true);
+    expect(onLots.some((p) => p.defId === 'tower')).toBe(true);
+    expect(onLots.some((p) => p.defId === 'building')).toBe(true);
   });
 
   it('rests every prop on the ground: lowest point of its seeded pose is 0', () => {

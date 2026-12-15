@@ -1,8 +1,8 @@
 /** Primitive render shape for a Phase 1 prop (real GLB assets swap in later). */
 export type PropShape = 'box' | 'cylinder' | 'cone';
 
-/** Size class; gates which props a given hole tier can swallow. */
-export type PropClass = 'small' | 'medium' | 'large' | 'huge';
+/** Size class; gates which props a given hole tier can swallow. A tower is the top class: only the last stage takes it. */
+export type PropClass = 'small' | 'medium' | 'large' | 'huge' | 'tower';
 
 /** A position relative to the prop's hull centre, which is the body origin. */
 export interface PartOffset {

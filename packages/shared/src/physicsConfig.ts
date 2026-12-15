@@ -77,6 +77,7 @@ export const CLASS_MATERIAL: Record<PropClass, ClassMaterial> = {
   medium: { density: 1, friction: 0.6, restitution: 0.05 },
   large: { density: 1.2, friction: 0.7, restitution: 0.02 },
   huge: { density: 1.5, friction: 0.8, restitution: 0.02 },
+  tower: { density: 1.8, friction: 0.8, restitution: 0.02 },
 };
 
 /** Cuboid segments that make up the hole's rim ring. */
