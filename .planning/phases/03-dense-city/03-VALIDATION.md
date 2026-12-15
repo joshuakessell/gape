@@ -2,9 +2,9 @@
 phase: "03"
 slug: "dense-city"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-15"
 ---
 
@@ -78,11 +78,33 @@ created: "2026-12-15"
 | Frame rate with the full city | PHY-03 | Phone GPU/CPU | Full 60 s round on a mid-range phone, DEV readout visible; no stutter |
 | City reads as believable; rim visible on every zone; hole visible behind buildings; no pop-in at screen edges | CITY-01/02 | Visual judgement | Drive around every zone kind at each stage |
 
+## Per-Task Verification Map (audited)
+
+Paths: S = `packages/shared/src/__tests__/`, C = `apps/client/src/__tests__/`. All green.
+
+| Req | Behaviour | Test files | Status |
+|-----|-----------|------------|--------|
+| CITY-01 | Zones partition play area, all kinds, intersections flagged, determinism, seed sweep | S cityZones | green |
+| CITY-01 | Chunks: contiguous uids, ranges partition | S cityChunks | green |
+| CITY-01 | Ground geometry, kerbs/marks, colours, bounds | C groundGeometry, palette | green |
+| CITY-01 | Shader rim/cut-out, contrast | C holeShader, propContrast | green |
+| CITY-02 | Zone-kind placement rules, no overlap, start clear, axis yaw, variants | S cityPlacement; C cityContent, cityPlacementReal (added) | green |
+| CITY-02 | Footprint wholly inside own zone; cars/buses on non-intersection road, axis-aligned; buildings only on lots | C cityPlacementReal (added) | green |
+| CITY-02 | Nothing floating or buried (lowestY = 0) | C cityContent, physicsRest | green |
+| CITY-02 | Rect footprints, multi-part shapes, merged geometry | S propShape, swallowRules, footprint; C propGeometry, physicsShapes, propTint | green |
+| CITY-03 | Every class has archetypes and placed props, stage tuning, 1.4x opening, supply | S stages; C manifest, cityArchetypes, cityBuildings, stageTuning | green |
+| PHY-03 | All bodies asleep at boot, budget, active set edges, gating | C physicsRest, physicsBudget, physicsActiveSet, physicsGating, physicsBoot*, physicsHole, physicsCarry | green |
+| PHY-03 | Culling, compaction, displaced props still drawn | C propCulling | green |
+| PHY-03 | DEV readout (covered by `readoutText`; no separate `physicsReadout` file) | C readoutText | green |
+| PHY-03 | Reset / Play Again with the full city | C reset | green |
+
+Audit gap filled: shipped-city zone containment and vehicle placement (`cityPlacementReal.test.ts`). The draft's `cityGenerate`, `cityRest` and `physicsReadout` files were delivered inside `cityZones`, `cityContent` and `readoutText`.
+
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** validated 2026-12-15
