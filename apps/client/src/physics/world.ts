@@ -1,7 +1,7 @@
 import { GRAVITY_Y, MAX_SUBSTEPS, PHYSICS_STEP, RING_TELEPORT } from '@gape/shared';
 import type { World } from '@dimforge/rapier3d-compat';
 import { START_RADIUS } from '../holeState';
-import { placedProps, propPhases } from '../game/propsRuntime';
+import { propPhases } from '../game/propsRuntime';
 import {
   type HoleView,
   type PropBodies,
@@ -13,7 +13,9 @@ import {
 } from './propBodies';
 import { type HoleBody, createHoleBody, moveHoleBody, placeHoleBody, resizeHoleBody } from './holeBody';
 import type { Rapier } from './rapierLoader';
-import { type HoleVelocity, controlPit, holeVelocity, resetPitControl, retireLost } from './pitControl';
+import { beginVisits } from './activeSet';
+import { type HoleVelocity, controlPit, holeVelocity, resetPitControl, retireAll } from './pitControl';
+import { statsOf } from './physicsStats';
 import { readTiming, recordInit, recordStep } from './physicsTiming';
 import { resetWobble } from './wobble';
 import { addGround, addWalls } from './worldStatic';
@@ -120,16 +122,6 @@ function runSteps(ctx: StepCtx, view: HoleView): void {
   if (n === MAX_SUBSTEPS) state.accumulator = 0; // drop time beyond the cap instead of spiralling
 }
 
-// Backstops after the steps: lost or stuck bodies end, and their points join the frame's.
-function retireAll(props: PropBodies, dt: number, scored: number[]): void {
-  for (let uid = 0; uid < props.bodies.length; uid++) {
-    const phase = propPhases.get(uid);
-    if (phase === undefined || phase === 'gone') continue;
-    const points = retireLost(props, uid, dt);
-    if (points > 0) scored.push(points);
-  }
-}
-
 /** Advance the world by one frame (timed for the DEV readout); returns the points of every prop that fell in. */
 export function stepPhysics(view: HoleView): readonly number[] {
   if (!state.world) return NO_POINTS;
@@ -143,11 +135,12 @@ function stepFrame(view: HoleView): readonly number[] {
   const { world, props, ring } = state;
   if (!world || !props || !ring) return NO_POINTS;
   syncRing(ring, view);
+  beginVisits();
   updatePhases(props, view);
   runSteps({ world, ring, props, hv: holeVelocity(view) }, view);
   syncPoses(props);
   const scored = scoreFallen(props);
-  retireAll(props, view.dt, scored);
+  retireAll(props, view, scored);
   return scored.length > 0 ? scored : NO_POINTS;
 }
 
@@ -175,25 +168,7 @@ export function propBodiesOrNull(): PropBodies | null {
   return state.props;
 }
 
-function driftOf(props: PropBodies, uid: number): number {
-  const placed = placedProps[uid]!;
-  const t = props.bodies[uid]!.translation();
-  return Math.hypot(t.x - placed.pos.x, t.y - props.dims[uid]!.halfHeight, t.z - placed.pos.z);
-}
-
-/** Counts and drift for tests and debugging. */
+/** Counts and drift for tests and debugging (walks every body: never call it per frame). */
 export function physicsStats() {
-  const props = state.props;
-  const handles = props ? props.bodies.map((b) => b.handle) : [];
-  let enabled = 0;
-  let awake = 0;
-  let maxPoseDrift = 0;
-  props?.bodies.forEach((body, uid) => {
-    if (body.isEnabled()) enabled += 1;
-    if (body.isEnabled() && !body.isSleeping()) awake += 1;
-    if (propPhases.get(uid) !== 'gone') maxPoseDrift = Math.max(maxPoseDrift, driftOf(props, uid));
-  });
-  const at = state.ring?.body.translation();
-  const ringRadius = state.ring?.radius ?? 0;
-  return { ready: props !== null, bodies: handles.length, enabled, awake, handles, maxPoseDrift, ringRadius, ringX: at?.x ?? 0, ringZ: at?.z ?? 0 };
+  return statsOf(state.props, state.ring);
 }

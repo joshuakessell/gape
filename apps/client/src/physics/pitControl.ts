@@ -9,6 +9,7 @@ import {
   shouldRetire,
 } from '@gape/shared';
 import { markGone, placedProps, propPhases } from '../game/propsRuntime';
+import { isIdleFar } from './activeSet';
 import type { HoleView, PropBodies } from './propBodies';
 
 /** Horizontal velocity of the hole in units per second. */
@@ -76,6 +77,20 @@ export function retireLost(pb: PropBodies, uid: number, dt: number): number {
   markGone(uid);
   committedT[uid] = 0;
   return points;
+}
+
+/**
+ * Backstops after the steps: lost or stuck bodies end, and their points join the frame's. A sleeping
+ * rest prop clear of the hole is finite, above the kill depth and has a zero clock, so it is skipped.
+ */
+export function retireAll(pb: PropBodies, view: HoleView, scored: number[]): void {
+  for (let uid = 0; uid < pb.bodies.length; uid++) {
+    const phase = propPhases.get(uid);
+    if (phase === undefined || phase === 'gone') continue;
+    if (committedT[uid] === 0 && isIdleFar(pb, uid, view)) continue;
+    const points = retireLost(pb, uid, view.dt);
+    if (points > 0) scored.push(points);
+  }
 }
 
 /** Forget every committed clock and the last hole position (Play Again). */

@@ -19,6 +19,7 @@ import { MANIFEST } from '../content/manifest';
 import { POSE_STRIDE, markGone, placedProps, poseState, poses, propPhases } from '../game/propsRuntime';
 import type { Rapier } from './rapierLoader';
 import { type ColliderCtx, createPropColliders } from './propColliders';
+import { isIdleFar, noteVisit } from './activeSet';
 import { stepWobble, wobbleT } from './wobble';
 
 /** One rigid body per placed prop, in parallel arrays indexed by uid. */
@@ -113,9 +114,17 @@ function stepProp(pb: PropBodies, uid: number, view: HoleView): void {
   else wobbleT[uid] = 0;
 }
 
-/** Move props between rest and pit by where their centre sits relative to the opening; too-big props wobble. */
+/**
+ * Move props between rest and pit by where their centre sits relative to the opening; too-big props
+ * wobble. Sleeping rest props clear of the hole cannot change, so they are skipped (see activeSet.ts).
+ */
 export function updatePhases(pb: PropBodies, view: HoleView): void {
-  for (let uid = 0; uid < pb.bodies.length; uid++) stepProp(pb, uid, view);
+  for (let uid = 0; uid < pb.bodies.length; uid++) {
+    const phase = propPhases.get(uid);
+    if (phase === undefined || phase === 'gone' || isIdleFar(pb, uid, view)) continue;
+    noteVisit();
+    stepProp(pb, uid, view);
+  }
 }
 
 /** Disable every pit body whose centre is below its scored depth; returns each one's points. */
