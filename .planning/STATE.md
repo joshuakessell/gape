@@ -3,16 +3,16 @@ gsd_state_version: "1.0"
 current_phase: 02
 current_phase_name: Physical Swallowing & Size Stages
 status: executing
-stopped_at: Completed 02-02-PLAN.md
-last_updated: "2026-12-15T01:51:54.823Z"
+stopped_at: Completed 02-03-PLAN.md
+last_updated: "2026-12-15T01:55:06.944Z"
 last_activity: 2026-12-15
 last_activity_desc: Phase 02 execution started
-state_head: a02a310f1fc3a22888c1883f10e18c11cfefa4d1
+state_head: 2ef83ba89dbe0f990d38880222750bf9d06fbda2
 progress:
   total_phases: 5
   completed_phases: 1
   total_plans: 16
-  completed_plans: 13
+  completed_plans: 14
   percent: 20
 ---
 
@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-12-06)
 ## Current Position
 
 Phase: 02 (Physical Swallowing & Size Stages) — EXECUTING
-Plan: 5 of 7
+Plan: 6 of 7
 Status: Ready to execute
 Last activity: 2026-12-15 — Phase 02 execution started
 
@@ -62,6 +62,7 @@ Note: the original Phase 0 and Phase 1 (iso camera, hole, swallow loop) are alre
 | Phase 02 P06 | 12min | 2 tasks | 8 files |
 | Phase 02 P07 | 6min | 2 tasks | 6 files |
 | Phase 02 P02 | 6 min | 2 tasks | 15 files |
+| Phase 02 P03 | 12min | 2 tasks | 9 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,7 @@ Recent decisions affecting current work:
 - [Phase 02]: Stage table 0/24/90/200/380 points and radii 1.5/2.0/2.7/3.8/5.2 live in one STAGES table in @gape/shared
 - [Phase 02]: Stage never drops within a round: tier is max(current, stageForScore(score))
 - [Phase 02]: Too-big props wobble: upward impulse of mass x 2.0 at the base edge every 0.16 s, alternating sides, never blocks the hole
+- [Phase 02]: 02-03: Play stays focusable while Loading... shows; second tap joins the in-flight load
 
 ### Pending Todos
 
@@ -105,6 +107,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-12-15T01:51:54.757Z
-Stopped at: Completed 02-02-PLAN.md
+Last session: 2026-12-15T01:55:06.868Z
+Stopped at: Completed 02-03-PLAN.md
 Resume file: None
