@@ -21,7 +21,7 @@
     {
       "number": "4",
       "name": "Rival Holes",
-      "status": "pending"
+      "status": "in_progress"
     },
     {
       "number": "5",
@@ -31,8 +31,8 @@
   ],
   "next": {
     "command": "/gsd-progress --next",
-    "label": "Advance to the next step (verify)",
-    "reason": "Phase 3 of 5 · 20% · ready to verify"
+    "label": "Advance to the next step",
+    "reason": "Phase 4 of 5 · 20% · executing"
   },
-  "updated_at": "2026-12-15T04:23:19.408Z"
+  "updated_at": "2026-12-15T05:56:29.000Z"
 }
