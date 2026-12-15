@@ -13,4 +13,7 @@ export * from './round.js';
 export * from './stick.js';
 export * from './city/types.js';
 export * from './city/zones.js';
+export * from './city/boxes.js';
+export * from './city/slots.js';
+export * from './city/place.js';
 export * from './city/generate.js';

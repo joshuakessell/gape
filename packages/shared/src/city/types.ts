@@ -1,3 +1,5 @@
+import type { PlacedProp } from '../layout.js';
+import type { ContentManifest } from '../manifest.js';
 import type { Bounds } from '../movement.js';
 
 /** What a zone of the ground is. */
@@ -45,6 +47,36 @@ export interface CityParams {
   seed: number;
 }
 
+/**
+ * Where candidate positions come from inside one zone. `line` runs along the zone's long axis on its
+ * centreline (offset 0) or on two lines at plus and minus the offset.
+ */
+export type SlotPattern = { kind: 'line'; offset: number; spacing: number; start?: number };
+
+/** One placement rule: put this archetype into every zone of this kind, by this pattern. */
+export interface PropRule {
+  defId: string;
+  zone: ZoneKind;
+  pattern: SlotPattern;
+  /** Chance each candidate is kept, 0 to 1; defaults to 1. */
+  chance?: number;
+  /** `axis` lines the prop up with its zone (a car along its road); `free` turns it any way. Defaults to free. */
+  yaw?: 'axis' | 'free';
+  /** Road rules only: also run on the squares where two roads cross. */
+  intersections?: boolean;
+}
+
+/** The authored content the generator places: the archetypes and the rules, in placement order. */
+export interface CityContent {
+  manifest: ContentManifest;
+  rules: readonly PropRule[];
+}
+
+/** A placed prop and the zone it sits in. */
+export interface CityProp extends PlacedProp {
+  zoneId: number;
+}
+
 /** A generated city. */
 export interface CityModel {
   params: CityParams;
@@ -53,4 +85,6 @@ export interface CityModel {
   zones: Zone[];
   /** One use per block, indexed like Zone.block. */
   uses: BlockUse[];
+  /** Every placed prop; empty when the city was generated without content. */
+  props: CityProp[];
 }
