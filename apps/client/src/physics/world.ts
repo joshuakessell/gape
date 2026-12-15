@@ -6,7 +6,6 @@ import {
   type HoleView,
   type PropBodies,
   createPropBodies,
-  resetPropBodies,
   scoreFallen,
   syncPoses,
   updatePhases,
@@ -16,6 +15,7 @@ import type { Rapier } from './rapierLoader';
 import { beginVisits } from './activeSet';
 import { type HoleVelocity, controlPit, holeVelocity, resetPitControl, retireAll } from './pitControl';
 import { statsOf } from './physicsStats';
+import { resetPropBodies } from './propReset';
 import { readTiming, recordInit, recordStep } from './physicsTiming';
 import { resetWobble } from './wobble';
 import { addGround, addWalls } from './worldStatic';
@@ -35,9 +35,9 @@ const NO_POINTS: readonly number[] = Object.freeze([]);
 
 // Bodies created asleep all wake on the first step: step once, then sleep them
 // again so the whole city costs almost nothing until the hole reaches it.
-function settleSleep(world: World, props: PropBodies): void {
+function settleSleep(world: World, props: PropBodies, uids: readonly number[]): void {
   world.step();
-  for (const body of props.bodies) body.sleep();
+  for (const uid of uids) props.bodies[uid]!.sleep();
 }
 
 // Everything that can throw, so createPhysics can free the world when it does.
@@ -47,7 +47,7 @@ function buildWorld(R: Rapier, world: World): PropBodies {
   addWalls(R, world);
   state.ring = createHoleBody(R, world, START_RADIUS);
   const props = createPropBodies(R, world);
-  settleSleep(world, props);
+  settleSleep(world, props, props.bodies.map((_, uid) => uid));
   return props;
 }
 
@@ -154,8 +154,8 @@ export function resetPhysics(hole: { x: number; z: number; radius: number }): vo
   state.accumulator = 0;
   resetWobble();
   resetPitControl();
-  resetPropBodies(props);
-  settleSleep(world, props); // modified bodies wake on the next step, so step once then sleep (Pitfall 1)
+  // Modified bodies wake on the next step, so step once then sleep them (Pitfall 1); untouched ones are still asleep.
+  settleSleep(world, props, resetPropBodies(props));
 }
 
 /** Engine init time and the mean and max step time over the last 60 frames (zeros before boot). */

@@ -32,6 +32,8 @@ export interface PropBodies {
   depth: number[];
   /** 1 while a body was awake at its last sync, so its final resting pose is written once. */
   awake: Uint8Array;
+  /** 1 once a body's pose was written from the engine, its phase changed or it was disabled: Play Again resets only these. */
+  touched: Uint8Array;
 }
 
 /** Where the hole is and how big its opening is this frame. */
@@ -45,7 +47,8 @@ export interface HoleView {
 
 const DEFS = new Map(MANIFEST.props.map((d) => [d.id, d]));
 
-function poseAt(uid: number): { x: number; y: number; z: number; qx: number; qy: number; qz: number; qw: number } {
+/** The seeded or last-written pose of a prop, read from the pose buffer. */
+export function poseAt(uid: number): { x: number; y: number; z: number; qx: number; qy: number; qz: number; qw: number } {
   const o = uid * POSE_STRIDE;
   return { x: poses[o]!, y: poses[o + 1]!, z: poses[o + 2]!, qx: poses[o + 3]!, qy: poses[o + 4]!, qz: poses[o + 5]!, qw: poses[o + 6]! };
 }
@@ -78,7 +81,8 @@ function addProp(ctx: ColliderCtx, uid: number, pb: PropBodies): void {
 /** Create one dynamic body per placed prop at its seeded pose. */
 export function createPropBodies(R: Rapier, world: World): PropBodies {
   const awake = new Uint8Array(placedProps.length);
-  const pb: PropBodies = { bodies: [], colliders: [], defs: [], dims: [], depth: [], awake };
+  const touched = new Uint8Array(placedProps.length);
+  const pb: PropBodies = { bodies: [], colliders: [], defs: [], dims: [], depth: [], awake, touched };
   for (const placed of placedProps) addProp({ R, world }, placed.uid, pb);
   return pb;
 }
@@ -89,6 +93,7 @@ function setGroups(pb: PropBodies, uid: number, groups: number): void {
 
 function setPhase(pb: PropBodies, uid: number, next: PropPhase): void {
   propPhases.set(uid, next);
+  pb.touched[uid] = 1;
   setGroups(pb, uid, next === 'pit' ? PIT_GROUPS : REST_GROUPS);
   if (next === 'pit') pb.bodies[uid]!.wakeUp();
 }
@@ -138,6 +143,7 @@ export function scoreFallen(pb: PropBodies): number[] {
     const body = pb.bodies[uid]!;
     if (body.translation().y >= pb.depth[uid]!) continue;
     body.setEnabled(false);
+    pb.touched[uid] = 1;
     markGone(uid);
     scored.push(pb.defs[uid]!.points);
   }
@@ -158,7 +164,9 @@ function needsWrite(pb: PropBodies, uid: number): boolean {
   if (!body.isEnabled()) return false;
   const wasAwake = pb.awake[uid] === 1;
   pb.awake[uid] = body.isSleeping() ? 0 : 1;
-  return wasAwake || pb.awake[uid] === 1; // a body that just fell asleep is written one last time
+  const moved = wasAwake || pb.awake[uid] === 1; // a body that just fell asleep is written one last time
+  if (moved) pb.touched[uid] = 1;
+  return moved;
 }
 
 /** Copy the pose of every moving body into the pose buffer; true when anything was written. */
@@ -169,19 +177,4 @@ export function syncPoses(pb: PropBodies): boolean {
   }
   if (wrote) poseState.version += 1;
   return wrote;
-}
-
-/** Put every body back at its seeded pose with no velocity; the caller steps once and sleeps them. */
-export function resetPropBodies(pb: PropBodies): void {
-  for (let uid = 0; uid < pb.bodies.length; uid++) {
-    const body = pb.bodies[uid]!;
-    const p = poseAt(uid);
-    body.setEnabled(true);
-    body.setTranslation({ x: p.x, y: p.y, z: p.z }, false);
-    body.setRotation({ x: p.qx, y: p.qy, z: p.qz, w: p.qw }, false);
-    body.setLinvel({ x: 0, y: 0, z: 0 }, false);
-    body.setAngvel({ x: 0, y: 0, z: 0 }, false);
-    setGroups(pb, uid, REST_GROUPS);
-    pb.awake[uid] = 0;
-  }
 }

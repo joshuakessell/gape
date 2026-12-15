@@ -74,6 +74,7 @@ export function retireLost(pb: PropBodies, uid: number, dt: number): number {
   if (!shouldRetire(y, committedT[uid]!)) return 0;
   const points = propPhases.get(uid) === 'pit' ? pb.defs[uid]!.points : 0;
   pb.bodies[uid]!.setEnabled(false);
+  pb.touched[uid] = 1;
   markGone(uid);
   committedT[uid] = 0;
   return points;

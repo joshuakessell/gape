@@ -21,6 +21,7 @@ export function debugTeleport(uid: number, y: number): void {
   if (!body) return;
   const t = body.translation();
   body.setTranslation({ x: t.x, y, z: t.z }, true);
+  propBodiesOrNull()!.touched[uid] = 1;
 }
 
 /**
@@ -38,6 +39,7 @@ export function isolate(uid: number, radius = 6): number {
     const o = other.uid * POSE_STRIDE;
     if (Math.hypot(poses[o]! - poses[at]!, poses[o + 2]! - poses[at + 2]!) > radius) continue;
     props.bodies[other.uid]?.setEnabled(false);
+    props.touched[other.uid] = 1;
     markGone(other.uid);
     cleared += 1;
   }

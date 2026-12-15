@@ -5,8 +5,10 @@ import { placedProps, poses, propPhases, remaining } from '../game/propsRuntime'
 import { getEpoch, publishHud, resetGame, round, startRound, toTitle } from '../game/session';
 import { getHud } from '../game/store';
 import { START_RADIUS, holeState } from '../holeState';
+import { isolate } from '../physics/debug';
+import { lastResetCount } from '../physics/propReset';
 import { physicsStats } from '../physics/world';
-import { bootPhysics, isolated } from './physicsKit';
+import { bootPhysics, byIsolation, isolated } from './physicsKit';
 
 const DT = 1 / 32;
 const CAP = 4000;
@@ -103,6 +105,30 @@ describe('full reset', () => {
     expect(start.stats).toMatchObject({ ready: true, bodies: placedProps.length, enabled: placedProps.length, awake: 0, ringRadius: START_RADIUS });
     expect(start.stats.ringX).toBeCloseTo(0, 6);
     expect(start.stats.ringZ).toBeCloseTo(0, 6);
+  });
+
+  it('resets only the bodies a round touched, and nothing on an immediate second reset', () => {
+    resetGame();
+    publishHud();
+    startRound();
+    dirtyRoundToResults();
+    startRound();
+    expect(lastResetCount()).toBeGreaterThan(0);
+    expect(lastResetCount()).toBeLessThan(100);
+    expectBodiesReset();
+    resetGame();
+    expect(lastResetCount()).toBe(0);
+    expectBodiesReset();
+  });
+
+  it('brings back every prop the isolate hook cleared', () => {
+    resetGame();
+    const cleared = isolate(byIsolation('pebble')[0]!.uid, 12);
+    expect(cleared).toBeGreaterThan(0);
+    expect(physicsStats().enabled).toBe(placedProps.length - cleared);
+    resetGame();
+    expect(lastResetCount()).toBeGreaterThanOrEqual(cleared);
+    expectBodiesReset();
   });
 
   it('every prop is at rest and counted right after resetGame', () => {
