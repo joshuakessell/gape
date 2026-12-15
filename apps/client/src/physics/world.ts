@@ -14,6 +14,7 @@ import {
 import { type HoleBody, createHoleBody, moveHoleBody, placeHoleBody, resizeHoleBody } from './holeBody';
 import type { Rapier } from './rapierLoader';
 import { type HoleVelocity, controlPit, holeVelocity, resetPitControl, retireLost } from './pitControl';
+import { readTiming, recordInit, recordStep } from './physicsTiming';
 import { kick, resetWobble } from './wobble';
 import { addGround, addWalls } from './worldStatic';
 
@@ -40,6 +41,7 @@ function settleSleep(world: World, props: PropBodies): void {
 /** Build the world, ground and prop bodies once; later calls do nothing. */
 export function createPhysics(R: Rapier): void {
   if (state.world) return;
+  const began = performance.now();
   const world = new R.World({ x: 0, y: GRAVITY_Y, z: 0 });
   world.timestep = PHYSICS_STEP;
   addGround(R, world);
@@ -49,6 +51,7 @@ export function createPhysics(R: Rapier): void {
   settleSleep(world, props);
   state.props = props;
   state.world = world;
+  recordInit(performance.now() - began);
 }
 
 /** True once the world exists. */
@@ -116,8 +119,16 @@ function retireAll(props: PropBodies, dt: number, scored: number[]): void {
   }
 }
 
-/** Advance the world by one frame; returns the points of every prop that fell in this frame. */
+/** Advance the world by one frame (timed for the DEV readout); returns the points of every prop that fell in. */
 export function stepPhysics(view: HoleView): readonly number[] {
+  if (!state.world) return NO_POINTS;
+  const began = performance.now();
+  const scored = stepFrame(view);
+  recordStep(performance.now() - began);
+  return scored;
+}
+
+function stepFrame(view: HoleView): readonly number[] {
   const { world, props, ring } = state;
   if (!world || !props || !ring) return NO_POINTS;
   syncRing(ring, view);
@@ -146,6 +157,11 @@ export function resetPhysics(hole: { x: number; z: number; radius: number }): vo
 /** Give one prop a wobble kick on side 1 or -1 (tests and DEV tuning); does nothing before the engine is ready. */
 export function kickProp(uid: number, side: number): void {
   if (state.props) kick(state.props, uid, side);
+}
+
+/** Engine init time and the mean and max step time over the last 60 frames (zeros before boot). */
+export function physicsTiming(): { initMs: number; stepMeanMs: number; stepMaxMs: number } {
+  return readTiming();
 }
 
 /** A body's vertical speed (tests); 0 before the engine is ready. */

@@ -5,7 +5,7 @@ import { resetGame, startRound } from '../game/session';
 import { getHud } from '../game/store';
 import { holeState } from '../holeState';
 import { MANIFEST } from '../content/manifest';
-import { kickProp, physicsStats } from '../physics/world';
+import { kickProp, physicsStats, physicsTiming } from '../physics/world';
 import { bootPhysics, byIsolation, frames, lowestY, tiltDegrees } from './physicsKit';
 
 const points = (defId: string): number => MANIFEST.props.find((d) => d.id === defId)!.points;
@@ -19,6 +19,18 @@ describe('rest', () => {
     frames(120, start);
     expect(physicsStats()).toMatchObject({ awake: 0 });
     expect(physicsStats().maxPoseDrift).toBeLessThanOrEqual(0.01);
+  });
+});
+
+describe('timing', () => {
+  it('reports the engine init time and a step mean that never exceeds the max', () => {
+    frames(60, { x: 0, z: 0, radius: 1.5, tier: 0 });
+    const { initMs, stepMeanMs, stepMaxMs } = physicsTiming();
+    expect(Number.isFinite(initMs)).toBe(true);
+    expect(initMs).toBeGreaterThan(0);
+    expect(Number.isFinite(stepMeanMs)).toBe(true);
+    expect(stepMeanMs).toBeLessThanOrEqual(stepMaxMs);
+    expect(stepMaxMs).toBeGreaterThan(0);
   });
 });
 

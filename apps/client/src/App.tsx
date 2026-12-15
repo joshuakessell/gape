@@ -2,6 +2,7 @@ import { Stats } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { useState } from 'react';
 import { TouchLayer } from './input/TouchLayer';
+import { PhysicsReadout } from './ui/PhysicsReadout';
 import { Scene } from './scene/Scene';
 import { ScreenRoot } from './ui/ScreenRoot';
 import { WebGlError } from './ui/WebGlError';
@@ -19,6 +20,7 @@ export function App() {
       </Canvas>
       <TouchLayer />
       <ScreenRoot />
+      {import.meta.env.DEV && <PhysicsReadout />}
     </>
   );
 }
