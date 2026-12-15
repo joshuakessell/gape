@@ -1,7 +1,9 @@
 import { MAX_HOLES } from '@gape/shared';
 import type { Camera } from 'three';
 import { type Rival, rivals } from '../game/holes';
+import { holeState } from '../holeState';
 import { chipNode, chipSize, layerInsets, noteOnScreen } from '../ui/chipRegistry';
+import { type ClutterItem, declutterChips } from './chipDeclutter';
 import { type ChipPlacement, type ChipViewport, projectChip } from './chipProjection';
 
 /** The modifier class that fades a chip in (UI-SPEC: 100ms linear opacity). */
@@ -51,28 +53,60 @@ function fillViewport(size: { width: number; height: number }): void {
   viewport.safeLeft = layerInsets.left;
 }
 
-/** Place or hide one rival's chip; returns whether its rim was at least partly on screen. */
-function driveOne(camera: Camera, rival: Rival, node: HTMLElement): boolean {
-  const w = recordFor(rival.id, node);
-  if (!w) return false;
+/** One rival's chip for this frame: its node, where it would go, and whether its rim is on screen. */
+interface Plan extends ClutterItem {
+  node: HTMLElement | null;
+  rimOnScreen: boolean;
+}
+
+const plans: Plan[] = Array.from({ length: MAX_HOLES }, () => ({
+  node: null, rimOnScreen: false, visible: false, x: 0, y: 0, width: 0, height: 0, dist: 0,
+}));
+
+/** Work out one rival's chip placement into its plan. */
+function planOne(camera: Camera, rival: Rival, plan: Plan): void {
   const chip = chipSize(rival.id);
   viewport.chipWidth = chip.width;
   viewport.chipHeight = chip.height;
   const placement = rival.alive ? projectChip(camera, rival, viewport) : undefined;
-  if (placement?.visible) setPosition(w, node, placement);
-  setShown(w, node, placement?.visible === true);
-  return placement?.visible === true;
+  plan.rimOnScreen = placement?.visible === true;
+  plan.visible = plan.rimOnScreen;
+  plan.x = placement?.x ?? 0;
+  plan.y = placement?.y ?? 0;
+  plan.width = chip.width;
+  plan.height = chip.height;
+  plan.dist = Math.hypot(rival.pos.x - holeState.pos.x, rival.pos.z - holeState.pos.z);
+}
+
+/** Write one planned chip to its node: position when shown, then the shown class. */
+function writeOne(rival: Rival, plan: Plan): void {
+  const node = plan.node;
+  const w = node ? recordFor(rival.id, node) : undefined;
+  if (!node || !w) return;
+  if (plan.visible) setPosition(w, node, plan);
+  setShown(w, node, plan.visible);
 }
 
 /**
- * Place every rival's name chip for this frame. Run after the camera has moved. A chip is written only
- * when its rounded position or visibility changed; a swallowed rival's chip is hidden (it fades out) and
- * the per-rival on-screen flags are refreshed for the toast rule.
+ * Place every rival's name chip for this frame. Run after the camera has moved. A rival whose rim is
+ * under MIN_RIM_ON_SCREEN on screen, or that is swallowed, has no chip; where two chips overlap the
+ * one of the rival farther from the player is hidden. A chip is written only when its rounded position
+ * or visibility changed. The per-rival on-screen flags (the toast rule) follow the rim, not the declutter.
  */
 export function driveChips(camera: Camera, size: { width: number; height: number }): void {
   fillViewport(size);
-  for (const rival of rivals) {
-    const node = chipNode(rival.id);
-    if (node) noteOnScreen(rival.id, driveOne(camera, rival, node));
-  }
+  rivals.forEach((rival, i) => {
+    const plan = plans[i];
+    if (!plan) return;
+    plan.node = chipNode(rival.id);
+    if (plan.node) planOne(camera, rival, plan);
+    else plan.visible = false;
+  });
+  declutterChips(plans, rivals.length);
+  rivals.forEach((rival, i) => {
+    const plan = plans[i];
+    if (!plan?.node) return;
+    writeOne(rival, plan);
+    noteOnScreen(rival.id, plan.rimOnScreen);
+  });
 }

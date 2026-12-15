@@ -45,12 +45,15 @@ function fakeNode() {
   return { node, counts, shown: () => classes.has(CHIP_SHOWN_CLASS) };
 }
 
+/** Far enough from the first rival (at the origin) that their chips do not overlap. */
+const APART = { x: 4, z: -4 };
+
 const camera = cameraAtOrigin();
 let a: ReturnType<typeof fakeNode>;
 let b: ReturnType<typeof fakeNode>;
 
 beforeEach(() => {
-  setRivals([makeRival(0, { x: 0, z: 0 }), makeRival(1, { x: 2, z: -2 })]);
+  setRivals([makeRival(0, { x: 0, z: 0 }), makeRival(1, APART)]);
   a = fakeNode();
   b = fakeNode();
   registerChip('1', a.node);
@@ -76,7 +79,7 @@ describe('driveChips', () => {
 
   it('rewrites only the chip of a rival that moved', () => {
     driveChips(camera, SIZE);
-    const moved = setRivalPos('2', 5, -2);
+    const moved = setRivalPos('2', 3, -4);
     expect(moved).toBe(true);
     driveChips(camera, SIZE);
     expect(a.counts.transform).toBe(1);
@@ -90,7 +93,7 @@ describe('driveChips', () => {
     driveChips(camera, SIZE);
     expect(b.shown()).toBe(false);
     expect(wasOnScreen('2')).toBe(false);
-    setRivalPos('2', 2, -2);
+    setRivalPos('2', APART.x, APART.z);
     driveChips(camera, SIZE);
     expect(b.shown()).toBe(true);
     expect(wasOnScreen('2')).toBe(true);
@@ -103,6 +106,17 @@ describe('driveChips', () => {
     driveChips(camera, SIZE);
     expect(a.shown()).toBe(false);
     expect(wasOnScreen('1')).toBe(false);
+    expect(b.shown()).toBe(true);
+  });
+
+  it('hides the chip of the rival farther from the player where two chips overlap, and restores it when they part', () => {
+    setRivalPos('2', 1, -1); // right beside rival 1; the player stands at the origin, so rival 1 is nearer
+    driveChips(camera, SIZE);
+    expect(a.shown()).toBe(true);
+    expect(b.shown()).toBe(false);
+    expect(wasOnScreen('2')).toBe(true); // the toast flag follows the rim, not the declutter
+    setRivalPos('2', APART.x, APART.z);
+    driveChips(camera, SIZE);
     expect(b.shown()).toBe(true);
   });
 
