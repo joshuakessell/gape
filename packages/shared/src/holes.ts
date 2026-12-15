@@ -48,18 +48,22 @@ function findKiller(sorted: readonly HoleCore[], i: number, gone: ReadonlySet<st
   return undefined;
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 /**
  * Who swallows whom this frame. The smallest victim goes first, into the smallest strictly
  * larger hole containing it; gains use the victim's score at that moment, so a chain passes
- * shares upward. Pure and independent of the input order; the input is never mutated.
+ * shares upward. A hole whose id is in protectedIds (a grace window) is never a victim, so it is
+ * never counted as swallowed here and no gain or killer is derived from it. It can still swallow.
+ * Pure and independent of the input order; the input is never mutated.
  */
-export function resolveHoleSwallows(holes: readonly HoleCore[]): HoleSwallow[] {
+export function resolveHoleSwallows(holes: readonly HoleCore[], protectedIds: ReadonlySet<string> = NONE): HoleSwallow[] {
   const sorted = holes.filter((h) => h.alive).sort(byRadiusThenId);
   const scores = new Map(sorted.map((h) => [h.id, h.growth.score]));
   const gone = new Set<string>();
   const events: HoleSwallow[] = [];
   sorted.forEach((victim, i) => {
-    const killer = gone.has(victim.id) ? undefined : findKiller(sorted, i, gone);
+    const killer = gone.has(victim.id) || protectedIds.has(victim.id) ? undefined : findKiller(sorted, i, gone);
     if (!killer) return;
     const gain = swallowGain(scores.get(victim.id) ?? 0);
     scores.set(killer.id, (scores.get(killer.id) ?? 0) + gain);

@@ -78,6 +78,19 @@ describe('resolveHoleSwallows', () => {
     expect(events.map((e) => `${e.killer}>${e.victim}`).sort()).toEqual(['a>b', 'c>d']);
   });
 
+  it('never counts a protected hole as swallowed: no event, no phantom gain, no wrong killer', () => {
+    // r1 holds the player, r2 holds r1, all stacked: without protection r2 would be paid for the player's score.
+    const holes = [hole('p', 0, 1.5, 40), hole('r1', 0, 2.7, 50), hole('r2', 0, 5.2, 200)];
+    const protectedIds = new Set(['p']);
+    expect(resolveHoleSwallows(holes, protectedIds)).toEqual([{ killer: 'r2', victim: 'r1', gain: 35 }]);
+    expect(resolveHoleSwallows(holes).map((e) => e.victim)).toEqual(['p', 'r1']);
+  });
+
+  it('lets a protected hole still swallow others', () => {
+    const holes = [hole('p', 0, 2.7, 40), hole('r', 0, 1.5, 10)];
+    expect(resolveHoleSwallows(holes, new Set(['p']))).toEqual([{ killer: 'p', victim: 'r', gain: 15 }]);
+  });
+
   it('lets a gain raise the swallower through the stage rule', () => {
     const [event] = resolveHoleSwallows([hole('big', 0, 2.0, 80), hole('small', 0, 1.5, 8)]);
     const grown = applyEaten({ radius: 2.0, score: 80, tier: 1 }, event?.gain ?? 0);

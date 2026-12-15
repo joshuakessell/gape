@@ -8,6 +8,9 @@ import { allHoles, bumpRoster, holeById, rivalById, rivals } from './holes';
 import { transferPitProps } from './propsRuntime';
 import { endBySwallow } from './session';
 
+// Who the opening grace protects from being swallowed.
+const GRACE_PROTECTED: ReadonlySet<string> = new Set([PLAYER_ID]);
+
 // One swallow: the killer is paid, the victim is out for the round, its ring is off and its pit props go to the killer.
 function applyOne(e: HoleSwallow): void {
   const killer = holeById(e.killer);
@@ -40,7 +43,7 @@ function buzzIfPlayerAte(events: readonly HoleSwallow[]): void {
  */
 export function applyHoleSwallows(elapsed: number): boolean {
   if (rivals.length === 0) return false; // a lone player has nobody to eat or be eaten by
-  const events = resolveHoleSwallows(allHoles()).filter((e) => e.victim !== PLAYER_ID || elapsed >= OPENING_GRACE);
+  const events = resolveHoleSwallows(allHoles(), elapsed < OPENING_GRACE ? GRACE_PROTECTED : undefined);
   for (const e of events) applyOne(e);
   if (!endIfPlayerEaten(events)) buzzIfPlayerAte(events);
   return noteHoleEvents(events, elapsed);
