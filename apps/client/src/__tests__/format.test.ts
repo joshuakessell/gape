@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest';
+import { INITIAL_HUD } from '../game/store';
+import {
+  LOW_TIME_SECONDS,
+  captionAria,
+  formatClock,
+  isLowTime,
+  liveMessage,
+  pointsShortLine,
+  resultsHeading,
+  resultsSubline,
+  stageAria,
+  stageLabel,
+  stageName,
+} from '../ui/format';
+
+describe('formatClock', () => {
+  it('floors and zero-pads M:SS', () => {
+    expect(formatClock(65)).toBe('1:05');
+    expect(formatClock(9)).toBe('0:09');
+    expect(formatClock(60)).toBe('1:00');
+    expect(formatClock(600)).toBe('10:00');
+    expect(formatClock(0)).toBe('0:00');
+    expect(formatClock(59.9)).toBe('0:59');
+    expect(formatClock(-3)).toBe('0:00');
+  });
+});
+
+describe('stage labels', () => {
+  it('title-cases stage names and is empty out of range', () => {
+    expect(stageName(0)).toBe('Pothole');
+    expect(stageName(2)).toBe('Sinkhole');
+    expect(stageName(4)).toBe('Abyss');
+    expect(stageName(99)).toBe('');
+  });
+
+  it('builds screen-reader labels', () => {
+    expect(stageAria(1)).toBe('Stage 2, manhole');
+    expect(captionAria(42, 51)).toBe('Score 42 of 51 for the next goal');
+  });
+});
+
+describe('isLowTime', () => {
+  it('starts at exactly 10 seconds', () => {
+    expect(LOW_TIME_SECONDS).toBe(10);
+    expect(isLowTime(11)).toBe(false);
+    expect(isLowTime(10)).toBe(true);
+    expect(isLowTime(1)).toBe(true);
+  });
+});
+
+describe('liveMessage', () => {
+  it('announces round end and goals, nothing otherwise', () => {
+    expect(liveMessage({ ...INITIAL_HUD, screen: 'results' })).toBe('Round over');
+    expect(liveMessage({ ...INITIAL_HUD, screen: 'playing' })).toBe('');
+    expect(liveMessage({ ...INITIAL_HUD, screen: 'playing', extensionSeq: 2, extensionSeconds: 40 })).toBe(
+      'Goal reached, plus 40 seconds',
+    );
+  });
+});
+
+describe('results copy', () => {
+  const ended = { ...INITIAL_HUD, screen: 'results' as const, endReason: 'timeout' as const };
+
+  it('says how many points short, singular for one', () => {
+    expect(pointsShortLine(50, 51)).toBe('You were 1 point short of 51.');
+    expect(pointsShortLine(42, 51)).toBe('You were 9 points short of 51.');
+    expect(pointsShortLine(51, 51)).toBe('');
+  });
+
+  it('labels the stage reached', () => {
+    expect(stageLabel(2)).toBe('Stage 3: Sinkhole');
+    expect(stageLabel(0)).toBe('Stage 1: Pothole');
+  });
+
+  it('picks the heading by score and end reason', () => {
+    expect(resultsHeading({ ...ended, score: 42 })).toBe("Time's up!");
+    expect(resultsHeading({ ...ended, endReason: 'cleared', score: 1050 })).toBe('City cleared!');
+    expect(resultsHeading({ ...ended, score: 0 })).toBe('Nothing swallowed!');
+  });
+
+  it('picks the sub-line by score and end reason', () => {
+    expect(resultsSubline({ ...ended, score: 0 })).toBe('Drag onto the small stuff first, then work your way up.');
+    expect(resultsSubline({ ...ended, endReason: 'cleared', score: 1050 })).toBe('You ate everything in sight.');
+    expect(resultsSubline({ ...ended, score: 42, benchmark: 51 })).toBe('You were 9 points short of 51.');
+  });
+});

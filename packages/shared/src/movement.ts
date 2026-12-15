@@ -12,6 +12,8 @@ export interface MoveInput {
   keyDir: Vec2;
   /** Tap-to-move target, or null when there is none. */
   target: Vec2 | null;
+  /** Unit ground direction from the touch stick; wins over keys and target. */
+  stickDir?: Vec2;
 }
 
 export interface StepCtx {
@@ -37,9 +39,14 @@ function seekDir(pos: Vec2, target: Vec2): Vec2 {
   return len(to) < ARRIVE_EPS ? { x: 0, z: 0 } : normalize(to);
 }
 
-/** Keyboard direction wins; otherwise seek the tap target; else stay put. */
+function hasDir(v: Vec2 | undefined): v is Vec2 {
+  return v !== undefined && (v.x !== 0 || v.z !== 0);
+}
+
+/** Stick wins, then the keyboard, then the tap target; else stay put. */
 export function desiredDir(pos: Vec2, input: MoveInput): Vec2 {
-  if (input.keyDir.x !== 0 || input.keyDir.z !== 0) return normalize(input.keyDir);
+  if (hasDir(input.stickDir)) return normalize(input.stickDir);
+  if (hasDir(input.keyDir)) return normalize(input.keyDir);
   if (input.target) return seekDir(pos, input.target);
   return { x: 0, z: 0 };
 }
@@ -53,7 +60,7 @@ export function clampDt(dt: number, maxDt: number): number {
 /** Step distance: full speed*dt, but never past a tap target (prevents overshoot/jitter). */
 function stepLen(pos: Vec2, input: MoveInput, ctx: StepCtx): number {
   const full = ctx.speed * ctx.dt;
-  if (input.keyDir.x !== 0 || input.keyDir.z !== 0) return full;
+  if (hasDir(input.stickDir) || hasDir(input.keyDir)) return full;
   if (input.target) return Math.min(full, len(sub(input.target, pos)));
   return full;
 }

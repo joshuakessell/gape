@@ -3,13 +3,20 @@
 Browser-based 3D multiplayer "hole eats the city" game (Hole.io × Katamari,
 Diablo-style fixed iso camera). pnpm + turbo monorepo.
 
-## Phase 0 — "Hello-hole on a plane"
+## Play it
 
-Render + input core only: a fixed orthographic camera, a low-poly ground plane,
-and a single **shader-cutout** hole that slides flat (y locked) under WASD/arrows
-+ tap-to-move, clamped to the play-area edges, at ~60fps. The load-bearing
-movement/containment math lives in `@gape/shared`, built TDD-first. The server is
-a compile-only Colyseus stub — no networking yet.
+```bash
+pnpm install
+pnpm dev:client
+```
+
+Open the Local URL Vite prints on desktop, or the Network URL on a phone on the
+same Wi-Fi (`server.host` is enabled). The Title screen shows first: tap
+**Play**, then steer the hole. On a phone, touch anywhere and drag: a floating
+stick appears under your thumb (the in-game hint reads
+"Drag anywhere to steer"). On desktop, use **WASD or arrow keys**. Swallow what fits before the
+clock runs out, then pick **Play Again** or **Back to Title** on the
+Results screen.
 
 ## Layout
 
@@ -26,7 +33,7 @@ packages/
 
 ## Requirements
 
-- Node ≥ 22 · pnpm 10.27
+- Node 22 (engines allows >=20.19) · pnpm 10.27
 
 ## Commands
 
@@ -41,12 +48,20 @@ pnpm dev:client                       # Vite dev server (LAN URL printed for pho
 pnpm dev:server                       # Colyseus stub
 ```
 
-### Try Phase 0
+## Checks
 
-`pnpm dev:client`, open the printed URL. Drive the hole with **WASD / arrow keys**
-or **tap/click** the ground. The hole clamps at the play-area edges and the camera
-tracks it. The drei `<Stats>` overlay shows the frame rate. To check 60fps on a
-real phone, open the LAN URL Vite prints (`server.host` is enabled).
+CI runs these on every pull request, in this order:
+
+```bash
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:coverage   # enforces the 80% gate in @gape/shared
+pnpm build
+```
+
+Making the CI check required for merging is a GitHub branch-protection setting
+the repo owner enables.
 
 ## Roadmap (later phases)
 

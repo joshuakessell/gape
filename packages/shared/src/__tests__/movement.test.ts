@@ -90,3 +90,24 @@ describe('stepHole', () => {
     expect(stepHole(pos, input({ target }), ctx)).toEqual(pos); // settled, no jitter
   });
 });
+
+describe('touch stick', () => {
+  it('wins over the keyboard', () => {
+    const d = desiredDir({ x: 0, z: 0 }, input({ stickDir: { x: 1, z: 0 }, keyDir: { x: 0, z: 1 } }));
+    expect(d).toEqual({ x: 1, z: 0 });
+  });
+
+  it('leaves the keyboard in charge when at rest', () => {
+    const d = desiredDir({ x: 0, z: 0 }, input({ stickDir: { x: 0, z: 0 }, keyDir: { x: 0, z: 1 } }));
+    expect(d).toEqual({ x: 0, z: 1 });
+  });
+
+  it('moves at full speed, not capped by a seek target', () => {
+    const next = stepHole(
+      { x: 0, z: 0 },
+      input({ stickDir: { x: 1, z: 0 }, target: { x: 1, z: 0 } }),
+      { speed: 12, dt: 0.5, bounds },
+    );
+    expect(next.x).toBe(6);
+  });
+});

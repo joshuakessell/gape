@@ -1,0 +1,48 @@
+/* Full-screen pointer layer for the floating stick: above the canvas (no
+   z-index), below .hud (20) and .screen (30). */
+.touch-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stick-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 112px;
+  height: 112px;
+  border: 4px solid rgba(255, 255, 255, 0.55);
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 80ms; /* release fade; pointer-down overrides it inline */
+}
+
+.stick-knob {
+  position: absolute;
+  left: 28px;
+  top: 28px;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  pointer-events: none;
+}
+
+.touch-hint {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(16px, env(safe-area-inset-bottom, 0px)) + 32px);
+  transform: translateX(-50%);
+  font-size: 14px;
+  font-weight: 900;
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+  pointer-events: none;
+}

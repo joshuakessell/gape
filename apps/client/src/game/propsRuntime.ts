@@ -1,6 +1,6 @@
-import { type GrowthState, type PlacedProp, type PropMotion, initialGrowth, placeProps } from '@gape/shared';
+import { type PlacedProp, type PropMotion, placeProps } from '@gape/shared';
 import { MANIFEST } from '../content/manifest';
-import { PLAY_BOUNDS, holeState } from '../holeState';
+import { PLAY_BOUNDS } from '../holeState';
 
 const SEED = 1337;
 
@@ -25,5 +25,21 @@ function groupByDef(all: PlacedProp[]): Map<string, PlacedProp[]> {
 /** Placed props grouped by archetype, so each InstancedMesh owns its slice. */
 export const propsByDef: Map<string, PlacedProp[]> = groupByDef(placedProps);
 
-/** Mutable growth (score/radius/tier) for the local hole. */
-export const growth: { state: GrowthState } = { state: initialGrowth(holeState.radius) };
+/** True once every prop has been swallowed; a toppled prop is still edible. */
+export function allPropsGone(): boolean {
+  for (const motion of propRuntime.values()) {
+    if (motion.phase !== 'gone') return false;
+  }
+  return true;
+}
+
+/**
+ * Return every prop to idle, in place. The Map, the motion objects and
+ * placedProps stay the same: instanced meshes and propsByDef hold references.
+ */
+export function resetProps(): void {
+  for (const motion of propRuntime.values()) {
+    motion.phase = 'idle';
+    motion.t = 0;
+  }
+}

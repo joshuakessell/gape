@@ -1,9 +1,15 @@
 import { Stats } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Hud } from './Hud';
+import { useState } from 'react';
+import { TouchLayer } from './input/TouchLayer';
 import { Scene } from './scene/Scene';
+import { ScreenRoot } from './ui/ScreenRoot';
+import { WebGlError } from './ui/WebGlError';
+import { canUseWebGL } from './ui/webgl';
 
 export function App() {
+  const [webgl] = useState(() => canUseWebGL());
+  if (!webgl) return <WebGlError />;
   return (
     <>
       <Canvas dpr={[1, 1.5]} shadows={false} gl={{ antialias: true }}>
@@ -11,7 +17,8 @@ export function App() {
         <Scene />
         {import.meta.env.DEV && <Stats />}
       </Canvas>
-      <Hud />
+      <TouchLayer />
+      <ScreenRoot />
     </>
   );
 }

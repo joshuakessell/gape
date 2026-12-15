@@ -1,26 +1,40 @@
-import type { Bounds, Vec2 } from '@gape/shared';
+import { type Bounds, type GrowthState, type Vec2, initialGrowth } from '@gape/shared';
 
 /**
  * Mutable singleton driving the scene. This is deliberately NOT React state:
  * it changes every frame and is read inside useFrame, so keeping it out of React
  * avoids per-frame re-renders (the #1 R3F perf cliff).
+ *
+ * growth.radius is the only hole size: the ground cutout shader, the rim mesh
+ * and the swallow check all read it, so what is drawn is exactly what scores.
  */
 export interface HoleState {
   pos: Vec2;
-  radius: number;
+  growth: GrowthState;
   pressed: Set<string>;
   target: Vec2 | null;
 }
 
+/** Hole radius at the start of every round. */
+export const START_RADIUS = 1.5;
+
 export const holeState: HoleState = {
   pos: { x: 0, z: 0 },
-  radius: 1.5,
+  growth: initialGrowth(START_RADIUS),
   pressed: new Set<string>(),
   target: null,
 };
 
+/** Put the hole back at the centre at its starting size, in place. */
+export function resetHole(): void {
+  holeState.pos = { x: 0, z: 0 };
+  holeState.growth = initialGrowth(START_RADIUS);
+  holeState.pressed.clear();
+  holeState.target = null;
+}
+
 /** Play-area half-extents (centered on origin); the hole clamps to these. */
-export const PLAY_BOUNDS: Bounds = { halfW: 24, halfH: 24 };
+export const PLAY_BOUNDS: Bounds = { halfW: 36, halfH: 36 };
 
 /** Hole travel speed in world units per second. */
 export const HOLE_SPEED = 12;

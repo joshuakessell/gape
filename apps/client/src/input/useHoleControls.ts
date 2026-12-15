@@ -1,13 +1,7 @@
-import { clampDt, keysToDir, isMoveKey, stepHole, type MoveInput } from '@gape/shared';
-import type { ThreeEvent } from '@react-three/fiber';
-import { useFrame } from '@react-three/fiber';
+import { keysToDir, isMoveKey, type MoveInput } from '@gape/shared';
 import { useEffect } from 'react';
-import { HOLE_SPEED, MAX_DT, PLAY_BOUNDS, holeState } from '../holeState';
-
-/** Tap/click the ground to set a seek target. */
-function onGroundPointerDown(e: ThreeEvent<PointerEvent>): void {
-  holeState.target = { x: e.point.x, z: e.point.z };
-}
+import { holeState } from '../holeState';
+import { clearStick, stick } from './stickState';
 
 function onKey(e: KeyboardEvent, pressed: boolean): void {
   if (!isMoveKey(e.code)) return;
@@ -25,7 +19,10 @@ function subscribeKeys(): () => void {
   const up = (e: KeyboardEvent): void => onKey(e, false);
   // Clear held keys on focus loss / tab switch, else a missed keyup leaves the
   // hole drifting (the keyup fires on a window we're no longer listening to).
-  const clear = (): void => holeState.pressed.clear();
+  const clear = (): void => {
+    holeState.pressed.clear();
+    clearStick();
+  };
   window.addEventListener('keydown', down);
   window.addEventListener('keyup', up);
   window.addEventListener('blur', clear);
@@ -38,15 +35,12 @@ function subscribeKeys(): () => void {
   };
 }
 
-function integrate(rawDt: number): void {
-  const dt = clampDt(rawDt, MAX_DT);
-  const input: MoveInput = { keyDir: keysToDir(holeState.pressed), target: holeState.target };
-  holeState.pos = stepHole(holeState.pos, input, { speed: HOLE_SPEED, dt, bounds: PLAY_BOUNDS });
+/** This frame's movement input, read by the game loop. */
+export function readMoveInput(): MoveInput {
+  return { keyDir: keysToDir(holeState.pressed), target: holeState.target, stickDir: stick.dir };
 }
 
-/** Wires keyboard + tap input and integrates the hole each frame. */
-export function useHoleControls(): { onGroundPointerDown: (e: ThreeEvent<PointerEvent>) => void } {
+/** Wires keyboard input. */
+export function useHoleControls(): void {
   useEffect(subscribeKeys, []);
-  useFrame((_, dt) => integrate(dt));
-  return { onGroundPointerDown };
 }

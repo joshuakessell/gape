@@ -1,0 +1,34 @@
+import { useEffect, useSyncExternalStore } from 'react';
+import { subscribeSessionEvents } from '../game/session';
+import { type HudSnapshot, getHud, subscribeHud } from '../game/store';
+import { liveMessage } from './format';
+import { Hud } from './Hud';
+import { PauseMenu } from './PauseMenu';
+import { Results } from './Results';
+import { Title } from './Title';
+
+function ScreenView({ hud }: { hud: HudSnapshot }) {
+  if (hud.screen === 'title') return <Title />;
+  if (hud.screen === 'results') return <Results hud={hud} />;
+  if (hud.screen === 'playing') return <Hud hud={hud} />;
+  return (
+    <>
+      <Hud hud={hud} />
+      <PauseMenu reason={hud.pauseReason} />
+    </>
+  );
+}
+
+/** Title, in-round HUD and Results overlays, chosen by the store's screen. */
+export function ScreenRoot() {
+  const hud = useSyncExternalStore(subscribeHud, getHud);
+  useEffect(subscribeSessionEvents, []);
+  return (
+    <>
+      <ScreenView hud={hud} />
+      <p className="sr-only" aria-live="polite">
+        {liveMessage(hud)}
+      </p>
+    </>
+  );
+}
