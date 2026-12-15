@@ -142,3 +142,4 @@ Resume file: None
 | Phase | State | Resume |
 |-------|-------|--------|
 | 02 | verification_deferred_human | /gsd-verify-work 02 (phone checks batched for the end of the autopilot run) |
+| 03 | verification_deferred_human | /gsd-verify-work 03 (phone checks batched for the end of the autopilot run) |
