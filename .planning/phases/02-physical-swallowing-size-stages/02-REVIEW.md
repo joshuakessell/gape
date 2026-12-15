@@ -72,6 +72,10 @@ findings:
   total: 11
   necessity: 1
 status: issues_found
+fix_status: warnings_fixed
+fixed: [WR-01, WR-02, WR-03, WR-04, WR-05, WR-06, IN-05]
+partly_fixed: [IN-01, IN-02]
+not_fixed: [IN-03, IN-04]
 ---
 
 # Phase 2: Code Review Report
@@ -113,6 +117,8 @@ The user already knows about the rim-lip colour, the reduced-motion rim widening
 
 ### WR-01: Pausing remounts the entire HUD and replays the stage banner, the "+Ns" pop and the bar fill
 
+**Fix status:** fixed in 454c466, cd7369a (ScreenView keeps one fragment shape with the Hud in slot 0; screenRoot.test.tsx)
+
 **File:** `apps/client/src/ui/ScreenRoot.tsx:10-20`
 **Issue:** `ScreenView` returns `<Hud/>` as the root element for `playing`, but a fragment `<><Hud/><PauseMenu/></>` for `paused`. React compares the child types at that position (component vs Fragment), so every pause and resume unmounts and remounts `Hud`. Each remount has these effects:
 
@@ -139,6 +145,8 @@ A fragment at both positions keeps `Hud` at index 0, so React preserves it. Add 
 
 ### WR-02: Live region is silent for repeated goals and re-announces a stale cue after every resume
 
+**Fix status:** fixed in c0422e9 (lastCue cleared on resume, live-region node keyed by cueKey; format and pause tests)
+
 **File:** `apps/client/src/ui/format.ts:43-53` (`liveMessage`), with `apps/client/src/game/session.ts:51-58` (`noteStageUp`)
 **Issue:** `liveMessage` is a pure function of the latest cue, so two behaviours follow:
 
@@ -149,6 +157,8 @@ The a11y contract in the Hud comment ("the polite live region speaks the same te
 **Fix:** Make the announcement event-based, not state-derived. For example, keep a `liveSeq` or cue id in the snapshot and render `<p key={hud.cueSeq} className="sr-only" aria-live="polite">`, so a remount re-announces exactly once per cue. Return `''` for `screen !== 'playing'` without re-deriving old cues on resume, for example by only emitting when `cueSeq` changed since the previous render. Add a `format` test for "two goals in a row produce two announcements" and "resume does not repeat the last cue".
 
 ### WR-03: Ground plane margin does not cover the Abyss view, so the void is visible near map edges
+
+**Fix status:** fixed in 8b9b86a (GROUND_MARGIN derived from viewReach at Abyss: reach about 62, margin 72; cameraConfig tests). Computed, not playtested on a device.
 
 **File:** `apps/client/src/scene/Ground.tsx:10` (`GROUND_MARGIN = 32`), with `apps/client/src/scene/cameraConfig.ts:10-23`
 **Issue:** The comment says the margin keeps the ground edge off screen at Abyss zoom. The numbers do not support that:
@@ -168,6 +178,8 @@ const GROUND_MARGIN = Math.ceil(MAX_VIEW * 1.6);
 Or set `GROUND_MARGIN` to about 60 and add a unit test asserting `GROUND_MARGIN >= requiredMargin(maxRadius, maxAspect)`.
 
 ### WR-04: Physics boot leaks a half-built world on failure and can leave a started-nothing state after a post-ready throw
+
+**Fix status:** fixed in 409b30f (createPhysics frees the half-built world; physicsBoot tryStart; physicsBootFailure.test.ts)
 
 **File:** `apps/client/src/physics/world.ts:42-55`, `apps/client/src/game/physicsBoot.ts:8-22`
 **Issue:**
@@ -193,6 +205,8 @@ In `physicsBoot.load`, wrap the `startRound()` call in the same `try` (or `.catc
 
 ### WR-05: `smoothstep` called with reversed edges in the rim shader (undefined in GLSL)
 
+**Fix status:** fixed in 6590afb (1.0 - smoothstep(0.0, band, ...); holeShader.test.ts)
+
 **File:** `apps/client/src/scene/holeShader.ts:36`
 **Issue:** `float rim = smoothstep(0.35 * (1.0 + 1.5 * uPulse), 0.0, abs(d - r));` passes `edge0 > edge1`. The GLSL spec says the result is undefined when `edge0 >= edge1`. Desktop drivers usually produce the intended falling ramp, but this is a phone-first game, and some Mali/Adreno/PowerVR compilers constant-fold or clamp it differently. The failure mode is no rim, a hard rim, or an inverted rim, and it would only show on specific devices, which the desktop test loop will not catch. This is separate from the known "rim widens under reduced motion" item.
 **Fix:**
@@ -201,6 +215,8 @@ float rim = 1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * uPulse), abs(d - r));
 ```
 
 ### WR-06: The reset test excludes body drift, so "reset is identical" is not verified for the physics bodies
+
+**Fix status:** fixed in eac8f98 (expectBodiesReset after each startRound; mutation-checked)
 
 **File:** `apps/client/src/__tests__/reset.test.ts:44`, `:76-90`
 **Issue:** `snapshot()` does `delete stats.maxPoseDrift // drift is float noise, not state`, and the `poses` it compares is the seeded render buffer. After a reset, asleep bodies are not re-synced to that buffer (`awake[uid] = 0`, `needsWrite` is false). So if `resetPropBodies` left a body displaced or rotated, for example after a `setTranslation` regression, the buffer would still equal the seed and the test would pass. The three-cycle "identical" assertion therefore proves the HUD, round and pose buffer reset, but not the engine state it claims to. The only drift check is in `physicsRest.test.ts` right after boot, not after a dirtied round.
@@ -215,11 +231,15 @@ expect(physicsStats().awake).toBe(0);
 
 ### IN-01: Test-only hooks ship in the production physics module
 
+**Fix status:** partly fixed in a04201c (kickProp, bodyVelocityY, debugTeleport moved to physics/debug.ts; physicsStats stays in world.ts for the DEV readout)
+
 **File:** `apps/client/src/physics/world.ts:157-178`
 **Issue:** `kickProp`, `debugTeleport` and `bodyVelocityY` are exported from `world.ts`, which is in the production bundle. `debugTeleport` can move any body, and it is reachable by any future code or devtools-style import. The functions are harmless today, but they widen the surface of the module that owns simulation state. `physicsStats` is also used only by the DEV readout and tests.
 **Fix:** Move them to a `physics/debug.ts` that is imported only by tests and the DEV readout (the DEV-gated import keeps it out of the production chunk), or guard with `import.meta.env.DEV`/`VITEST`. `world.ts` is also at the 200-line ESLint ceiling (201 raw lines, 200 after the skip rules), so this move buys headroom.
 
 ### IN-02: One magic number defined in several places, with an unchecked coupling to the teleport threshold
+
+**Fix status:** partly fixed in c1362d1 (speedForRadius * MAX_DT < RING_TELEPORT test for every stage); the duplicated 1.5 literals are not deduplicated
 
 **File:** `apps/client/src/holeState.ts:19`, `apps/client/src/scene/cameraConfig.ts:10`, `apps/client/src/scene/holeShader.ts` (`uHoleRadius: 1.5` in `makeHoleUniforms`), `packages/shared/src/stages.ts` (`STAGES[0].radius`)
 **Issue:** The starting radius 1.5 is written four times, and `stageTuning.test.ts:15` only asserts that the first equals the second. The camera reference radius and the shader default are not checked, and the speed and view exponents (`SPEED_EXPONENT`, `VIEW_EXPONENT`, both 0.7) rely on a comment saying they match. Also, `RING_TELEPORT = 2` is safe only because `speedForRadius(5.2) * MAX_DT ≈ 1.43`. A faster Abyss or a longer `MAX_DT` silently turns steering into a "placement" that teleports the ring through props (the very case Pitfall 4 describes).
@@ -227,12 +247,16 @@ expect(physicsStats().awake).toBe(0);
 
 ### IN-03: Impossible-state guards on `propPhases.get(uid) === undefined`
 
+**Fix status:** skipped: out of fix scope (necessity finding; removing code is a human scope call)
+
 **File:** `apps/client/src/physics/propBodies.ts:113`, `apps/client/src/physics/world.ts:116`
 **Category:** necessity
 **Issue:** Both loops guard `phase === undefined || phase === 'gone'`. The `undefined` arm cannot occur. `propPhases` is built from every placed prop at module init (`propsRuntime.ts:11`), keys are only ever overwritten (`set` in `markGone` and `resetProps`, never `delete`), and the bodies array is built from the same `placedProps`, so every body index has an entry. The `phase === 'gone'` half is real. Only the `undefined` half defends against nothing.
 **Fix:** Drop the `undefined` check (`if (phase === 'gone') return;`) and note the invariant in `propsRuntime.ts`. It is Info because removal is a scope call.
 
 ### IN-04: Two tests assert less than their names say
+
+**Fix status:** skipped: out of fix scope for this pass
 
 **File:** `apps/client/src/__tests__/physicsCarry.test.ts:32`, `packages/shared/src/__tests__/layout.test.ts:45-50`
 **Issue:**
@@ -242,6 +266,8 @@ expect(physicsStats().awake).toBe(0);
 **Fix:** Tighten the carry bound to what the physics actually produces (about `0.9 + 0.1`), and make the layout test add `placementRadius` or rename it to "centres".
 
 ### IN-05: Stale doc comment on a collision-group constant
+
+**Fix status:** fixed in e4780ad (comment reworded)
 
 **File:** `packages/shared/src/physicsConfig.ts:10`
 **Issue:** `GROUP_RIM` is documented as "(arrives with the ring plan)", but the ring has shipped and `RIM_GROUPS` and `holeBody.ts` use it.
