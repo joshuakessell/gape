@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Color } from 'three';
-import { RIM_COLOR, holeFragmentShader, makeHoleUniforms } from '../scene/holeShader';
+import { HOLE_COLOR, RIM_COLOR, holeFragmentShader, makeHoleUniforms } from '../scene/holeShader';
 
 // Every smoothstep call in the fragment shader, as [edge0, edge1] source text.
 function smoothstepEdges(): [string, string][] {
@@ -31,5 +31,23 @@ describe('hole fragment shader', () => {
 
   it('still lets the pulse brighten the rim colour under reduced motion', () => {
     expect(holeFragmentShader).toContain('mix(uRimColor, vec3(1.0), 0.5 * uPulse)');
+  });
+
+  it('draws a dark outline just outside the rim band, never inside the opening', () => {
+    expect(holeFragmentShader).toContain('float outline =');
+    expect(holeFragmentShader).toMatch(/outline = .*step\(r, d\)/);
+    expect(holeFragmentShader).toMatch(/mix\(\w+, uHoleColor, outline \* 0\.85\)/);
+  });
+
+  it('keeps the outline edges in order, and every literal smoothstep pair ascending', () => {
+    for (const [edge0, edge1] of smoothstepEdges()) {
+      const [a, b] = [Number(edge0), Number(edge1)];
+      if (Number.isFinite(a) && Number.isFinite(b)) expect(a).toBeLessThan(b);
+    }
+  });
+
+  it('seeds the hole colour uniform from the exported HOLE_COLOR', () => {
+    expect(makeHoleUniforms().uHoleColor.value.equals(new Color(HOLE_COLOR))).toBe(true);
+    expect(HOLE_COLOR).toBe('#11161f');
   });
 });

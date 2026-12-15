@@ -14,3 +14,26 @@ export const ZONE_COLORS: Record<ZoneKind, string> = {
 
 /** The ground outside the map: the Phase 2 ground colour. */
 export const OUTSIDE_COLOR = '#3a7d44';
+
+/** Kerb, dashed lane and plaza parking-line colours, drawn on the same ground mesh. */
+export const MARK_COLORS = {
+  kerb: '#a8a296',
+  lane: '#e7d9a8',
+  parking: '#f2efe6',
+} as const;
+
+function channel(v: number): number {
+  const c = v / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance(hex: string): number {
+  const n = Number.parseInt(hex.slice(1), 16);
+  return 0.2126 * channel((n >> 16) & 255) + 0.7152 * channel((n >> 8) & 255) + 0.0722 * channel(n & 255);
+}
+
+/** WCAG contrast ratio of two sRGB hex colours, from 1 (same) to 21 (black on white). */
+export function contrastRatio(a: string, b: string): number {
+  const [la, lb] = [luminance(a), luminance(b)];
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}

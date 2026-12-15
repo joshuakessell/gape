@@ -7,6 +7,9 @@ import { Color, type IUniform, Vector2 } from 'three';
 /** The rim colour, shared by the ground shader's rim ring and the raised lip mesh. */
 export const RIM_COLOR = '#e7d9a8';
 
+/** The hole interior colour; the same dark colour outlines the rim so it reads on light zones. */
+export const HOLE_COLOR = '#11161f';
+
 export const holeVertexShader = /* glsl */ `
   attribute vec3 aColor;
   varying vec2 vWorldXZ;
@@ -38,7 +41,12 @@ export const holeFragmentShader = /* glsl */ `
     // Edges in order (edge0 < edge1): reversed edges are undefined in GLSL and differ across phone GPUs.
     float rim = 1.0 - smoothstep(0.0, 0.35 * (1.0 + 1.5 * uPulse * uRimWiden), abs(d - r));
     vec3 rimColor = mix(uRimColor, vec3(1.0), 0.5 * uPulse);
-    vec3 col = mix(d < r ? hole : ground, rimColor, rim * 0.9);
+    // Dark outline just outside the rim band (the band ends at r + rimW), never inside the opening, drawn before the rim.
+    float rimW = 0.35 * (1.0 + 1.5 * uPulse * uRimWiden);
+    float outline = (1.0 - smoothstep(0.03, 0.09, abs(d - (r + rimW)))) * step(r, d);
+    vec3 under = d < r ? hole : ground;
+    vec3 base = mix(under, uHoleColor, outline * 0.85);
+    vec3 col = mix(base, rimColor, rim * 0.9);
     gl_FragColor = vec4(col, 1.0);
     // Match three's standard output pipeline (ACES tone map + sRGB encode) so the
     // shader ground agrees with the meshBasicMaterial rim instead of rendering dark.
@@ -64,7 +72,7 @@ export function makeHoleUniforms(reducedMotion = false): HoleUniforms {
     uHoleCenter: { value: new Vector2(0, 0) },
     uHoleRadius: { value: 1.5 },
     uRimColor: { value: new Color(RIM_COLOR) },
-    uHoleColor: { value: new Color('#11161f') },
+    uHoleColor: { value: new Color(HOLE_COLOR) },
     uPulse: { value: 0 },
     uRimWiden: { value: reducedMotion ? 0 : 1 },
   };

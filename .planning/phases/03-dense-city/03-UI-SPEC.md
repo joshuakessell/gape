@@ -31,13 +31,15 @@ inherits: "../02-physical-swallowing-size-stages/02-UI-SPEC.md"
 | Park grass | `#5fa35a` | Paths `#d8c9a0` optional |
 | Plaza / parking | `#b7b2a6` | Parking lines `#f2efe6` |
 | Outside the map | existing ground colour | Never visible at Abyss zoom (GROUND_MARGIN) |
+| Hole rim outline | `#11161f` | Thin dark band just outside the rim, drawn by the ground shader (the hole interior colour) |
 
 Buildings use muted, varied body colours (for example `#d98c5f`, `#7fa7c9`, `#c9b46a`, `#9a8fb3`) with a darker roof band; prop colours stay saturated and readable against every zone (contrast against asphalt and grass checked by eye in the UI audit).
 
 ## Rules
 
 - No text is drawn in the 3D scene.
-- Zone colours must keep the hole rim (Phase 2 `RIM_COLOR`) clearly visible on every zone.
+- The hole rim (Phase 2 `RIM_COLOR`) stays visible on every zone through the dark outline (`#11161f`) just outside it; every zone, mark and outside colour keeps a contrast ratio of at least 3 against the rim colour or the outline colour, checked by `apps/client/src/__tests__/palette.test.ts`.
+- The faint Phase 1 world grid is not drawn on the city ground, and park paths are not drawn.
 - No new motion; reduced-motion rules from Phase 2 apply unchanged.
 
 ## Checker Sign-Off
