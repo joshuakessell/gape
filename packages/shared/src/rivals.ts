@@ -17,11 +17,11 @@ export const MIN_RIVAL_SPEED = 0.1;
 /** Keeps a rival's largest one-frame move under the ring teleport distance. */
 export const MAX_RIVAL_SPEED = 1.25;
 
-/** Three rivals, middling hunger, a little slower than the player. */
+/** Three rivals, middling hunger, about two thirds of the player's speed (balance pass, see 04-BALANCE.md). */
 export const DEFAULT_RIVAL_CONFIG: Readonly<RivalConfig> = Object.freeze({
   count: 3,
   aggression: 0.5,
-  speed: 0.85,
+  speed: 0.65,
 });
 
 function fail(field: string, rule: string): never {

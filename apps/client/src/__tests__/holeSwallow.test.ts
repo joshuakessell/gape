@@ -1,4 +1,4 @@
-import { DEFAULT_RIVAL_CONFIG, DEFAULT_ROUND_CONFIG, applyEaten, initialGrowth, swallowGain } from '@gape/shared';
+import { DEFAULT_RIVAL_CONFIG, DEFAULT_ROUND_CONFIG, OPENING_GRACE, applyEaten, initialGrowth, swallowGain } from '@gape/shared';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { stepGame } from '../game/gameLoop';
 import { holeViews, rivals, rosterVersion } from '../game/holes';
@@ -29,9 +29,10 @@ afterEach(() => {
   setRivalConfig({ ...DEFAULT_RIVAL_CONFIG, count: 0 });
 });
 
-/** Start a one-rival round and put a stage-3 rival (radius 2.7) on the player's start spot. */
+/** Start a one-rival round past the opening grace and put a stage-3 rival (radius 2.7) on the player's start spot. */
 function rivalOnPlayer(score = 100) {
   startRound();
+  round.state = { ...round.state, elapsed: OPENING_GRACE };
   const rival = rivals[0]!;
   rival.pos = { x: 0, z: 0 };
   rival.growth = { radius: 2.7, tier: 2, score };
@@ -50,6 +51,19 @@ describe('the player swallowed by a rival', () => {
     expect(rival.growth.score).toBe(100 + swallowGain(0));
     expect(enabledRingCount()).toBe(1);
     expect(ringSlot(Number(rival.id))).toBeDefined();
+  });
+
+  it('cannot swallow the player during the opening grace, then does', () => {
+    const rival = rivalOnPlayer();
+    round.state = { ...round.state, elapsed: OPENING_GRACE - 1 };
+    stepGame(DT);
+    expect(round.state.status).toBe('running');
+    expect(holeState.alive).toBe(true);
+    expect(rival.growth.score).toBe(100);
+    expect(vibrate).not.toHaveBeenCalled();
+    round.state = { ...round.state, elapsed: OPENING_GRACE };
+    stepGame(DT);
+    expect(round.state.endReason).toBe('swallowed');
   });
 
   it('buzzes 80 ms once', () => {
@@ -348,6 +362,7 @@ describe('final place', () => {
     expect(getHud()).toMatchObject({ ...clear, rivalCount: 1 });
     rivals[0]!.pos = { x: 0, z: 0 };
     rivals[0]!.growth = { radius: 2.7, tier: 2, score: 5 };
+    round.state = { ...round.state, elapsed: OPENING_GRACE };
     stepGame(DT);
     toTitle();
     expect(getHud()).toMatchObject({ ...clear, rivalCount: 0 });

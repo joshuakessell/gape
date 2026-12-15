@@ -11,8 +11,8 @@ import {
 const withField = (patch: Partial<RivalConfig>): RivalConfig => ({ ...DEFAULT_RIVAL_CONFIG, ...patch });
 
 describe('defaults and limits', () => {
-  it('are 3 / 0.5 / 0.85 with at most 7 rivals and 8 holes', () => {
-    expect(DEFAULT_RIVAL_CONFIG).toEqual({ count: 3, aggression: 0.5, speed: 0.85 });
+  it('are 3 / 0.5 / 0.65 with at most 7 rivals and 8 holes', () => {
+    expect(DEFAULT_RIVAL_CONFIG).toEqual({ count: 3, aggression: 0.5, speed: 0.65 });
     expect(MAX_RIVALS).toBe(7);
     expect(MAX_HOLES).toBe(8);
     expect(() => assertRivalConfig(DEFAULT_RIVAL_CONFIG)).not.toThrow();
@@ -60,7 +60,7 @@ describe('sanitizeRivalConfig', () => {
     expect(clean({ aggression: -1 }).aggression).toBe(0);
     expect(clean({ speed: 9 }).speed).toBe(1.25);
     expect(clean({ speed: 0 }).speed).toBe(0.1);
-    expect(clean({ speed: Number.NEGATIVE_INFINITY }).speed).toBe(0.85);
+    expect(clean({ speed: Number.NEGATIVE_INFINITY }).speed).toBe(DEFAULT_RIVAL_CONFIG.speed);
   });
 
   it('always yields a valid config without throwing', () => {

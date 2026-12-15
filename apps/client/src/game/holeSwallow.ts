@@ -1,5 +1,5 @@
 // Hole swallows hole: applies the shared resolution to the live registry, physics and round.
-import { type HoleSwallow, applyEaten, resolveHoleSwallows } from '@gape/shared';
+import { type HoleSwallow, OPENING_GRACE, applyEaten, resolveHoleSwallows } from '@gape/shared';
 import { PLAYER_ID } from '../holeState';
 import { disableHoleRing } from '../physics/rings';
 import { SWALLOWED_BUZZ_MS, SWALLOW_BUZZ_MS, buzz } from './haptics';
@@ -36,11 +36,11 @@ function buzzIfPlayerAte(events: readonly HoleSwallow[]): void {
 
 /**
  * Resolve and apply this frame's hole-vs-hole swallows; call after props are scored, before benchmarks.
- * elapsed is the round time in seconds. Returns whether the frame produced a HUD event (see noteHoleEvents).
+ * elapsed is the round time in seconds; the player cannot be swallowed before OPENING_GRACE. Returns whether the frame produced a HUD event (see noteHoleEvents).
  */
 export function applyHoleSwallows(elapsed: number): boolean {
   if (rivals.length === 0) return false; // a lone player has nobody to eat or be eaten by
-  const events = resolveHoleSwallows(allHoles());
+  const events = resolveHoleSwallows(allHoles()).filter((e) => e.victim !== PLAYER_ID || elapsed >= OPENING_GRACE);
   for (const e of events) applyOne(e);
   if (!endIfPlayerEaten(events)) buzzIfPlayerAte(events);
   return noteHoleEvents(events, elapsed);

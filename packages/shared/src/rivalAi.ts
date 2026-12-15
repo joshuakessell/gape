@@ -23,6 +23,8 @@ export interface DecideInput {
   prop: PropPick | null;
   /** 0..1, the linear weight of the chase pull. */
   aggression: number;
+  /** Round seconds so far (the AI clock); no hole is hunted before OPENING_GRACE. */
+  elapsed: number;
   bounds: Bounds;
 }
 
@@ -39,6 +41,11 @@ export const DECISION_INTERVAL = 0.2;
 export const SENSE_BASE = 10;
 /** Sense radius gained per unit of hole radius. */
 export const SENSE_PER_RADIUS = 3;
+/**
+ * Opening seconds of a round in which no rival hunts any hole and the player cannot be swallowed,
+ * so a new player is never run down while still learning the controls.
+ */
+export const OPENING_GRACE = 25;
 /** A larger hole is a threat once its centre is nearer than its radius plus this. */
 export const FLEE_BUFFER = 4;
 /** Constant seed base (no epoch mixing), so every round replays the same rival choices. */
@@ -103,8 +110,8 @@ function seekPull(input: DecideInput, rng: () => number): number {
 }
 
 /**
- * One rival decision, pure and seeded: flee a larger hole that is near; otherwise chase a
- * smaller one when that is worth more than the best prop; otherwise seek the prop; otherwise
+ * One rival decision, pure and seeded: flee a larger hole that is near; otherwise (after the
+ * opening OPENING_GRACE) chase a smaller one when that is worth more than the best prop; otherwise seek the prop; otherwise
  * wander. All randomness comes from the injected stream (one draw with a prop, two to wander),
  * never the global source or the clock.
  */
@@ -113,7 +120,7 @@ export function decide(input: DecideInput, rng: () => number): Decision {
   const threat = nearestThreat(self, holes);
   if (threat) return { mode: 'flee', goal: fleeGoal(self.pos, threat.pos, bounds), target: threat.id };
   const seek = seekPull(input, rng);
-  const prey = nearestPrey(self, holes);
+  const prey = input.elapsed >= OPENING_GRACE ? nearestPrey(self, holes) : undefined;
   const chase = chasePull(input, prey);
   if (prey && chase > 0 && chase > seek) return { mode: 'chase', goal: prey.pos, target: prey.id };
   if (input.prop) return { mode: 'seek', goal: input.prop.pos, target: null };

@@ -70,7 +70,7 @@ export function stopRivals(): void {
 
 function think(brain: Brain): void {
   const { rival } = brain;
-  const input = { self: rival, holes: allHoles(), prop: bestProp(rival, pick), aggression: tuning.aggression, bounds: PLAY_BOUNDS };
+  const input = { self: rival, holes: allHoles(), prop: bestProp(rival, pick), aggression: tuning.aggression, elapsed: clock, bounds: PLAY_BOUNDS };
   const d = decide(input, brain.rng);
   brain.mode = d.mode;
   brain.goal.x = d.goal.x;

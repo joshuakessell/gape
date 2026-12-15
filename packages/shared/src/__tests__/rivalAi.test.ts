@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { HoleCore } from '../holes.js';
 import {
+  OPENING_GRACE,
   decide,
   DECISION_INTERVAL,
   type DecideInput,
@@ -23,7 +24,7 @@ const hole = (id: string, x: number, z: number, radius: number, score = 0, alive
 
 const input = (patch: Partial<DecideInput> = {}): DecideInput => {
   const self = hole('r1', 0, 0, 1.5);
-  return { self, holes: [self], prop: null, aggression: 0.5, bounds: BOUNDS, ...patch };
+  return { self, holes: [self], prop: null, aggression: 0.5, elapsed: OPENING_GRACE, bounds: BOUNDS, ...patch };
 };
 
 describe('seek and wander', () => {
@@ -166,6 +167,14 @@ describe('chase', () => {
   it('never hunts an equal-size or dead hole', () => {
     expect(go(1, prey(40, { growth: { radius: 2.7, score: 40, tier: 0 } })).mode).toBe('seek');
     expect(go(1, prey(40, { alive: false })).mode).toBe('seek');
+  });
+
+  it('does not hunt anyone during the opening grace, then does', () => {
+    const at = (elapsed: number) =>
+      decide(input({ self: big, holes: [big, prey(40)], aggression: 1, prop, elapsed }), rivalRng(1)).mode;
+    expect(at(0)).toBe('seek');
+    expect(at(OPENING_GRACE - 0.01)).toBe('seek');
+    expect(at(OPENING_GRACE)).toBe('chase');
   });
 
   it('flees before it chases', () => {
