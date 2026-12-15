@@ -167,6 +167,16 @@ describe('endRound', () => {
     });
   });
 
+  it('ends a running or paused round because the player was swallowed', () => {
+    expect(endRound(running(10), 'swallowed')).toMatchObject({ status: 'ended', endReason: 'swallowed' });
+    expect(endRound({ ...running(10), status: 'paused' }, 'swallowed')).toMatchObject({
+      status: 'ended',
+      endReason: 'swallowed',
+    });
+    const ready = initialRound(DEFAULT_ROUND_CONFIG);
+    expect(endRound(ready, 'swallowed')).toBe(ready);
+  });
+
   it('leaves ready and ended rounds alone, and the clock stops after it', () => {
     const ready = initialRound(DEFAULT_ROUND_CONFIG);
     expect(endRound(ready, 'cleared')).toBe(ready);

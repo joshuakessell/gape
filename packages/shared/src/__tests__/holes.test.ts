@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { applyEaten } from '../growth.js';
-import { type HoleCore, resolveHoleSwallows, swallowGain, swallowsHole } from '../holes.js';
+import { type HoleCore, placeOf, resolveHoleSwallows, swallowGain, swallowsHole } from '../holes.js';
 
 const hole = (id: string, x: number, radius: number, score = 0, alive = true): HoleCore => ({
   id,
@@ -82,5 +82,25 @@ describe('resolveHoleSwallows', () => {
     const [event] = resolveHoleSwallows([hole('big', 0, 2.0, 80), hole('small', 0, 1.5, 8)]);
     const grown = applyEaten({ radius: 2.0, score: 80, tier: 1 }, event?.gain ?? 0);
     expect(grown).toMatchObject({ score: 94, tier: 2 });
+  });
+});
+
+describe('placeOf', () => {
+  const field = [
+    hole('player', 0, 2, 40),
+    hole('r1', 0, 2, 55),
+    hole('r2', 0, 2, 40),
+    hole('r3', 0, 2, 12, false),
+  ];
+
+  it('ranks by score with ties sharing the better place', () => {
+    expect(placeOf(field, 'player')).toEqual({ rank: 2, total: 4 });
+    expect(placeOf(field, 'r2')).toEqual({ rank: 2, total: 4 });
+    expect(placeOf(field, 'r1')).toEqual({ rank: 1, total: 4 });
+    expect(placeOf(field, 'r3')).toEqual({ rank: 4, total: 4 });
+  });
+
+  it('gives rank 1 of the list length for an unknown id', () => {
+    expect(placeOf(field, 'nobody')).toEqual({ rank: 1, total: 4 });
   });
 });

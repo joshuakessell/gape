@@ -68,3 +68,17 @@ export function resolveHoleSwallows(holes: readonly HoleCore[]): HoleSwallow[] {
   });
   return events;
 }
+
+/** A hole's final standing: rank 1 is best, total is every hole that started the round. */
+export interface Place {
+  rank: number;
+  total: number;
+}
+
+/** Place by score, ties sharing the better place; swallowed holes count at their frozen score. */
+export function placeOf(holes: readonly HoleCore[], id: string): Place {
+  const me = holes.find((h) => h.id === id);
+  if (!me) return { rank: 1, total: holes.length };
+  const ahead = holes.filter((h) => h.growth.score > me.growth.score).length;
+  return { rank: 1 + ahead, total: holes.length };
+}
